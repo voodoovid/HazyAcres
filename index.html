@@ -266,7 +266,9 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v25';
+const VER='v26';
+// VER is the build (PR number) the self-update check compares; SHOW is the version players see
+const SHOW='2.0';
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
 const RM0=matchMedia('(prefers-reduced-motion: reduce)').matches;let RM=RM0;
 const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -1535,7 +1537,7 @@ const first=(k,go)=>{if(S.learn[k])go();else lesson(k,go)};
 function teach(k,msg,kind){if(S.learn[k]||paused)return false;S.learn[k]=1;toast(msg,kind,1);return true}
 let resetArm=0;
 // the rules sign grows to fill the screen: the biggest lettering that still fits without scrolling
-$('ver').textContent='Hazy Acres '+VER;$('ver2').textContent=VER;
+$('ver').textContent='Hazy Acres version '+SHOW;$('ver2').textContent='v'+SHOW;
 /* self-update: a saved Home Screen copy can sit on an old version, so ask the server which one is current and reload onto it */
 let updT=0;
 async function checkUpdate(){
