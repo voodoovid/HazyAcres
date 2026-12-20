@@ -265,7 +265,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v17';
+const VER='v18';
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
 const RM0=matchMedia('(prefers-reduced-motion: reduce)').matches;let RM=RM0;
 const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -1445,6 +1445,19 @@ function teach(k,msg,kind){if(S.learn[k]||paused)return;S.learn[k]=1;toast(msg,k
 let resetArm=0;
 // the rules sign grows to fill the screen: the biggest lettering that still fits without scrolling
 $('ver').textContent='Hazy Acres '+VER;$('ver2').textContent=VER;
+/* self-update: a saved Home Screen copy can sit on an old version, so ask the server which one is current and reload onto it */
+let updT=0;
+async function checkUpdate(){
+  if(!/^https?:$/.test(location.protocol)||Date.now()-updT<60000)return;updT=Date.now();
+  try{
+    const r=await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const m=/const VER='(v\d+)'/.exec(await r.text());if(!m||m[1]===VER||+m[1].slice(1)<+VER.slice(1))return;
+    if(sessionStorage.getItem('hz_upd')===m[1])return;sessionStorage.setItem('hz_upd',m[1]);
+    if(started)try{localStorage.setItem('hazeacres1',JSON.stringify(S))}catch(e){}
+    location.replace(location.pathname+'?v='+m[1].slice(1));
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});addEventListener('pageshow',checkUpdate);setInterval(()=>{if(paused)checkUpdate()},300000);
 function fitStart(){const o=$('start'),cd=o.querySelector('.card');if(!o.classList.contains('on'))return;for(let k=1.35;k>=.78;k-=.04){cd.style.setProperty('--s',k.toFixed(2));if(cd.scrollHeight<=cd.clientHeight+1&&cd.offsetHeight<=o.clientHeight-16)break}}
 function openOv(id){
   for(const o of OVS)$(o).classList.toggle('on',o===id);paused=true;
