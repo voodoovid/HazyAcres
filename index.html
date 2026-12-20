@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Haze Acres</title>
-<meta name="claude:search" content="Haze Acres is a trippy, slightly unsettling farming game played with one finger. You plant, water and harvest cannabis plants, squish bugs that crawl across the whole screen, sell your nugs when the price is up and buy upgrades like sprinklers and bug zappers. It looks like a misprinted page from an old seed almanac, with wobbly ink lines on kraft paper, and a built-in radio plays reggae, ska and dub by day and trip-hop by night, and it gets stranger the more nugs you hold. A casual idle farming sim in the style of mobile clicker games.">
+<title>Hazy Acres</title>
+<meta name="claude:search" content="Hazy Acres is a trippy, slightly unsettling farming game played with one finger. You plant, water and harvest cannabis plants, squish bugs that crawl across the whole screen, sell your nugs when the price is up and buy upgrades like sprinklers and bug zappers. It looks like a misprinted page from an old seed almanac, with wobbly ink lines on kraft paper, and a built-in radio plays reggae, ska and dub by day and trip-hop by night, and it gets stranger the more nugs you hold. A casual idle farming sim in the style of mobile clicker games.">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Haze Acres">
+<meta name="apple-mobile-web-app-title" content="Hazy Acres">
 <meta name="theme-color" content="#e8d8a8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Caveat+Brush&family=Special+Elite&display=swap" rel="stylesheet">
@@ -123,7 +123,7 @@ input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--red)}
 <canvas id="fx"></canvas>
 
 <div class="ov on" id="start"><div class="card">
-  <h1>Haze Acres</h1>
+  <h1>Hazy Acres</h1>
   <p>Your late uncle left you a farm, a radio with two stations, and a note:</p>
   <p class="sig">"don't trust the bugs." &nbsp;Unc.</p>
   <ul class="how">
@@ -170,7 +170,7 @@ input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--red)}
 
 <div class="ov" id="win"><div class="card">
   <h1>You own it</h1>
-  <p>Haze Acres is yours. The bugs line up and bow. The scarecrow sheds a single tear. Gary from next door is still watching, but now it feels supportive.</p>
+  <p>Hazy Acres is yours. The bugs line up and bow. The scarecrow sheds a single tear. Gary from next door is still watching, but now it feels supportive.</p>
   <button class="big" id="keep">Keep farming</button>
 </div></div>
 
@@ -591,7 +591,7 @@ function shopItems(){
   STR.forEach((s,i)=>{if(i)out.push({id:'s:'+i,n:s.n+' seeds',d:`Unlock. ${s.y} nugs, worth ${s.m}x. Seed costs $${s.cost}`,cost:S.unl.includes(i)?undefined:s.un,max:S.unl.includes(i),own:1})});
   out.push({id:'snack',n:'Snacks',d:'Calms you down. Less haze, less paranoia',cost:15});
   out.push({id:'scare',n:'Bribe the scarecrow',d:S.scare>0?'He is on duty. Bugs are keeping away':'Pay him in nugs. Bugs keep away for a while',cost:5,nug:1,max:S.scare>0,busy:1});
-  out.push({id:'land',n:'Buy the land',d:'Own Haze Acres outright. Ends the worry. Mostly.',cost:S.won?undefined:GOAL,max:S.won});
+  out.push({id:'land',n:'Buy the land',d:'Own Hazy Acres outright. Ends the worry. Mostly.',cost:S.won?undefined:GOAL,max:S.won});
   return out;
 }
 const afford=it=>it.nug?S.nugs>=it.cost:S.cash>=it.cost;
