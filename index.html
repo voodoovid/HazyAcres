@@ -760,10 +760,10 @@ function update(dt){
   // spawn
   spawnT-=dt;if(spawnT<=0){spawnT=Math.max(.9,5.5-growing*.25-night*2.2)/DF();if(growing&&S.scare<=0)spawnBug()}
   wanderT-=dt;if(wanderT<=0){wanderT=R(3,7);const gh=S.haze>55&&Math.random()<.5;if(gh||S.scare<=0)spawnBug(gh?'g':null,true);
-    // a big stash draws bigger things than bugs
+    // sampling too much brings out bigger things than bugs
     if(S.scare<=0){
-      if(S.nugs>=20&&bugs.filter(b=>b.type==='s').length<2&&Math.random()<.3){spawnBug('s');if(!seen.s){seen.s=1;toast('Something with too many legs has noticed your stash. It takes three taps.','w')}}
-      if(S.nugs>=40&&!bugs.some(b=>b.type==='n')&&Math.random()<.3){spawnBug('n',true);if(!seen.n){seen.n=1;toast('A snake. It eats nugs straight from the stash. Four taps.','w')}}
+      if(S.haze>=50&&bugs.filter(b=>b.type==='s').length<2&&Math.random()<.35){spawnBug('s');if(!seen.s){seen.s=1;toast('You sampled too much. Something with too many legs is here. Three taps.','w')}}
+      if(S.haze>=75&&!bugs.some(b=>b.type==='n')&&Math.random()<.35){spawnBug('n',true);if(!seen.n){seen.n=1;toast('Way too much. A snake, and it eats nugs from your stash. Four taps.','w')}}
     }
   }
   // bugs
