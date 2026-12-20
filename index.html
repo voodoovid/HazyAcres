@@ -265,7 +265,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v18';
+const VER='v19';
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
 const RM0=matchMedia('(prefers-reduced-motion: reduce)').matches;let RM=RM0;
 const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -1378,7 +1378,7 @@ function hud(force){
   $('lHaze').textContent=wl('Haze');$('lPara').textContent=wl('Paranoia');
   $('hz').querySelector('i').style.width=S.haze+'%';$('pa').querySelector('i').style.width=S.para+'%';
   const gl=GOALS[S.won];$('lGoal').textContent=gl?(LS?(W<900?'':'Goal ')+money(gl.c):'Goal: '+gl.s+' '+money(gl.c)):'Season '+(S.season+1)+': plant the moon';$('gl').querySelector('i').style.width=(gl?cl(S.cash/gl.c*100,0,100):100)+'%';
-  $('onNugs').textContent=S.haze>2?'on '+(S.haze/26).toFixed(1)+' nugs':'try a nug';
+  $('onNugs').textContent=(n=>S.haze<=2?'try a nug':n<1?'wearing off':'on '+n+(n===1?' nug':' nugs'))(Math.round(S.haze/26));
   const st=STR[S.sel];$('seedName').textContent=st.n+' $'+st.cost;
   const tr=hist.length>5?S.mk-hist[hist.length-6]:0;
   {const h=(S.nugs?money(S.val*S.mk*saleMul()):'$0')+(tr>.15?'<i class="up">▲</i>':tr<-.15?'<i class="dn">▼</i>':'');if(h!==sellH)$('sellAmt').innerHTML=sellH=h;const k=h+st.n+$('onNugs').textContent+$('bShop').className+W+'x'+H+$('cash').textContent.length+'/'+$('nugs').textContent.length;if(k!==barK){barK=k;fitBar();fitHud()}}
