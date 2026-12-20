@@ -145,7 +145,7 @@ input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--red)}
 #hud .m{min-width:0;font-size:13px;padding:1px 6px;gap:5px}#hud .m b{height:9px}#hud .m span{overflow:hidden;text-overflow:ellipsis}
 #hud #hz{grid-area:1/1}#hud #pa{grid-area:2/1}
 #hud #gl{grid-area:1/2/3/3;margin-right:0;min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;font-size:14px}#hud #gl b{height:11px}
-#bMenu{position:static;flex:none;width:46px;height:auto}
+#bMenu{position:relative;right:auto;bottom:auto;flex:none;width:74px;height:auto;min-height:44px;font-size:19px;transform:none}#bMenu::before{content:"";position:absolute;inset:-6px -4px -12px -4px}
 .ov{padding:8px}.card{width:min(100%,560px);max-height:100%;padding:12px 16px 10px}.card p{margin-bottom:6px}
 h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-size:17px}.ghost{min-height:40px}
 #start .card{width:min(100%,calc(700px*var(--s,1)))}#start .how{grid-template-columns:1fr 1fr;column-gap:1.3em}
@@ -159,7 +159,8 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 #items{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;clear:both}.tabs{clear:both;margin-bottom:3px}.tabs button{min-height:34px!important}
 #tCard{width:min(calc(100% - 20px),340px);font-size:18px;padding:10px 12px 8px}#tCard .big{min-height:42px}
 }
-@media(orientation:landscape) and (max-height:500px) and (max-width:700px){#hud{gap:5px}#hud .pill{font-size:18px;padding:3px 6px 1px;min-width:0}#hud .m{font-size:12px;padding:1px 5px;gap:4px}#bMenu{width:40px}}
+@media(orientation:landscape) and (max-height:500px) and (max-width:700px){#hud{gap:5px}#hud .pill{font-size:18px;padding:3px 6px 1px;min-width:0}#hud .m{font-size:12px;padding:1px 5px;gap:4px}#bMenu{width:58px}}
+#bMenu::before{content:"";position:absolute;inset:-8px}
 #probe{position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 /* pop-ups stay clear of the camera notch and the home bar */
 .ov,#start,#shop{padding:max(8px,env(safe-area-inset-top)) max(8px,calc(env(safe-area-inset-right) + 6px)) max(8px,env(safe-area-inset-bottom)) max(8px,calc(env(safe-area-inset-left) + 6px))}
@@ -264,7 +265,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v15';
+const VER='v16';
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
 const RM0=matchMedia('(prefers-reduced-motion: reduce)').matches;let RM=RM0;
 const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -784,7 +785,7 @@ function buy(id){
   if(it.nug){S.val-=S.val/S.nugs*it.cost;S.nugs-=it.cost;if(S.nugs<=0){S.nugs=0;S.val=0}}else S.cash-=it.cost;
   sfx.buy();
   if(id.startsWith('u:')){const k=id.slice(2);S.up[k]++;if(k==='plots'){layout();toast('More dirt. The dirt is pleased.')}
-    else toast({sprinkler:'Sprinkler fitted. Blue splashes mean it just watered a plant.',lamp:'Sun lamp is on, top left of the dirt. Plants grow '+35*S.up.lamp+'% faster.',zapper:'Bug zapper is humming, top right of the dirt. It fries a bug every '+(8/S.up.zapper).toFixed(0)+' seconds.',curtains:'Curtains up. Paranoia builds '+30*S.up.curtains+'% slower.'}[k],'',1)}
+    else toast({sprinkler:'Sprinkler fitted. Blue splashes mean it just watered a plant.',lamp:'Sun lamp is lit, top left of the dirt. Plants grow '+35*S.up.lamp+'% faster.',zapper:'Bug zapper is humming, top right of the dirt. It fries a bug every '+(8/S.up.zapper).toFixed(0)+' seconds.',curtains:'Curtains up. Paranoia builds '+30*S.up.curtains+'% slower.'}[k],'',1)}
   else if(id.startsWith('s:')){const i=+id.slice(2);S.unl.push(i);S.sel=i;toast(STR[i].n+' unlocked and selected.')}
   else if(id==='snack'){S.haze=Math.max(0,S.haze-30);S.para=Math.max(0,S.para-30);toast(pick(['Chips. Everything is fine.','A whole sleeve of cookies. Calm.','Cereal at 3am. Perfect.']))}
   else if(id==='scare'){S.scare=90;for(const b of bugs)if(b.type!=='g'){b.tgt=-1;b.dest={x:R(-50,W+50),y:Math.random()<.5?-80:H+80}}toast('The scarecrow pockets the nugs and nods. The bugs back off.')}
@@ -850,7 +851,7 @@ function update(dt){
       p.w=Math.max(0,p.w-dt/20*(.7+.3*DF()));
       p.g+=dt/STR[p.k].time*(p.w>0?1:.15)*lamp*hz;
       if(p.w<=0)p.hp-=dt*.02;
-      if(S.up.lamp&&Math.random()<dt*.45*S.up.lamp){const g=G[i];if(g)parts.push({x:g.x+R(-g.s*.3,g.s*.3),y:g.y+R(-g.s*.2,g.s*.2),vx:R(-6,6),vy:-34,life:.9,col:GOLD,r:R(2,3.4),rot:R(0,TAU),vr:R(-4,4)})}
+      if(S.up.lamp&&Math.random()<dt*.14*S.up.lamp){const g=G[i];if(g)parts.push({x:g.x+R(-g.s*.42,g.s*.42),y:g.y-g.s*.36,vx:R(-4,4),vy:-22,life:.7,col:GOLD,r:R(1.6,2.4),rot:R(0,TAU),vr:R(-4,4)})}
       if(S.up.sprinkler&&p.w<.3&&Math.random()<dt*.3*S.up.sprinkler){p.w=1;const g=G[i];if(g)burst(g.x,g.y,BLUE,10,100)}
       if(p.g>=1){p.s=2;p.g=1;sfx.ready();teach('ripe','Gold dashes mean ripe. Tap the plot to harvest your nugs.')}
       if(p.w<.3)teach('dry','A blue drop means thirsty. Tap the plot to water it before it withers.');
@@ -1083,14 +1084,12 @@ function drawVan(a){
 function drawGear(){
   const L=S.up.lamp,Z=S.up.zapper;
   if(L){
-    const bx=Math.max(7,FB.x0-9),hy=FB.y0-13,hx=bx+22,pulse=RM?.8:.75+.25*Math.sin(T*3.1),fw=FB.x1-FB.x0,fh=FB.y1-FB.y0,GK=W>700?1.7:1,len=Math.min(Math.hypot(fw,fh)*.9/GK,110+L*60);
+    const bx=Math.max(7,FB.x0-9),hy=FB.y0-13,hx=bx+22,pulse=RM?.8:.75+.25*Math.sin(T*3.1),fw=FB.x1-FB.x0,fh=FB.y1-FB.y0,GK=W>700?1.7:1,len=0;
     c.save();c.translate(bx,FB.y0);c.scale(GK,GK);c.translate(-bx,-FB.y0);
-    // light: a warm wash and dashed rays fanning over the plots
-    const gr=c.createRadialGradient(hx,hy,4,hx,hy,len);gr.addColorStop(0,`rgba(255,206,60,${.34*pulse})`);gr.addColorStop(.55,`rgba(255,206,60,${.13*pulse})`);gr.addColorStop(1,'rgba(255,206,60,0)');
-    c.fillStyle=gr;c.beginPath();c.moveTo(hx,hy);c.arc(hx,hy,len,-.08,Math.PI/2+.08);c.closePath();c.fill();
-    c.strokeStyle=`rgba(238,170,18,${.75*pulse})`;c.lineWidth=2.6;c.setLineDash([9,8]);c.lineDashOffset=RM?0:-T*26;
-    const nr=3+L*2;for(let k=0;k<nr;k++){const a=.1+(Math.PI/2-.2)*(k+.5)/nr;c.beginPath();c.moveTo(hx+Math.cos(a)*16,hy+Math.sin(a)*16);c.lineTo(hx+Math.cos(a)*len*(.55+.2*(k%2)),hy+Math.sin(a)*len*(.55+.2*(k%2)));c.stroke()}
-    c.setLineDash([]);
+    // light stays around the bulb, off the plants: a small halo and a ring of short rays
+    c.fillStyle=`rgba(255,206,60,${.3*pulse})`;c.beginPath();c.arc(hx+5,hy+3,15+pulse*3,0,TAU);c.fill();
+    c.strokeStyle=`rgba(238,170,18,${.9*pulse})`;c.lineWidth=2.2;const nr=5+L*2;
+    for(let k=0;k<nr;k++){const a=-2.6+4.4*(k+.5)/nr+(RM?0:Math.sin(T*1.3)*.08),r0=12,r1=17+L*2+(k%2)*3;c.beginPath();c.moveTo(hx+5+Math.cos(a)*r0,hy+3+Math.sin(a)*r0);c.lineTo(hx+5+Math.cos(a)*r1,hy+3+Math.sin(a)*r1);c.stroke()}
     // the lamp itself: post, arm, red shade, glowing bulb
     c.strokeStyle=INK;c.lineWidth=2.6;wpath(c,[[bx,FB.y0+34],[bx,hy-8],[bx+6,hy-15],[hx-2,hy-12]],311,.7);c.stroke();
     c.fillStyle=RED;c.save();c.translate(hx,hy-8);c.rotate(-.55);wpath(c,[[-9,-6],[7,-6],[13,7],[-13,7]],315,.6,1);c.fill();c.stroke();c.restore();
