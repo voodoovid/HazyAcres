@@ -265,7 +265,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v19';
+const VER='v20';
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
 const RM0=matchMedia('(prefers-reduced-motion: reduce)').matches;let RM=RM0;
 const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -746,8 +746,9 @@ function sell(){
   const b=$('bSell').getBoundingClientRect();burst(b.x+b.width/2,b.y,GOLD,24,220);float(b.x+b.width/2,b.y-10,'+'+money(amt),GREEN);
 }
 function sample(){
-  if(S.nugs<=0){toast('Nothing to sample. You lick some dirt instead.','h');S.haze=Math.min(100,S.haze+4);return}
-  S.val-=S.val/S.nugs;S.nugs--;S.haze=Math.min(100,S.haze+26);S.para=Math.min(100,S.para+6);
+  if(S.nugs<=0){toast('No nugs in your stash to sample. Harvest some first.','w');return}
+  if(S.haze>75){toast('You cannot get any higher than this. The nug stays in the stash.','h');return}
+  S.val-=S.val/S.nugs;S.nugs--;S.haze=Math.min(100,S.haze+25);S.para=Math.min(100,S.para+6);
   toast(pick(['Whoa.','The dirt is breathing.','You can hear colors now.','Plants grow faster when you are like this. Probably.','Your hands look so weird.','Time is a flat circle. A soil circle.','The bugs are bigger now. Or are you smaller?','The ink is sliding off the page.']),'h');
   tone(220,1.2,'sine',.12,440);
 }
@@ -1378,7 +1379,7 @@ function hud(force){
   $('lHaze').textContent=wl('Haze');$('lPara').textContent=wl('Paranoia');
   $('hz').querySelector('i').style.width=S.haze+'%';$('pa').querySelector('i').style.width=S.para+'%';
   const gl=GOALS[S.won];$('lGoal').textContent=gl?(LS?(W<900?'':'Goal ')+money(gl.c):'Goal: '+gl.s+' '+money(gl.c)):'Season '+(S.season+1)+': plant the moon';$('gl').querySelector('i').style.width=(gl?cl(S.cash/gl.c*100,0,100):100)+'%';
-  $('onNugs').textContent=(n=>S.haze<=2?'try a nug':n<1?'wearing off':'on '+n+(n===1?' nug':' nugs'))(Math.round(S.haze/26));
+  $('onNugs').textContent=(n=>S.haze<=2?'try a nug':'on '+n+(n===1?' nug':' nugs'))(Math.ceil(S.haze/25));
   const st=STR[S.sel];$('seedName').textContent=st.n+' $'+st.cost;
   const tr=hist.length>5?S.mk-hist[hist.length-6]:0;
   {const h=(S.nugs?money(S.val*S.mk*saleMul()):'$0')+(tr>.15?'<i class="up">▲</i>':tr<-.15?'<i class="dn">▼</i>':'');if(h!==sellH)$('sellAmt').innerHTML=sellH=h;const k=h+st.n+$('onNugs').textContent+$('bShop').className+W+'x'+H+$('cash').textContent.length+'/'+$('nugs').textContent.length;if(k!==barK){barK=k;fitBar();fitHud()}}
