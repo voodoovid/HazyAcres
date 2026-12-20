@@ -1349,7 +1349,7 @@ const first=(k,go)=>{if(S.learn[k])go();else lesson(k,go)};
 function teach(k,msg,kind){if(S.learn[k]||paused)return;S.learn[k]=1;toast(msg,kind,1)}
 let resetArm=0;
 // the rules sign grows to fill the screen: the biggest lettering that still fits without scrolling
-function fitStart(){const o=$('start'),cd=o.querySelector('.card');if(!o.classList.contains('on'))return;for(let k=2.1;k>=.78;k-=.04){cd.style.setProperty('--s',k.toFixed(2));if(cd.scrollHeight<=cd.clientHeight+1&&cd.offsetHeight<=o.clientHeight-16)break}}
+function fitStart(){const o=$('start'),cd=o.querySelector('.card');if(!o.classList.contains('on'))return;for(let k=1.35;k>=.78;k-=.04){cd.style.setProperty('--s',k.toFixed(2));if(cd.scrollHeight<=cd.clientHeight+1&&cd.offsetHeight<=o.clientHeight-16)break}}
 function openOv(id){
   for(const o of OVS)$(o).classList.toggle('on',o===id);paused=true;
   if(id==='shop'){seasonArm=0;renderShop()}
