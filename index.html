@@ -60,6 +60,19 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .tabs button i{font-style:normal;color:var(--red)}
 .tip{font-family:var(--hand);font-size:18px;line-height:1.1;color:var(--blue);margin:0 0 2px!important}
 #shop .card{padding-top:16px}
+#start{padding:8px}#start .card{max-height:100%;padding:16px 16px 12px}#start h1{font-size:34px;margin-bottom:8px}#start p{margin-bottom:6px}#start .sig{font-size:20px;margin:0 0 4px!important}
+#start .how{margin:4px 0 8px}#start .how li{padding:4px 0 3px 26px;font-size:14.5px;line-height:1.28}#start .fine{font-size:13.5px;line-height:1.3;margin-bottom:2px}#start .big{min-height:50px;margin-top:8px}#start .ghost{min-height:42px}
+@media(max-height:600px){#start h1{font-size:28px;margin-bottom:5px}#start .how li{font-size:13.5px;padding:3px 0 2px 26px}#start .card{padding:12px 14px 10px}#start .big{min-height:44px}#start .sig{font-size:18px}}
+#tour{position:fixed;inset:0;z-index:55;display:none;touch-action:manipulation}#tour.on{display:block}
+#tHole{position:absolute;border:3px dashed var(--gold);border-radius:8px 14px 9px 12px/12px 9px 14px 8px;box-shadow:0 0 0 9999px rgba(28,38,24,.76);pointer-events:none}
+#tArrow{position:absolute;width:44px;height:58px;pointer-events:none;animation:tbob .55s ease-in-out infinite alternate;filter:drop-shadow(2px 3px 0 var(--ink))}
+#tArrow.up{rotate:180deg}
+@keyframes tbob{to{translate:0 9px}}#tArrow.up{animation-name:tbobu}@keyframes tbobu{to{translate:0 -9px}}
+#tCard{position:absolute;width:min(calc(100% - 20px),380px);background:var(--card);border:2.5px solid var(--ink);border-radius:3px 14px 4px 12px/12px 4px 14px 3px;padding:12px 14px 10px;box-shadow:5px 6px 0 var(--green);transform:rotate(-.4deg)}
+#tCard h2{font-size:24px;margin:0 0 6px}#tCard p{margin:0 0 4px;font-size:14.5px;line-height:1.3}#tCard .big{min-height:46px;margin-top:8px;font-size:17px}
+#tN{font-family:var(--hand);font-size:17px;color:var(--red);float:right;margin-left:8px}
+#tSkip{display:block;margin:6px auto 0;min-height:32px;background:none;border:0;font-family:var(--type);font-size:13px;text-decoration:underline;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){#tArrow{animation:none}}
 #shop h2{margin-bottom:6px}
 #shop p{margin-bottom:8px}
 #items{min-height:266px}
@@ -137,17 +150,24 @@ input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--red)}
   <button id="bShop">Shed<small>gear &amp; seeds</small></button>
 </div>
 <canvas id="fx"></canvas>
+<div id="tour"><div id="tHole"></div>
+  <svg id="tArrow" viewBox="0 0 44 58" aria-hidden="true"><path d="M17 3 Q23 1 28 4 L27 31 Q34 29 40 32 Q31 46 22 56 Q12 45 4 31 Q11 29 17 32 Z" fill="#eeaa12" stroke="#1c2618" stroke-width="2.6" stroke-linejoin="round"/></svg>
+  <div id="tCard" role="dialog" aria-live="polite"><span id="tN"></span><h2 id="tT"></h2><p id="tP"></p><button class="big" id="tNext">Next</button><button id="tSkip">Skip the tour</button></div>
+</div>
 
 <div class="ov on" id="start"><div class="card">
   <h1>Hazy Acres</h1>
   <p>Your late uncle left you a farm, a radio with two stations, and a note:</p>
   <p class="sig">"don't trust the bugs." &nbsp;Unc.</p>
   <ul class="how">
-    <li><b>Tap dirt</b> to plant a seed.</li>
-    <li><b>Tap it again</b> to water it.</li>
-    <li><b>Tap when ripe</b> to harvest your <b>nugs</b>.</li>
+    <li><b>Tap dirt</b> to plant. <b>Tap again</b> to water.</li>
+    <li><b>Tap when ripe</b> to harvest <b>nugs</b>.</li>
+    <li><b>Sell nugs</b> for cash. 10, 20 or 40 at once pays extra.</li>
+    <li>A big stash makes you <b>paranoid</b> and the radio strange.</li>
+    <li><b>Sample</b> a nug to get hazy. Good: plants grow up to twice as fast. Bad: the page melts, labels lie, prices go random and some bugs aren't real.</li>
+    <li><b>Squish bugs</b> anywhere. Save <b>$5,000</b> to buy the land. It doesn't stop there.</li>
   </ul>
-  <p>That's enough to start. Every button explains itself the first time you tap it, and you can <b>tap anything along the top</b> to learn what it does.</p>
+  <p class="fine"><b>Tap anything</b> along the top to learn what it does. Messages get sprayed beside the field and stay until you tap them.</p>
   <button class="big" id="go">Start farming</button>
   <button class="big ghost" id="relearn" style="display:none">Teach me everything again</button>
 </div></div>
@@ -754,6 +774,7 @@ addEventListener('pointerdown',e=>{
 },{capture:true,passive:false});
 fc.addEventListener('pointerdown',e=>{
   if(paused)return;audio();
+  const tg=graf[graf.length-1];if(tg&&tg.age<tg.end&&e.clientX>tg.x0-14&&e.clientX<tg.x1+14&&e.clientY>tg.y0-16&&e.clientY<tg.y1+14){tg.end=tg.age;return}
   rings.push({x:e.clientX,y:e.clientY,r:4,life:1,sd:R(0,99)});
   for(let i=0;i<G.length;i++){const g=G[i];if(Math.abs(e.clientX-g.x)<g.s/2&&Math.abs(e.clientY-g.y)<g.s/2){act(i);hud(true);return}}
 });
@@ -853,9 +874,9 @@ function raid(){
 /* ---------- messages: sprayed on the fence, never over the crop ---------- */
 const GRAF='"Sedgwick Ave Display","Caveat Brush","Comic Sans MS",cursive';
 let graf=[],grafQ=[],FX=8,FW=300,FT=0,FH=64,SL=12,SR=12,SIDE=false,GX=22,DOY=200,grafN=0;
-function toast(msg,kind=''){
+function toast(msg,kind='',hold=0){
   $('toast').textContent=msg;
-  grafQ.push({msg,kind});if(grafQ.length>3)grafQ.shift();
+  grafQ.push({msg,kind,hold});if(grafQ.length>3){const i=grafQ.findIndex(q=>!q.hold);grafQ.splice(i<0?0:i,1)}
 }
 function mkGraf(q){
   const maxW=FW-(SIDE?14:36),maxH=SIDE?FH*.8:FH-4;let size=SIDE?29:30,lines;
@@ -870,13 +891,13 @@ function mkGraf(q){
     for(const k of ln){const w=c.measureText(k).width;if(k!==' ')ch.push({k,x:px+w/2,y:y0+li*lh,sd:Math.random()*99,last:li===lines.length-1});px+=w}});
   const by0=y0-size*.62,by1=y0+(lines.length-1)*lh+size*.56,low=ch.filter(k=>k.last),dr=[];
   for(let i=0;i<Math.min(3,low.length>>2);i++){const k=pick(low);dr.push({x:k.x+R(-3,3),y:by1+2,l:SIDE?R(10,34):Math.max(0,Math.min(R(5,12),FT+FH-2-by1))})}
-  return{ch,dr,size,age:0,gone:0,x0:bx0-12,x1:bx1+12,y0:by0,y1:by1+4,sd:Math.random()*99,col:q.kind==='w'?'#ff9478':q.kind==='h'?'#f6a5c6':'#f4e9c8',rot:SIDE?R(-.02,.02):R(-.012,.012)};
+  return{ch,dr,size,age:0,gone:0,hold:q.hold,end:q.hold?40:6.5,x0:bx0-12,x1:bx1+12,y0:by0,y1:by1+4,sd:Math.random()*99,col:q.kind==='w'?'#ff9478':q.kind==='h'?'#f6a5c6':'#f4e9c8',rot:SIDE?R(-.02,.02):R(-.012,.012)};
 }
 function grafTick(dt){
   const cur=graf[graf.length-1];
-  if(grafQ.length&&(!cur||cur.age>1.6)&&W){graf.push(mkGraf(grafQ.shift()));if(!paused)noise(.3,.05,5200)}
-  for(let i=0;i<graf.length;i++){const g=graf[i];g.age+=dt;if(i<graf.length-1)g.gone+=dt}
-  graf=graf.filter((g,i)=>i===graf.length-1?g.age<5.6:g.gone<.3);
+  if(grafQ.length&&(!cur||cur.age>(cur.hold?9:2.2))&&W){graf.push(mkGraf(grafQ.shift()));if(!paused)noise(.3,.05,5200)}
+  for(let i=0;i<graf.length;i++){const g=graf[i];if(!paused||g.age<1||g.age>=g.end)g.age+=dt;if(i<graf.length-1)g.gone+=dt}
+  graf=graf.filter((g,i)=>i===graf.length-1?g.age<g.end+.8:g.gone<.3);
 }
 function drawFence(){
   const n=Math.max(4,Math.round(FW/38)),pw=FW/n;
@@ -893,7 +914,7 @@ function drawFence(){
 }
 function drawGraf(){
   const g=graf[graf.length-1];if(!g)return;
-  const a=g.age>4.8?Math.max(0,1-(g.age-4.8)/.8):1,prog=RM?1:Math.min(1,g.age/.4),fx_=g.x0+(g.x1-g.x0)*prog,boil=S.haze*.02;
+  const a=g.age>g.end?Math.max(0,1-(g.age-g.end)/.8):1,prog=RM?1:Math.min(1,g.age/.4),fx_=g.x0+(g.x1-g.x0)*prog,boil=S.haze*.02;
   c.save();c.globalAlpha=a;c.font=`${g.size}px ${GRAF}`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
   c.beginPath();c.rect(g.x0-12,g.y0-12,fx_-g.x0+12,g.y1-g.y0+70);c.clip();
   const mx=(g.x0+g.x1)/2,my=(g.y0+g.y1)/2;c.translate(mx,my);c.rotate(g.rot);c.translate(-mx,-my);
@@ -903,6 +924,9 @@ function drawGraf(){
   for(const d of g.dr){c.strokeStyle=INK;c.lineWidth=g.size*.22;c.beginPath();c.moveTo(d.x,d.y-4);c.lineTo(d.x,d.y+d.l*Math.min(1,g.age/2.2));c.stroke()}
   c.fillStyle=g.col;
   for(const k of g.ch){c.save();c.translate(k.x+hs(k.sd)*boil,k.y+Math.sin(k.sd)*g.size*.04+hs(k.sd+3)*boil);c.rotate(Math.sin(k.sd*1.7)*.045);c.fillText(k.k,0,0);c.restore()}
+  if(g.hold&&g.age>1.2){ // a little gold tab: tap the tag to wipe it off
+    const tx=g.x1-9,ty=g.y0-1;c.fillStyle=GOLD;c.beginPath();c.arc(tx,ty,10,0,TAU);c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();
+    c.beginPath();c.moveTo(tx-4,ty-4);c.lineTo(tx+4,ty+4);c.moveTo(tx+4,ty-4);c.lineTo(tx-4,ty+4);c.stroke()}
   c.restore();
   if(prog<1){c.fillStyle=g.col;c.globalAlpha=.8;for(let i=0;i<10;i++){c.beginPath();c.arc(fx_+R(-8,12),R(g.y0,g.y1),R(.6,1.8),0,TAU);c.fill()}c.globalAlpha=1}
 }
@@ -1319,7 +1343,7 @@ function lesson(k,go){
   openOv('lesson');
 }
 const first=(k,go)=>{if(S.learn[k])go();else lesson(k,go)};
-function teach(k,msg,kind){if(S.learn[k]||paused)return;S.learn[k]=1;toast(msg,kind)}
+function teach(k,msg,kind){if(S.learn[k]||paused)return;S.learn[k]=1;toast(msg,kind,1)}
 let resetArm=0;
 function openOv(id){
   for(const o of OVS)$(o).classList.toggle('on',o===id);paused=true;
@@ -1328,7 +1352,50 @@ function openOv(id){
   if(id==='settings')syncCfg();
   if(id==='start'){$('go').textContent=started?'Back to the dirt':'Start farming';$('relearn').style.display=started?'block':'none';$('relearn').textContent='Teach me everything again'}
 }
-function closeOv(){for(const o of OVS)$(o).classList.remove('on');paused=false;started=true;layout();hud(true)}
+function closeOv(){for(const o of OVS)$(o).classList.remove('on');paused=false;started=true;layout();hud(true);if(!S.learn.tour)tourGo(0)}
+/* the guided tour: the game stops and an arrow points at each button in turn */
+const TOUR=[
+  {el:'bSeed',k:'seeds',t:'Seeds',p:'This picks what you plant next. Each tap moves on to the next kind you own, and shows its price. Dearer seeds take longer but give more nugs, worth more.'},
+  {el:'bSell',k:'sell',t:'Sell',p:'Sells your whole stash at the price shown. ▲ means the price is rising, ▼ falling. Selling 10, 20 or 40 nugs at once pays 10%, 25% or 50% extra. Waiting pays, but a big stash makes you paranoid.'},
+  {el:'bSample',k:'sample',t:'Sample',p:'Smoke one nug. Good: plants grow up to twice as fast while you are hazy. Bad: the page melts, labels lie, prices go random. Past two nugs a spider turns up. Past three, a snake. It wears off.'},
+  {el:'bShop',k:'shed',t:'The Shed',p:'Spend your cash here. Gear makes the farm look after itself, Seeds unlocks better strains, and Deals holds your next big goal. Time stops while you shop.'},
+  {el:'hud',t:'The top bar',p:'Cash, stash, the clock, Haze, Paranoia and your goal. Tap any of them, any time, and it explains itself. The II button pauses.'},
+  {el:'field',t:'The dirt',p:'Now the farming. Tap a bare plot to plant. Tap it again to water. Tap when it turns gold to harvest. Tap bugs to squish them.'}
+];
+let tourI=-1;
+function tourRect(el){
+  if(el==='field'){let a=1e9,b=1e9,r=-1e9,d=-1e9;for(const g of G){a=Math.min(a,g.x-g.s/2);b=Math.min(b,g.y-g.s/2);r=Math.max(r,g.x+g.s/2);d=Math.max(d,g.y+g.s/2)}return{left:a,top:b,right:r,bottom:d}}
+  return $(el).getBoundingClientRect();
+}
+function tourPlace(){
+  if(tourI<0)return;const st=TOUR[tourI],r=tourRect(st.el),pad=st.el==='field'?4:5,ho=$('tHole').style,cd=$('tCard'),ar=$('tArrow');
+  const x0=Math.max(3,r.left-pad),y0=Math.max(3,r.top-pad),x1=Math.min(innerWidth-3,r.right+pad),y1=Math.min(innerHeight-3,r.bottom+pad);
+  ho.left=x0+'px';ho.top=y0+'px';ho.width=(x1-x0-6)+'px';ho.height=(y1-y0-6)+'px';
+  const cw=cd.offsetWidth,chh=cd.offsetHeight,cx=(x0+x1)/2,above=y0,below=innerHeight-y1,AH=58;
+  let top,up;
+  if(above>=chh+AH+14||above>=below){up=false;top=y0-AH-10-chh;if(top<6){top=6}}
+  else{up=true;top=y1+AH+10;if(top+chh>innerHeight-6)top=innerHeight-6-chh}
+  // a hole too big to leave room (the field): sit the card inside its lower half and point up at the plots
+  const inside=above<chh+AH+14&&below<chh+AH+14;
+  if(inside){top=Math.min(innerHeight-6-chh,y1-chh-10);up=true}
+  cd.style.top=top+'px';cd.style.left=Math.max(10,Math.min(innerWidth-10-cw,cx-cw/2))+'px';
+  ar.classList.toggle('up',up);ar.style.left=(cx-22)+'px';ar.style.top=(inside?top-AH-6:up?y1+6:y0-AH-6)+'px';
+}
+function tourGo(i){
+  if(i>=TOUR.length){tourEnd();return}
+  tourI=i;paused=true;const st=TOUR[i];$('tour').classList.add('on');
+  $('tT').textContent=st.t;$('tP').textContent=st.p;$('tN').textContent=(i+1)+' of '+TOUR.length;
+  $('tNext').textContent=i===TOUR.length-1?'Start farming':'Next';$('tSkip').style.display=i===TOUR.length-1?'none':'block';
+  tourPlace();
+}
+function tourEnd(){
+  tourI=-1;$('tour').classList.remove('on');paused=false;S.learn.tour=1;for(const st of TOUR)if(st.k)S.learn[st.k]=1;
+  saveT=0;hud(true);toast('Tap the dirt to plant. Watch out for bugs.','',1);
+}
+$('tNext').addEventListener('click',()=>{audio();tourGo(tourI+1)});
+$('tSkip').addEventListener('click',()=>{audio();tourEnd()});
+$('tour').addEventListener('click',e=>{if(e.target.closest('#tCard')||tourI<0)return;const r=tourRect(TOUR[tourI].el);if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom){audio();tourGo(tourI+1)}});
+addEventListener('resize',()=>setTimeout(tourPlace,60));
 let started=false;
 for(const o of OVS)$(o).addEventListener('click',e=>{if(e.target===$(o)){audio();closeOv()}});
 function applyCfg(){
@@ -1347,7 +1414,7 @@ $('relearn').addEventListener('click',()=>{S.learn={};$('relearn').textContent='
 $('lesOk').addEventListener('click',()=>{const g=lesGo;lesGo=null;closeOv();if(g)g()});
 $('lesNo').addEventListener('click',()=>{lesGo=null;closeOv()});
 for(const [id,k] of [['lCash','cash'],['lNugs','stash'],['lDay','day'],['hz','haze'],['pa','para'],['gl','goal']]){const el=id[0]==='l'?$(id).parentElement:$(id);el.addEventListener('click',guard(()=>{if(!paused)lesson(k)}))}
-$('go').addEventListener('click',()=>{audio();const first=!started;closeOv();if(first)toast('Tap the dirt to plant. Watch out for bugs.')});
+$('go').addEventListener('click',()=>{audio();const first=!started,toured=S.learn.tour;closeOv();if(first&&toured)toast('Tap the dirt to plant. Watch out for bugs.','',1)});
 $('bMenu').addEventListener('click',guard(()=>{if(!paused)first('menu',()=>openOv('pause'))}));
 $('pResume').addEventListener('click',closeOv);
 $('pRadio').addEventListener('click',()=>{cfg.radio=!cfg.radio;if(cfg.radio&&cfg.mus<.05)cfg.mus=.8;applyCfg();$('pRadio').textContent='Radio: '+(cfg.radio?'on':'off')});
