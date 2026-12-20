@@ -265,7 +265,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v16';
+const VER='v17';
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
 const RM0=matchMedia('(prefers-reduced-motion: reduce)').matches;let RM=RM0;
 const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -909,7 +909,7 @@ function update(dt){
   // particles
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.rot+=p.vr*dt;p.life-=dt}parts=parts.filter(p=>p.life>0);
   for(const t of texts){t.y+=t.vy*dt;t.life-=dt}texts=texts.filter(t=>t.life>0);
-  for(const s of splats)s.life-=dt;splats=splats.filter(s=>s.life>0);
+  for(const s of splats)s.life-=dt*(onGraf(s)?3:1);splats=splats.filter(s=>s.life>0);
   for(const r of rings){r.r+=dt*220;r.life-=dt*1.2}rings=rings.filter(r=>r.life>0);
   for(const z of zaps)z.life-=dt;zaps=zaps.filter(z=>z.life>0);
   if(S.haze>45&&!RM&&Math.random()<dt*S.haze/60)rings.push({x:R(0,W),y:R(0,H),r:2,life:1.3,h:1,sd:R(0,99)});
@@ -1192,9 +1192,11 @@ function blobPath(s,k){
   for(let i=1;i<=n;i++){p=P(i);q=P(i+1);x.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2)}
   x.closePath();
 }
+// a splat that lands on a message pops, then thins out fast so the words stay readable
+function onGraf(s){const g=graf[graf.length-1],m=s.r*1.5;return g&&s.x>g.x0-m&&s.x<g.x1+m&&s.y>g.y0-m&&s.y<g.y1+m}
 function drawSplat(s){
   const age=s.max-s.life,u=Math.min(1,age/.16),pop=RM?1:1+2.7*Math.pow(u-1,3)+1.7*Math.pow(u-1,2),r=s.r;
-  x.save();x.translate(s.x,s.y);x.globalAlpha=Math.min(1,s.life/1.6)*.94;
+  x.save();x.translate(s.x,s.y);x.globalAlpha=Math.min(1,s.life/1.6)*.94*(onGraf(s)?Math.max(.14,1-age/.45):1);
   // streaks, drips and flying droplets: goo colour, some in ink
   for(let pass=0;pass<2;pass++){
     x.save();if(!pass)x.translate(MX*1.3+1.5,MY*1.3+1.5);
