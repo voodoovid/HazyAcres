@@ -53,6 +53,19 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #bSell{background:var(--gold)!important}
 #bSample{background:#e9a3b6!important}
 #bShop{background:#9cc79a!important}
+.pill,.m{pointer-events:auto;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 6px}
+.tabs button{min-height:44px;font-family:var(--disp);font-size:15px;background:transparent;border:2px solid var(--ink);border-radius:5px 10px 6px 9px/9px 6px 10px 5px}
+.tabs button[aria-pressed=true]{background:var(--gold);box-shadow:2px 3px 0 var(--ink)}
+.tabs button i{font-style:normal;color:var(--red)}
+.tip{font-family:var(--hand);font-size:18px;line-height:1.1;color:var(--blue);margin:0 0 2px!important}
+#shop .card{padding-top:16px}
+#shop h2{margin-bottom:6px}
+#shop p{margin-bottom:8px}
+#items{min-height:266px}
+#lesson .card{box-shadow:6px 7px 0 var(--green)}
+#lesson .big+.big{margin-top:8px}
+@media(max-height:620px){#items{min-height:0}#shop h2{font-size:22px}#shop .tip{display:none}.item{padding:3px 0}.item span{font-size:12px}.item button{min-height:40px}#shop .big{min-height:44px;margin-top:6px}#shop{padding:8px}#shop .card{padding:12px 16px;max-height:100%}#shop p{margin-bottom:4px}.tabs button{min-height:40px}.item b{font-size:14px}.item button{min-height:38px}}
 button:focus-visible{outline:3px dashed var(--red);outline-offset:2px}
 #toast{position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden}
 .t{background:var(--card);border:2px solid var(--ink);border-radius:2px 12px 3px 10px/10px 3px 12px 2px;padding:5px 12px 4px;font-family:var(--hand);font-size:20px;line-height:1.15;box-shadow:3px 3px 0 var(--green);animation:tin .22s ease-out;transition:opacity .5s}
@@ -70,16 +83,15 @@ h2{font-size:28px;text-shadow:2px 2px 0 var(--gold)}
 .sig{font-family:var(--hand);font-size:22px;line-height:1.1;transform:rotate(-2deg);margin:2px 0 10px!important;color:var(--blue)}
 .big{display:block;width:100%;min-height:56px;font-family:var(--disp);font-size:19px;background:var(--gold);color:var(--ink);border:2.5px solid var(--ink);border-radius:5px 12px 6px 10px/10px 6px 12px 5px;margin-top:10px;box-shadow:3px 4px 0 var(--ink)}
 .big:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--ink)}
-#go{position:sticky;bottom:0;z-index:2}
 .ghost{background:transparent;box-shadow:none;border-style:dashed;font-family:var(--type);font-size:15px;min-height:46px}
 .how{display:grid;gap:0;margin:10px 0 12px;padding:0;list-style:none;counter-reset:h}
 .how li{counter-increment:h;padding:5px 0 4px 28px;border-bottom:1.5px dashed rgba(28,38,24,.35);position:relative}
 .how li::before{content:counter(h);position:absolute;left:0;top:3px;font-family:var(--disp);font-size:18px;color:var(--red)}
 .how b{background:linear-gradient(transparent 55%,rgba(238,170,18,.65) 55%)}
-.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1.5px dashed rgba(28,38,24,.35)}
-.item b{display:block;font-family:var(--disp);font-weight:400;font-size:16px}
-.item span{font-size:13px}
-.item button{min-width:88px;min-height:46px;font-family:var(--disp);font-size:15px;background:var(--gold);border:2px solid var(--ink);border-radius:50% 46% 52% 48%/48% 52% 46% 50%;transform:rotate(-3deg);box-shadow:2px 3px 0 var(--ink)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1.5px dashed rgba(28,38,24,.35)}
+.item b{display:block;font-family:var(--disp);font-weight:400;font-size:15px;line-height:1.15}
+.item span{font-size:12.5px;line-height:1.2;display:block}
+.item button{min-width:86px;min-height:44px;font-family:var(--disp);font-size:15px;background:var(--gold);border:2px solid var(--ink);border-radius:50% 46% 52% 48%/48% 52% 46% 50%;transform:rotate(-3deg);box-shadow:2px 3px 0 var(--ink)}
 .item button:disabled{background:transparent;box-shadow:none;border-style:dashed;opacity:.55}
 .lv{color:var(--blue)}
 #shopCash{font-family:var(--disp);font-weight:400}
@@ -122,7 +134,7 @@ input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--red)}
   <button id="bSeed">Seeds<small id="seedName">Grandma's Couch</small></button>
   <button id="bSell">Sell<small id="sellAmt">$0</small></button>
   <button id="bSample">Sample<small id="onNugs">try 1 nug</small></button>
-  <button id="bShop">Shop<small>upgrades</small></button>
+  <button id="bShop">Shed<small>gear &amp; seeds</small></button>
 </div>
 <canvas id="fx"></canvas>
 
@@ -131,19 +143,20 @@ input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--red)}
   <p>Your late uncle left you a farm, a radio with two stations, and a note:</p>
   <p class="sig">"don't trust the bugs." &nbsp;Unc.</p>
   <ul class="how">
-    <li><b>Tap dirt</b> to plant. <b>Tap again</b> to water.</li>
-    <li><b>Tap when ripe</b> to harvest <b>nugs</b>.</li>
-    <li><b>Sell nugs</b> for cash. 10, 20 or 40 at once pays extra.</li>
-    <li>A big stash makes you <b>paranoid</b> and the radio strange.</li>
-    <li><b>Sample</b> a nug to get hazy. Good: plants grow up to twice as fast. Bad: the page melts, labels lie, prices go random and some bugs aren't real.</li>
-    <li><b>Squish bugs</b> anywhere. Save <b>$5,000</b> to buy the land. It doesn't stop there.</li>
+    <li><b>Tap dirt</b> to plant a seed.</li>
+    <li><b>Tap it again</b> to water it.</li>
+    <li><b>Tap when ripe</b> to harvest your <b>nugs</b>.</li>
   </ul>
+  <p>That's enough to start. Every button explains itself the first time you tap it, and you can <b>tap anything along the top</b> to learn what it does.</p>
   <button class="big" id="go">Start farming</button>
+  <button class="big ghost" id="relearn" style="display:none">Teach me everything again</button>
 </div></div>
 
 <div class="ov" id="shop"><div class="card">
   <h2>The Shed</h2>
-  <p>You have <b id="shopCash">$0</b> and <b id="shopNugs">0 nugs</b>. The shopkeeper is a raccoon. Don't ask.</p>
+  <p>You have <b id="shopCash">$0</b> and <b id="shopNugs">0 nugs</b>. The raccoon takes both.</p>
+  <div class="tabs" id="tabs"><button data-t="deals">Deals</button><button data-t="gear">Gear</button><button data-t="seeds">Seeds</button></div>
+  <p class="tip" id="tabTip"></p>
   <div id="items"></div>
   <button class="big" id="closeShop">Back to the dirt</button>
 </div></div>
@@ -166,6 +179,13 @@ input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--red)}
   <div class="row"><span class="lab">Difficulty</span><div class="chips" id="dif"><button data-d="0">Mellow</button><button data-d="1">Normal</button><button data-d="2">Harsh</button></div><small>Harder means more bugs, hungrier bugs and jumpier nerves.</small></div>
   <div class="row"><label class="chk" for="sCalm"><input type="checkbox" id="sCalm">Calm screen</label><small>Stops the wobble, the melting and the button shuffle.</small></div>
   <button class="big" id="sBack">Done</button>
+</div></div>
+
+<div class="ov" id="lesson"><div class="card">
+  <h2 id="lesT">Lesson</h2>
+  <p id="lesP"></p>
+  <button class="big" id="lesOk">Got it</button>
+  <button class="big alt" id="lesNo">Not now</button>
 </div></div>
 
 <div class="ov" id="raid"><div class="card">
@@ -223,7 +243,7 @@ const UP={
 };
 const bulk=n=>n>=40?1.5:n>=20?1.25:n>=10?1.1:1;
 
-function fresh(){return{cash:30,day:1,t:8,nugs:0,val:0,haze:0,para:0,sel:0,unl:[0],up:{plots:0,sprinkler:0,lamp:0,zapper:0,curtains:0},plots:Array.from({length:16},()=>({s:0,k:0,g:0,w:0,hp:1})),mk:4,won:0,sq:0,scare:0,tip:0,season:0}}
+function fresh(){return{cash:30,day:1,t:8,nugs:0,val:0,haze:0,para:0,sel:0,unl:[0],up:{plots:0,sprinkler:0,lamp:0,zapper:0,curtains:0},plots:Array.from({length:16},()=>({s:0,k:0,g:0,w:0,hp:1})),mk:4,won:0,sq:0,scare:0,tip:0,learn:{},season:0}}
 const saleMul=()=>bulk(S.nugs)*(S.won>=3?1.5:1)*(S.won>=4?1+S.haze/100:1)*(1+.5*S.season);
 let S=fresh();
 const seen={};
@@ -622,7 +642,7 @@ function layout(){
 function float(px,py,txt,col=GREEN){texts.push({x:px,y:py,txt,col,life:1.4,vy:-40,rot:R(-.12,.12)})}
 function burst(px,py,col,n=10,sp=120){for(let i=0;i<n;i++){const a=R(0,TAU),v=R(sp*.3,sp);parts.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,life:R(.5,1),col,r:R(2.5,5),rot:R(0,TAU),vr:R(-9,9)})}}
 const money=v=>'$'+Math.floor(v).toLocaleString();
-const ALT={Cash:['Cache','Ca$h','Crash','Cash?','hsaC'],Stash:['Stahs','Snacks','Stash??','Trash'],Haze:['Haaaze','Hayes','Daze','Maze'],Paranoia:['Para-noya','They know','Panorama','Pinocchio'],Sell:['Sell?','Lles','Smell','Sail'],Shop:['Shoop','Stop','Shpo','Hop'],Sample:['Simple','Sam Pull','Sample!','Snorkel'],Seeds:['Sedes','Seeeds','Sneeds','Deeds']};
+const ALT={Cash:['Cache','Ca$h','Crash','Cash?','hsaC'],Stash:['Stahs','Snacks','Stash??','Trash'],Haze:['Haaaze','Hayes','Daze','Maze'],Paranoia:['Para-noya','They know','Panorama','Pinocchio'],Sell:['Sell?','Lles','Smell','Sail'],Shed:['Shred','Shhh','Dehs','Bed'],Sample:['Simple','Sam Pull','Sample!','Snorkel'],Seeds:['Sedes','Seeeds','Sneeds','Deeds']};
 function wl(s){if(S.haze<35||Math.random()>S.haze/220)return s;return ALT[s]?pick(ALT[s]):s}
 function guard(fn){return e=>{if(performance.now()-lastSq<450)return;audio();fn(e)}}
 function nightAmt(){const dl=Math.max(0,Math.sin((S.t-5.5)/15*Math.PI));return 1-Math.min(1,dl*2.4)}
@@ -664,19 +684,24 @@ function shake(){document.body.classList.remove('shake');void document.body.offs
 /* ---------- shop ---------- */
 function shopItems(){
   const out=[];
-  for(const k in UP){const u=UP[k],l=S.up[k],cost=u.c[l],lock=k==='plots'&&l===3&&S.won<1;out.push({id:'u:'+k,n:lock?'The back forty':k==='plots'&&l===3?'The back forty':u.n,d:lock?'Buy the land first':u.d+(l?` (level ${l})`:''),cost,max:cost===undefined||lock,lock})}
-  STR.forEach((s,i)=>{if(i&&S.won>=(s.req||0))out.push({id:'s:'+i,n:s.n+' seeds',d:`Unlock. ${s.y} nugs, worth ${s.m}x. Seed costs $${s.cost}`,cost:S.unl.includes(i)?undefined:s.un,max:S.unl.includes(i),own:1})});
-  out.push({id:'snack',n:'Snacks',d:'Calms you down. Less haze, less paranoia',cost:15});
-  out.push({id:'scare',n:'Bribe the scarecrow',d:S.scare>0?'He is on duty. Bugs are keeping away':'Pay him in nugs. Bugs keep away for a while',cost:5,nug:1,max:S.scare>0,busy:1});
+  for(const k in UP){const u=UP[k],l=S.up[k],cost=u.c[l],lock=k==='plots'&&l===3&&S.won<1;out.push({tab:'gear',id:'u:'+k,n:lock?'The back forty':k==='plots'&&l===3?'The back forty':u.n,d:lock?'Buy the land first':u.d+(l?` (level ${l})`:''),cost,max:cost===undefined||lock,lock})}
+  STR.forEach((s,i)=>{if(i&&S.won>=(s.req||0))out.push({tab:'seeds',id:'s:'+i,n:s.n,d:`${s.y} nugs a plant, worth ${s.m}x. $${s.cost} a seed`,cost:S.unl.includes(i)?undefined:s.un,max:S.unl.includes(i),own:1})});
+  out.push({tab:'deals',id:'snack',n:'Snacks',d:'Calms you down. Less haze, less paranoia',cost:15});
+  out.push({tab:'deals',id:'scare',n:'Bribe the scarecrow',d:S.scare>0?'He is on duty. Bugs are keeping away':'Pay him in nugs. Bugs keep away for a while',cost:5,nug:1,max:S.scare>0,busy:1});
   const gl=GOALS[S.won];
-  if(gl)out.unshift({id:'goal',n:gl.n,d:gl.d,cost:gl.c});
-  else out.unshift({id:'season',n:seasonArm?'Sure? Farm resets':'Plant the moon',d:'Start season '+(S.season+2)+' from scratch. Everything you sell pays 50% more, forever',cost:0});
+  if(gl)out.unshift({tab:'deals',id:'goal',n:gl.n,d:gl.d,cost:gl.c});
+  else out.unshift({tab:'deals',id:'season',n:seasonArm?'Sure? Farm resets':'Plant the moon',d:'Start season '+(S.season+2)+' from scratch. Everything you sell pays 50% more, forever',cost:0});
   return out;
 }
 const afford=it=>it.nug?S.nugs>=it.cost:S.cash>=it.cost;
+let shopTab='deals';
+const TABTIP={deals:'Your next big goal, and quick fixes for nerves and bugs.',gear:'Buy once and it works by itself. Each level costs more.',seeds:'Unlock a strain once, then pick it with the Seeds button.'};
 function renderShop(){
+  const all=shopItems();
   $('shopCash').textContent=money(S.cash);$('shopNugs').textContent=S.nugs+' nugs';
-  $('items').innerHTML=shopItems().map(it=>`<div class="item"><div><b>${it.n}</b><span>${it.d}</span></div><button data-id="${it.id}" ${it.max||!afford(it)?'disabled':''}>${it.lock?'Locked':it.max?(it.busy?'On duty':it.own?'Owned':'Maxed'):it.id==='season'?'New season':it.nug?it.cost+' nugs':money(it.cost)}</button></div>`).join('');
+  for(const b of $('tabs').children){const t=b.dataset.t,can=all.some(it=>it.tab===t&&!it.max&&afford(it)&&it.id!=='snack');b.setAttribute('aria-pressed',String(t===shopTab));b.innerHTML=t[0].toUpperCase()+t.slice(1)+(can?' <i>•</i>':'')}
+  $('tabTip').textContent=TABTIP[shopTab];
+  $('items').innerHTML=all.filter(it=>it.tab===shopTab).map(it=>`<div class="item"><div><b>${it.n}</b><span>${it.d}</span></div><button data-id="${it.id}" ${it.max||!afford(it)?'disabled':''}>${it.lock?'Locked':it.max?(it.busy?'On duty':it.own?'Owned':'Maxed'):it.id==='season'?'New season':it.nug?it.cost+' nugs':money(it.cost)}</button></div>`).join('');
 }
 let seasonArm=0;
 function buy(id){
@@ -748,13 +773,18 @@ function update(dt){
       p.g+=dt/STR[p.k].time*(p.w>0?1:.15)*lamp*hz;
       if(p.w<=0)p.hp-=dt*.02;
       if(S.up.sprinkler&&p.w<.3&&Math.random()<dt*.3*S.up.sprinkler){p.w=1;const g=G[i];if(g)burst(g.x,g.y,BLUE,10,100)}
-      if(p.g>=1){p.s=2;p.g=1;sfx.ready()}
+      if(p.g>=1){p.s=2;p.g=1;sfx.ready();teach('ripe','Gold dashes mean ripe. Tap the plot to harvest your nugs.')}
+      if(p.w<.3)teach('dry','A blue drop means thirsty. Tap the plot to water it before it withers.');
+      if(p.hp<.6)teach('hurt','A red ! means a plant is hurting. Look for bugs on it, or water it.','w');
     }
-    if(p.hp<=0){p.s=3;const g=G[i];if(g){float(g.x,g.y-g.s*.5-6,'it died',RED);toast(pick(['A plant died. The bugs look smug.','You lost a plant. It knew too much.']),'w')}}
+    if(p.hp<=0){p.s=3;const g=G[i];S.learn.dead=S.learn.dead||0;if(g){float(g.x,g.y-g.s*.5-6,'it died',RED);toast(S.learn.dead++?pick(['A plant died. The bugs look smug.','You lost a plant. It knew too much.']):'A plant died. Tap it to clear the dirt and plant again.','w')}}
   }
   S.haze=Math.max(0,S.haze-dt*.55);
   const pg=(S.nugs*.035+night*.18+(S.haze>40?.15:0))*(1-.3*S.up.curtains)*(.6+.4*DF());
   S.para=cl(S.para+(pg-(S.nugs===0?.9:.2))*dt,0,100);
+  if(S.para>55)teach('nerves','Paranoia is climbing. Sell your stash or buy Snacks before somebody knocks.','w');
+  if(night>.7)teach('night','Night. More bugs and more nerves until morning.','h');
+  if(bugs.some(b=>b.tgt>=0&&b.x>0&&b.x<W&&b.y>0&&b.y<H))teach('bug','Bugs eat your crop. Tap them. A dollar each.','w');
   if(S.para>=99.5){if(S.won>=3){S.para=45;toast('Knock knock. It is your own van. You wave at yourself.','h');sfx.knock()}else raid()}
   if(S.scare>0){S.scare-=dt;if(S.scare<=0){S.scare=0;toast('The scarecrow has clocked off. The bugs noticed.','w')}}
   // spawn
@@ -1235,7 +1265,7 @@ function hud(force){
   const st=STR[S.sel];$('seedName').textContent=st.n+' $'+st.cost;
   const tr=hist.length>5?S.mk-hist[hist.length-6]:0;
   $('sellAmt').textContent=(S.nugs?money(S.val*S.mk*saleMul()):'$0')+(tr>.15?' ▲':tr<-.15?' ▼':'');
-  $('bSeed').firstChild.textContent=wl('Seeds');$('bSell').firstChild.textContent=wl('Sell');$('bSample').firstChild.textContent=wl('Sample');$('bShop').firstChild.textContent=wl('Shop');
+  $('bSeed').firstChild.textContent=wl('Seeds');$('bSell').firstChild.textContent=wl('Sell');$('bSample').firstChild.textContent=wl('Sample');$('bShop').firstChild.textContent=wl('Shed');
   $('vig').style.opacity=S.para>40?((S.para-40)/60*(0.6+Math.sin(T*3)*.4)).toFixed(2):0;
 }
 
@@ -1267,14 +1297,36 @@ addEventListener('resize',resize);
 window.visualViewport?.addEventListener('resize',()=>{if(innerWidth!==W||innerHeight!==H)resize()});
 screen.orientation?.addEventListener?.('change',()=>setTimeout(resize,60));
 /* ---------- menus ---------- */
-const OVS=['start','shop','pause','settings','win'];
+const OVS=['start','shop','pause','settings','win','lesson'];
+// teach to enjoy: every button explains itself the first time, and the top bar explains itself whenever it is tapped
+const LESSON={
+  seeds:{t:'Seeds',p:'This picks what you plant next. Each tap moves on to the next kind you own, and shows its price. Dearer seeds take longer to grow but give more nugs, worth more. Unlock new kinds in the Shed.',ok:'Got it'},
+  sell:{t:'Sell',p:'Sells your whole stash at the price on the button. The arrow shows whether the price is rising ▲ or falling ▼. Selling 10, 20 or 40 nugs at once pays 10%, 25% or 50% extra. Waiting pays, but a big stash makes you paranoid.',ok:'Sell now',no:'Wait'},
+  sample:{t:'Sample',p:'Smoke one nug from your stash. Good: plants grow up to twice as fast while you are hazy. Bad: the page melts, labels lie and sale prices go random. Past two nugs a spider turns up. Past three, a snake. It wears off, and Snacks in the Shed clear it.',ok:'Sample one',no:'Not now'},
+  shed:{t:'The Shed',p:'Spend your cash here. Gear makes the farm look after itself, Seeds unlocks better strains, and Deals holds your next big goal. Time stops while you shop.',ok:'Open the Shed'},
+  menu:{t:'Pause',p:'Stops the clock. Inside you will find the radio switch, settings for volume, station and difficulty, and these lessons again.',ok:'Open the menu'},
+  cash:{t:'Cash',p:'Money for seeds and for the Shed. You earn it by selling nugs, and a dollar or more for every bug you squish.',ok:'Got it'},
+  stash:{t:'Stash',p:'Nugs you have harvested and not yet sold. The small print counts down to the next bulk bonus. The bigger the stash, the faster Paranoia climbs.',ok:'Got it'},
+  day:{t:'The clock',p:'A day lasts about a minute and a half. Night brings more bugs, swarms, and things watching from the edges. The radio changes with it.',ok:'Got it'},
+  haze:{t:'Haze',p:'How high you are, from sampling. Hazy plants grow faster, but the page melts, the bugs turn real, and bigger things come. It fades by itself.',ok:'Got it'},
+  para:{t:'Paranoia',p:'Rises while you hold nugs, at night, and when you are hazy. If it fills, somebody knocks and your stash is gone. Selling, Snacks and Thick curtains bring it down.',ok:'Got it'},
+  goal:{t:'Goal',p:'What you are saving for, and how close you are. Buy it in the Shed under Deals. Every goal changes the rules a little, and there is always another one.',ok:'Got it'}
+};
+let lesGo=null;
+function lesson(k,go){
+  const L=LESSON[k];S.learn[k]=1;lesGo=go||null;
+  $('lesT').textContent=L.t;$('lesP').textContent=L.p;$('lesOk').textContent=L.ok;$('lesNo').textContent=L.no||'';$('lesNo').style.display=L.no?'block':'none';
+  openOv('lesson');
+}
+const first=(k,go)=>{if(S.learn[k])go();else lesson(k,go)};
+function teach(k,msg,kind){if(S.learn[k]||paused)return;S.learn[k]=1;toast(msg,kind)}
 let resetArm=0;
 function openOv(id){
   for(const o of OVS)$(o).classList.toggle('on',o===id);paused=true;
   if(id==='shop'){seasonArm=0;renderShop()}
   if(id==='pause'){resetArm=0;$('pReset').textContent='Start over';$('pRadio').textContent='Radio: '+(cfg.radio?'on':'off')}
   if(id==='settings')syncCfg();
-  if(id==='start')$('go').textContent=started?'Back to the dirt':'Start farming';
+  if(id==='start'){$('go').textContent=started?'Back to the dirt':'Start farming';$('relearn').style.display=started?'block':'none';$('relearn').textContent='Teach me everything again'}
 }
 function closeOv(){for(const o of OVS)$(o).classList.remove('on');paused=false;started=true;layout();hud(true)}
 let started=false;
@@ -1291,8 +1343,12 @@ function syncCfg(){
   $('stnNote').textContent=cfg.station==='auto'?'Auto plays a new song every minute or so from '+NSONG+' tunes, day styles by day and night styles by night.':'Only '+STN[cfg.station].l+' tunes.';
   for(const b of $('dif').children)b.setAttribute('aria-pressed',String(+b.dataset.d===cfg.diff));
 }
+$('relearn').addEventListener('click',()=>{S.learn={};$('relearn').textContent='Done. Lessons will come round again.'});
+$('lesOk').addEventListener('click',()=>{const g=lesGo;lesGo=null;closeOv();if(g)g()});
+$('lesNo').addEventListener('click',()=>{lesGo=null;closeOv()});
+for(const [id,k] of [['lCash','cash'],['lNugs','stash'],['lDay','day'],['hz','haze'],['pa','para'],['gl','goal']]){const el=id[0]==='l'?$(id).parentElement:$(id);el.addEventListener('click',guard(()=>{if(!paused)lesson(k)}))}
 $('go').addEventListener('click',()=>{audio();const first=!started;closeOv();if(first)toast('Tap the dirt to plant. Watch out for bugs.')});
-$('bMenu').addEventListener('click',guard(()=>{if(!paused)openOv('pause')}));
+$('bMenu').addEventListener('click',guard(()=>{if(!paused)first('menu',()=>openOv('pause'))}));
 $('pResume').addEventListener('click',closeOv);
 $('pRadio').addEventListener('click',()=>{cfg.radio=!cfg.radio;if(cfg.radio&&cfg.mus<.05)cfg.mus=.8;applyCfg();$('pRadio').textContent='Radio: '+(cfg.radio?'on':'off')});
 $('pSettings').addEventListener('click',()=>openOv('settings'));
@@ -1308,11 +1364,12 @@ $('sCalm').addEventListener('change',e=>{cfg.calm=e.target.checked;applyCfg()});
 $('stn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.station=b.dataset.s;applyCfg();syncCfg()});
 $('dif').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.diff=+b.dataset.d;applyCfg();syncCfg()});
 $('sBack').addEventListener('click',()=>openOv('pause'));
-$('bSeed').addEventListener('click',guard(()=>{const i=S.unl.indexOf(S.sel);S.sel=S.unl[(i+1)%S.unl.length];tone(600,.06,'triangle',.1);if(S.unl.length===1)toast('Only one kind of seed. Unlock more in the Shop.');hud(true)}));
-$('bSell').addEventListener('click',guard(()=>{if(!paused){sell();hud(true)}}));
-$('bSample').addEventListener('click',guard(()=>{if(!paused){sample();hud(true)}}));
-$('bShop').addEventListener('click',guard(()=>{if(paused)return;openOv('shop');sfx.buy()}));
+$('bSeed').addEventListener('click',guard(()=>{if(paused)return;first('seeds',()=>{const i=S.unl.indexOf(S.sel);S.sel=S.unl[(i+1)%S.unl.length];tone(600,.06,'triangle',.1);if(S.unl.length===1)toast('Only one kind of seed so far. Unlock more in the Shed, under Seeds.');hud(true)})}));
+$('bSell').addEventListener('click',guard(()=>{if(!paused)first('sell',()=>{sell();hud(true)})}));
+$('bSample').addEventListener('click',guard(()=>{if(!paused)first('sample',()=>{sample();hud(true)})}));
+$('bShop').addEventListener('click',guard(()=>{if(paused)return;first('shed',()=>{const gl=GOALS[S.won];shopTab=gl&&S.cash>=gl.c?'deals':shopTab;openOv('shop');sfx.buy()})}));
 $('closeShop').addEventListener('click',closeOv);
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;shopTab=b.dataset.t;seasonArm=0;renderShop()});
 $('items').addEventListener('click',e=>{const b=e.target.closest('button');if(b)buy(b.dataset.id)});
 $('raidOk').addEventListener('click',()=>{$('raid').classList.remove('on');paused=false;hud(true)});
 $('keep').addEventListener('click',closeOv);
