@@ -57,7 +57,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #bShop.can{box-shadow:3px 4px 0 var(--ink),0 0 0 3px var(--gold)}#bShop.can small{background:var(--gold);border-radius:3px;padding:1px 2px}
 #bShop.can.early{animation:nudge 1.6s ease-in-out infinite}@keyframes nudge{0%,60%,100%{rotate:0deg;scale:1}70%{rotate:-4deg;scale:1.07}85%{rotate:4deg;scale:1.07}}
 @media(prefers-reduced-motion:reduce){#bShop.can.early{animation:none}}
-.pill,.m{pointer-events:auto;cursor:pointer}
+.pill,.m{pointer-events:none}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 6px}
 .tabs button{min-height:44px;font-family:var(--disp);font-size:15px;background:transparent;border:2px solid var(--ink);border-radius:5px 10px 6px 9px/9px 6px 10px 5px}
 .tabs button[aria-pressed=true]{background:var(--gold);box-shadow:2px 3px 0 var(--ink)}
@@ -207,7 +207,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
     <li><b>Sample</b> a nug to get hazy. Good: plants grow up to twice as fast. Bad: the page melts, labels lie, prices go random and some bugs aren't real.</li>
     <li><b>Squish bugs</b> anywhere. Save <b>$5,000</b> to buy the land. It doesn't stop there.</li>
   </ul>
-  <p class="fine"><b>Tap anything</b> along the top to learn what it does. Messages get sprayed by the field. Tap one to wipe it off.</p>
+  <p class="fine">The <b>top bar</b> shows cash, stash, the week, Haze, Paranoia and your goal. Messages get sprayed by the field. Tap one to wipe it off.</p>
   <button class="big" id="go">Start farming</button>
   <button class="big ghost" id="relearn" style="display:none">Teach me everything again</button>
 </div></div>
@@ -265,7 +265,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v23';
+const VER='v24';
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
 const RM0=matchMedia('(prefers-reduced-motion: reduce)').matches;let RM=RM0;
 const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -1479,7 +1479,7 @@ const TOUR=[
   {el:'bSell',k:'sell',t:'Sell',p:'Sells your whole stash. ▲ price is rising, ▼ falling. 10, 20 or 40 nugs at once pays extra.'},
   {el:'bSample',k:'sample',t:'Sample',p:'Smoke a nug. Plants grow faster, but things get strange.'},
   {el:'bShop',k:'shed',t:'The Shed',p:'Spend cash on gear, better seeds and your next goal.'},
-  {el:'hud',t:'The top bar',p:'Tap anything up here to see what it means.'},
+  {el:'hud',t:'The top bar',p:'Cash, stash, the week and season, Haze (how high you are), Paranoia (fill it and you get raided) and your next goal. II pauses.'},
   {el:'field',t:'The dirt',p:'Tap to plant. Tap to water. Tap gold plants to harvest. Squish bugs.'}
 ];
 let tourI=-1;
