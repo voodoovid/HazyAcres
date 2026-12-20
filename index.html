@@ -265,7 +265,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v21';
+const VER='v22';
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
 const RM0=matchMedia('(prefers-reduced-motion: reduce)').matches;let RM=RM0;
 const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -841,7 +841,7 @@ fc.addEventListener('pointerdown',e=>{
 /* ---------- update ---------- */
 function update(dt){
   const n=PLOTS[S.up.plots],night=nightAmt();
-  S.t+=dt*24/DAY;if(S.t>=24){S.t-=24;S.day++;toast('Day '+S.day+'. The rooster screamed instead of crowing.')}
+  S.t+=dt*24/DAY;if(S.t>=24){S.t-=24;S.day++;toast('Year '+S.day+'. Another lap round the sun. The rooster has given up.')}
   if(night>.6&&Math.random()<dt*.01)sfx.creep();
   mkT-=dt;if(mkT<=0){mkT=1;S.mk=cl(S.mk+R(-.45,.45)+(4.5-S.mk)*.04,1.5,9);hist.push(S.mk);if(hist.length>40)hist.shift()}
   const lamp=1+.35*S.up.lamp,hz=1+S.haze/110;
@@ -864,7 +864,7 @@ function update(dt){
   const pg=(S.nugs*.035+night*.18+(S.haze>40?.15:0))*(1-.3*S.up.curtains)*(.6+.4*DF());
   S.para=cl(S.para+(pg-(S.nugs===0?.9:.2))*dt,0,100);
   if(S.para>55)teach('nerves','Paranoia is climbing. Sell your stash or buy Snacks before somebody knocks.','w');
-  if(night>.7)teach('night','Night. More bugs and more nerves until morning.','h');
+  if(night>.7)teach('night','Winter. The dark months: more bugs and more nerves until spring.','h');
   if(bugs.some(b=>b.tgt>=0&&b.x>0&&b.x<W&&b.y>0&&b.y<H))teach('bug','Bugs eat your crop. Tap them. A dollar each.','w');
   if(S.para>=99.5){if(S.won>=3){S.para=45;toast('Knock knock. It is your own van. You wave at yourself.','h');sfx.knock()}else raid()}
   if(S.scare>0){S.scare-=dt;if(S.scare<=0){S.scare=0;toast('The scarecrow has clocked off. The bugs noticed.','w')}}
@@ -1068,6 +1068,7 @@ function drawPlot(i,g,p,wob){
       const dy=RM?0:Math.sin(T*6)*4,dx=px+s*.82,dyy=py+s*.18+dy,r=Math.max(8,s*.07);
       for(let pass=0;pass<2;pass++){c.beginPath();const ox=pass?0:MX,oy=pass?0:MY;c.moveTo(dx+ox,dyy-r*1.5+oy);c.quadraticCurveTo(dx+r*1.1+ox,dyy+r*.3+oy,dx+ox,dyy+r*.7+oy);c.quadraticCurveTo(dx-r*1.1+ox,dyy+r*.3+oy,dx+ox,dyy-r*1.5+oy);if(pass){c.strokeStyle=INK;c.lineWidth=1.6;c.stroke()}else{c.fillStyle=BLUE;c.fill()}}
     }
+    if(p.s===1){const wt=Math.round(STR[p.k].time*52/DAY);hand(c,'wk '+Math.min(wt,Math.floor(p.g*wt)+1)+'/'+wt,g.x,by-9,Math.max(12,s*.11),INK,-.03)}
     if(p.hp<.6)hand(c,'!',px+s*.15,py+s*.2,Math.max(22,s*.24),RED,.1);
     if(p.s===2)hand(c,'ripe!',px+s*.2,py-1,Math.max(15,s*.16),RED,-.14);
   }
@@ -1372,8 +1373,9 @@ function hud(force){
   const fake=S.haze>70&&Math.random()<.15;
   {const cv=fake?S.cash*R(.5,3):S.cash;$('cash').textContent=cv>=1e5?'$'+Math.floor(cv/1000).toLocaleString()+'k':money(cv)}
   $('nugs').textContent=S.nugs+(S.nugs===1?' nug':' nugs');
-  const hh=Math.floor(S.t),mm=Math.floor((S.t-hh)*60);$('clock').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
-  $('lDay').textContent='Day '+S.day+(nightAmt()>.5?' night':'');
+  // time-lapse calendar: one lap of the sky is a year, a week flies by every couple of seconds
+  $('clock').textContent='Week '+(Math.floor(S.t/24*52)+1);
+  $('lDay').textContent=(nightAmt()>.5?'Winter':S.t<10.5?'Spring':S.t<15.5?'Summer':'Autumn')+(S.day>1?' yr '+S.day:'');
   const bk=bulk(S.nugs),next=S.nugs<10?10:S.nugs<20?20:S.nugs<40?40:0;
   $('lCash').textContent=wl('Cash');$('lNugs').textContent=(bk>1?wl('Stash')+' +'+Math.round((bk-1)*100)+'%':S.nugs?(next-S.nugs)+' to bonus':wl('Stash'));
   $('lHaze').textContent=wl('Haze');$('lPara').textContent=wl('Paranoia');
@@ -1430,9 +1432,9 @@ const LESSON={
   menu:{t:'Pause',p:'Stops the clock. Inside you will find the radio switch, settings for volume, station and difficulty, and these lessons again.',ok:'Open the menu'},
   cash:{t:'Cash',p:'Money for seeds and for the Shed. You earn it by selling nugs, and a dollar or more for every bug you squish.',ok:'Got it'},
   stash:{t:'Stash',p:'Nugs you have harvested and not yet sold. The small print counts down to the next bulk bonus. The bigger the stash, the faster Paranoia climbs.',ok:'Got it'},
-  day:{t:'The clock',p:'A day lasts about a minute and a half. Night brings more bugs, swarms, and things watching from the edges. The radio changes with it.',ok:'Got it'},
+  day:{t:'The calendar',p:'Time-lapse: a week flies by every two seconds, a whole year in under two minutes. Grandma\'s Couch takes about 9 weeks to grow, pricier strains longer. Winter is dark: more bugs, swarms, and things watching from the edges. The radio changes with it.',ok:'Got it'},
   haze:{t:'Haze',p:'How high you are, from sampling. Hazy plants grow faster, but the page melts, the bugs turn real, and bigger things come. It fades by itself.',ok:'Got it'},
-  para:{t:'Paranoia',p:'Rises while you hold nugs, at night, and when you are hazy. If it fills, somebody knocks and your stash is gone. Selling, Snacks and Thick curtains bring it down.',ok:'Got it'},
+  para:{t:'Paranoia',p:'Rises while you hold nugs, in winter, and when you are hazy. If it fills, somebody knocks and your stash is gone. Selling, Snacks and Thick curtains bring it down.',ok:'Got it'},
   goal:{t:'Goal',p:'What you are saving for, and how close you are. Buy it in the Shed under Deals. Every goal changes the rules a little, and there is always another one.',ok:'Got it'}
 };
 let lesGo=null;
