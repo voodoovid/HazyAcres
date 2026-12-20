@@ -1,4 +1,4 @@
-# Haze Acres
+# Hazy Acres
 
 A trippy, slightly unsettling one-tap farming game for the browser. Plant, water and harvest, squish the bugs crawling across the screen, sell when the price is up and buy upgrades. Watch your Haze and Paranoia meters.
 

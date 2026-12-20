@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Haze Acres</title>
-<meta name="claude:search" content="Haze Acres is a trippy, slightly unsettling farming game played with one finger. You plant, water and harvest cannabis plants, squish bugs that crawl across the whole screen, sell your nugs when the price is up and buy upgrades like sprinklers and bug zappers. It looks like a misprinted page from an old seed almanac, with wobbly ink lines on kraft paper, and a built-in radio plays reggae by day and trip-hop by night that gets stranger the more nugs you hold. A casual idle farming sim in the style of mobile clicker games.">
+<title>Hazy Acres</title>
+<meta name="claude:search" content="Hazy Acres is a trippy, slightly unsettling farming game played with one finger. You plant, water and harvest cannabis plants, squish bugs that crawl across the whole screen, sell your nugs when the price is up and buy upgrades like sprinklers and bug zappers. It looks like a misprinted page from an old seed almanac, with wobbly ink lines on kraft paper, and a built-in radio plays reggae, ska and dub by day and trip-hop by night, and it gets stranger the more nugs you hold. A casual idle farming sim in the style of mobile clicker games.">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Hazy Acres">
+<meta name="theme-color" content="#e8d8a8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Caveat+Brush&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
@@ -35,6 +39,8 @@ canvas{display:block}
 .m b{display:block;height:9px;border:1.5px solid var(--ink);border-radius:2px;overflow:hidden;background:var(--paper)}
 .m i{display:block;height:100%;width:0}
 #hz i{background:repeating-linear-gradient(115deg,var(--pink) 0 4px,var(--blue) 4px 8px)}
+#gl{grid-column:span 2;margin-right:60px;min-height:30px}
+#gl i{background:repeating-linear-gradient(90deg,var(--gold) 0 6px,var(--green) 6px 8px)}
 #pa i{background:repeating-linear-gradient(65deg,var(--red) 0 4px,var(--ink) 4px 6px)}
 #bar{position:fixed;bottom:0;left:0;right:0;z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom) + 12px)}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
@@ -48,7 +54,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #bSample{background:#e9a3b6!important}
 #bShop{background:#9cc79a!important}
 button:focus-visible{outline:3px dashed var(--red);outline-offset:2px}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(-50%);z-index:40;display:grid;gap:7px;width:min(90vw,400px);pointer-events:none}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 140px);transform:translateX(-50%);z-index:40;display:grid;gap:7px;width:min(90vw,400px);pointer-events:none}
 .t{background:var(--card);border:2px solid var(--ink);border-radius:2px 12px 3px 10px/10px 3px 12px 2px;padding:5px 12px 4px;font-family:var(--hand);font-size:20px;line-height:1.15;box-shadow:3px 3px 0 var(--green);animation:tin .22s ease-out;transition:opacity .5s}
 .t:nth-child(odd){transform:rotate(-.8deg)}.t:nth-child(even){transform:rotate(.7deg)}
 .t.w{box-shadow:3px 3px 0 var(--red)}.t.h{box-shadow:3px 3px 0 var(--pink)}
@@ -64,6 +70,7 @@ h2{font-size:28px;text-shadow:2px 2px 0 var(--gold)}
 .sig{font-family:var(--hand);font-size:22px;line-height:1.1;transform:rotate(-2deg);margin:2px 0 10px!important;color:var(--blue)}
 .big{display:block;width:100%;min-height:56px;font-family:var(--disp);font-size:19px;background:var(--gold);color:var(--ink);border:2.5px solid var(--ink);border-radius:5px 12px 6px 10px/10px 6px 12px 5px;margin-top:10px;box-shadow:3px 4px 0 var(--ink)}
 .big:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--ink)}
+#go{position:sticky;bottom:0;z-index:2}
 .ghost{background:transparent;box-shadow:none;border-style:dashed;font-family:var(--type);font-size:15px;min-height:46px}
 .how{display:grid;gap:0;margin:10px 0 12px;padding:0;list-style:none;counter-reset:h}
 .how li{counter-increment:h;padding:5px 0 4px 28px;border-bottom:1.5px dashed rgba(28,38,24,.35);position:relative}
@@ -80,8 +87,17 @@ h2{font-size:28px;text-shadow:2px 2px 0 var(--gold)}
 #raid h2{font-size:40px;color:var(--red);text-shadow:3px 3px 0 var(--ink)}
 #raid.flash{animation:siren .35s steps(2) infinite}
 @keyframes siren{0%{background:rgba(210,59,37,.8)}100%{background:rgba(44,75,156,.8)}}
-#mute{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 90px);z-index:11;width:48px;height:48px;border-radius:50% 46% 52% 48%/48% 52% 46% 50%;background:var(--card);border:2px solid var(--ink);font-family:var(--type);font-size:11px;line-height:1.05;box-shadow:2px 3px 0 var(--ink);transform:rotate(6deg)}
-#mute.off{text-decoration:line-through;opacity:.7}
+#bMenu{position:absolute;right:12px;bottom:5px;width:50px;height:34px;pointer-events:auto;border-radius:9px 4px 8px 5px/5px 8px 4px 9px;background:var(--gold);border:2px solid var(--ink);font-family:var(--disp);font-size:14px;letter-spacing:2px;line-height:1;box-shadow:2px 3px 0 var(--ink);transform:rotate(2deg)}
+.big.alt{background:var(--card)}
+.row{display:grid;gap:5px;padding:10px 0;border-bottom:1.5px dashed rgba(28,38,24,.35)}
+.row label,.row .lab{font-family:var(--disp);font-size:15px}
+.row small{font-size:12.5px}
+input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{min-height:42px;padding:6px 11px;font-family:var(--type);font-size:14px;background:transparent;border:2px solid var(--ink);border-radius:5px 10px 6px 9px/9px 6px 10px 5px}
+.chips button[aria-pressed=true]{background:var(--gold);box-shadow:2px 3px 0 var(--ink)}
+.chk{display:flex;gap:10px;align-items:center}
+.chk input{width:26px;height:26px;margin:0;accent-color:var(--red);flex:none}
 .shake{animation:shk .3s}
 @keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media(prefers-reduced-motion:reduce){.t{animation:none}}
@@ -97,7 +113,9 @@ h2{font-size:28px;text-shadow:2px 2px 0 var(--gold)}
   <div class="meter">
     <div class="m" id="hz"><span id="lHaze">Haze</span><b><i></i></b></div>
     <div class="m" id="pa"><span id="lPara">Paranoia</span><b><i></i></b></div>
+    <div class="m" id="gl"><span id="lGoal">Goal</span><b><i></i></b></div>
   </div>
+  <button id="bMenu" aria-label="Pause and open the menu">II</button>
 </div>
 <div id="toast" aria-live="polite"></div>
 <div id="bar">
@@ -106,11 +124,10 @@ h2{font-size:28px;text-shadow:2px 2px 0 var(--gold)}
   <button id="bSample">Sample<small>try 1 nug</small></button>
   <button id="bShop">Shop<small>upgrades</small></button>
 </div>
-<button id="mute" aria-label="Turn the radio and sounds on or off">radio<br>on</button>
 <canvas id="fx"></canvas>
 
 <div class="ov on" id="start"><div class="card">
-  <h1>Haze Acres</h1>
+  <h1>Hazy Acres</h1>
   <p>Your late uncle left you a farm, a radio with two stations, and a note:</p>
   <p class="sig">"don't trust the bugs." &nbsp;Unc.</p>
   <ul class="how">
@@ -118,10 +135,10 @@ h2{font-size:28px;text-shadow:2px 2px 0 var(--gold)}
     <li><b>Tap when ripe</b> to harvest <b>nugs</b>.</li>
     <li><b>Sell nugs</b> for cash. 10, 20 or 40 at once pays extra.</li>
     <li>A big stash makes you <b>paranoid</b> and the radio strange.</li>
-    <li><b>Squish bugs</b> anywhere. Save <b>$5,000</b> to buy the land.</li>
+    <li><b>Sample</b> a nug to get hazy. Good: plants grow up to twice as fast. Bad: the page melts, labels lie, prices go random and some bugs aren't real.</li>
+    <li><b>Squish bugs</b> anywhere. Save <b>$5,000</b> to buy the land. It doesn't stop there.</li>
   </ul>
   <button class="big" id="go">Start farming</button>
-  <button class="big ghost" id="reset">Start over</button>
 </div></div>
 
 <div class="ov" id="shop"><div class="card">
@@ -131,6 +148,25 @@ h2{font-size:28px;text-shadow:2px 2px 0 var(--gold)}
   <button class="big" id="closeShop">Back to the dirt</button>
 </div></div>
 
+<div class="ov" id="pause"><div class="card">
+  <h2>Paused</h2>
+  <p>The plants wait. The bugs wait. The radio does not.</p>
+  <button class="big" id="pResume">Back to the dirt</button>
+  <button class="big alt" id="pRadio">Radio: on</button>
+  <button class="big alt" id="pSettings">Settings</button>
+  <button class="big alt" id="pHow">How to play</button>
+  <button class="big ghost" id="pReset">Start over</button>
+</div></div>
+
+<div class="ov" id="settings"><div class="card">
+  <h2>Settings</h2>
+  <div class="row"><label for="sMus">Music volume</label><input type="range" id="sMus" min="0" max="100" step="5"></div>
+  <div class="row"><label for="sSfx">Sound effects volume</label><input type="range" id="sSfx" min="0" max="100" step="5"></div>
+  <div class="row"><span class="lab">Radio station</span><div class="chips" id="stn"></div><small id="stnNote"></small></div>
+  <div class="row"><label class="chk" for="sCalm"><input type="checkbox" id="sCalm">Calm screen</label><small>Stops the wobble, the melting and the button shuffle.</small></div>
+  <button class="big" id="sBack">Done</button>
+</div></div>
+
 <div class="ov" id="raid"><div class="card">
   <h2 id="raidT">KNOCK KNOCK</h2>
   <p id="raidP">Someone is at the door.</p>
@@ -138,8 +174,9 @@ h2{font-size:28px;text-shadow:2px 2px 0 var(--gold)}
 </div></div>
 
 <div class="ov" id="win"><div class="card">
-  <h1>You own it</h1>
-  <p>Haze Acres is yours. The bugs line up and bow. The scarecrow sheds a single tear. Gary from next door is still watching, but now it feels supportive.</p>
+  <h2 id="winT">You own it</h2>
+  <p id="winP"></p>
+  <p class="sig" id="winN"></p>
   <button class="big" id="keep">Keep farming</button>
 </div></div>
 
@@ -147,10 +184,10 @@ h2{font-size:28px;text-shadow:2px 2px 0 var(--gold)}
 {
 const $=id=>document.getElementById(id);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RM0=matchMedia('(prefers-reduced-motion: reduce)').matches;let RM=RM0;
 const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-const TAU=Math.PI*2, DAY=100, GOAL=5000;
+const TAU=Math.PI*2, DAY=100;
 const INK='#1c2618',RED='#d23b25',GOLD='#eeaa12',GREEN='#2e8a4a',BLUE='#2c4b9c',PINK='#d1437f',PAPER='#e8d8a8';
 const HAND='"Caveat Brush","Bradley Hand","Comic Sans MS",cursive';
 
@@ -158,11 +195,26 @@ const STR=[
   {n:"Grandma's Couch",cost:5,time:18,y:3,m:1,leaf:'#4f9a45',bud:'#eeaa12'},
   {n:'Purple Static',cost:15,time:32,y:5,m:1.8,leaf:'#3f8a52',bud:'#d1437f',un:120},
   {n:'Moon Lettuce',cost:30,time:45,y:7,m:3,leaf:'#5fa88a',bud:'#f4e9c8',un:400},
-  {n:"Uncle's Secret",cost:60,time:65,y:10,m:5,leaf:'#2e7a3a',bud:'#d23b25',un:1200}
+  {n:"Uncle's Secret",cost:60,time:65,y:10,m:5,leaf:'#2e7a3a',bud:'#d23b25',un:1200},
+  {n:"Gary's Regret",cost:150,time:90,y:14,m:9,leaf:'#3d8f6a',bud:'#2c4b9c',un:8000,req:1},
+  {n:'Static Bloom',cost:400,time:120,y:18,m:16,leaf:'#4a7f8f',bud:'#3a2a55',un:40000,req:3}
 ];
-const PLOTS=[4,6,9,12];
+// what comes after the land: each purchase changes the rules
+const GOALS=[
+  {n:'Buy the land',s:'the land',c:5000,d:'Own Hazy Acres outright. Opens the back forty and new seeds.',t:'You own it',
+   w:'Hazy Acres is yours. The bugs line up and bow. The scarecrow sheds a single tear. There is a back forty you never noticed, and the Shed has new seeds.',nx:'Gary next door has put up a For Sale sign. Gary does not live next door.'},
+  {n:"Buy Gary's place",s:"Gary's place",c:20000,d:'Every harvest gives double nugs. Gary comes with it.',t:'Hello, neighbor',
+   w:'You bought the house next door from a man who was never there. The soil over the fence is twice as rich, so every harvest now gives double. Gary stands at the edge of your field. He is being supportive.',nx:'The van across the road has a price written in the dust on its window.'},
+  {n:'Buy the van',s:'the van',c:60000,d:'Nobody knocks any more, and it sells for 50% more.',t:'It was for sale?',
+   w:'The driver hands you the keys without a word and walks off into the corn. You do not grow corn. The van is yours now. Nobody knocks any more, and it sells your nugs in town for half as much again. More seeds in the Shed.',nx:'The radio says your name, then a phone number.'},
+  {n:'Buy the radio station',s:'the station',c:150000,d:'The hazier you are, the more every sale pays.',t:'You are on the air',
+   w:'The station was one room, one tape and one chair, still warm. From now on the hazier you are when you sell, the more it pays, and the numbers only go wrong in your favor. The bugs have started requesting songs.',nx:'Look up. It has been looking down this whole time.'},
+  {n:'Buy the moon',s:'the moon',c:420000,d:'It was always watching. Might as well own it.',t:'Sold',
+   w:'You own the moon. The paperwork was a leaf. Up close it is a seed the size of a county, and it is humming your bassline.',nx:'The raccoon says you can plant it. Start a new season in the Shed and everything you sell pays 50% more, forever.'}
+];
+const PLOTS=[4,6,9,12,16];
 const UP={
-  plots:{n:'More dirt',d:'Extra plots to grow in',c:[60,250,700]},
+  plots:{n:'More dirt',d:'Extra plots to grow in',c:[60,250,700,6000]},
   sprinkler:{n:'Sprinkler',d:'Waters thirsty plants by itself',c:[80,300,900]},
   lamp:{n:'Sun lamp',d:'Plants grow faster',c:[120,450,1200]},
   zapper:{n:'Bug zapper',d:'Zaps bugs on its own',c:[100,350,1000]},
@@ -170,13 +222,18 @@ const UP={
 };
 const bulk=n=>n>=40?1.5:n>=20?1.25:n>=10?1.1:1;
 
-function fresh(){return{cash:30,day:1,t:8,nugs:0,val:0,haze:0,para:0,sel:0,unl:[0],up:{plots:0,sprinkler:0,lamp:0,zapper:0,curtains:0},plots:Array.from({length:12},()=>({s:0,k:0,g:0,w:0,hp:1})),mk:4,won:0,sq:0,scare:0,tip:0}}
+function fresh(){return{cash:30,day:1,t:8,nugs:0,val:0,haze:0,para:0,sel:0,unl:[0],up:{plots:0,sprinkler:0,lamp:0,zapper:0,curtains:0},plots:Array.from({length:16},()=>({s:0,k:0,g:0,w:0,hp:1})),mk:4,won:0,sq:0,scare:0,tip:0,season:0}}
+const saleMul=()=>bulk(S.nugs)*(S.won>=3?1.5:1)*(S.won>=4?1+S.haze/100:1)*(1+.5*S.season);
 let S=fresh();
 let bugs=[],parts=[],texts=[],splats=[],rings=[],zaps=[],eyes=[],G=[];
 let W=0,H=0,DPR=1,U=10,T=0,BOIL=0,MX=1.5,MY=1,paused=true,lastSq=0,hist=[],spawnT=2,wanderT=4,eventT=14,zapT=0,mkT=0,swapT=0,saveT=0,hudT=0;
 
 /* ---------- audio: sound effects ---------- */
-let ac=null,master=null,muted=false,sil=null,mus=null;
+let ac=null,master=null,sfxG=null,sil=null,mus=null;
+let cfg={mus:.8,sfx:.8,station:'auto',calm:false,radio:true};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('hazeacres1_cfg')||'{}'))}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem('hazeacres1_cfg',JSON.stringify(cfg))}catch(e){}};
+RM=RM0||cfg.calm;
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
 function silentWav(){
   const n=4410,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i)};
@@ -189,31 +246,32 @@ function audio(){
   try{
     ac=new (window.AudioContext||window.webkitAudioContext)();
     const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.2;comp.connect(ac.destination);
-    master=ac.createGain();master.gain.value=muted?0:.45;master.connect(comp);
+    master=ac.createGain();master.gain.value=.45;master.connect(comp);
+    sfxG=ac.createGain();sfxG.gain.value=cfg.sfx;sfxG.connect(master);
     mkMusic();
     if(ac.state!=='running')ac.resume().catch(()=>{});
     // iPhone: a looping silent track keeps Web Audio audible when the ringer switch is on silent
-    if(IOS){try{sil=new Audio(silentWav());sil.loop=true;sil.setAttribute('playsinline','');if(!muted)sil.play().catch(()=>{})}catch(e){}}
+    if(IOS){try{sil=new Audio(silentWav());sil.loop=true;sil.setAttribute('playsinline','');sil.play().catch(()=>{})}catch(e){}}
   }catch(e){ac=null}
 }
 for(const ev of ['pointerup','touchend','click','keydown'])addEventListener(ev,audio,{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{
   if(!ac)return;
   if(document.hidden){ac.suspend().catch(()=>{});if(sil)sil.pause()}
-  else{ac.resume().catch(()=>{});if(sil&&!muted)sil.play().catch(()=>{})}
+  else{ac.resume().catch(()=>{});if(sil)sil.play().catch(()=>{})}
 });
 function tone(f,d=.12,type='square',v=.12,slide=0,delay=0){
   if(!ac)return;
   const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
-  o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02);
+  o.connect(g);g.connect(sfxG);o.start(t);o.stop(t+d+.02);
 }
 function noise(d=.15,v=.25,hp=800){
   if(!ac||!mus)return;
   const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter(),t=ac.currentTime;
   f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
-  s.buffer=mus.nb;s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random(),d+.02);
+  s.buffer=mus.nb;s.connect(f);f.connect(g);g.connect(sfxG);s.start(t,Math.random(),d+.02);
 }
 const sfx={
   plant:()=>{tone(320,.08,'triangle',.15);tone(480,.1,'triangle',.12,0,.06)},
@@ -230,28 +288,47 @@ const sfx={
   siren:()=>{for(let i=0;i<6;i++){tone(700,.25,'sawtooth',.06,300,i*.5);tone(1000,.25,'sawtooth',.06,-300,i*.5+.25)}}
 };
 
-/* ---------- the radio: reggae by day, trip-hop by night, all synthesised here ---------- */
+/* ---------- the radio: five stations, all synthesised here ---------- */
 const mf=m=>440*Math.pow(2,(m-69)/12);
 const PROG=[ // chord roots in semitones from the tonic, 1 = minor
   [[0,1],[0,1],[-2,0],[-2,0]],
   [[0,1],[5,1],[0,1],[7,1]],
   [[0,1],[-4,0],[-2,0],[0,1]],
-  [[0,1],[0,1],[5,1],[5,1]]
+  [[0,1],[0,1],[5,1],[5,1]],
+  [[0,1],[3,0],[-2,0],[5,1]],
+  [[0,1],[-2,0],[-4,0],[-2,0]]
+];
+const PROGM=[
+  [[0,0],[5,0],[7,0],[5,0]],
+  [[0,0],[-3,1],[5,0],[7,0]],
+  [[0,0],[0,0],[5,0],[7,0]],
+  [[0,0],[2,1],[5,0],[7,0]]
 ];
 const RIFF=[ // bass lines: [step, semitones above the chord root, length in steps]
   [[0,0,3],[3,0,1],[6,7,2],[10,12,2],[12,10,2],[14,7,2]],
   [[0,0,2],[2,0,2],[6,3,2],[8,7,3],[12,7,1],[14,5,2]],
   [[0,0,4],[6,0,1],[7,3,1],[8,5,2],[10,7,4]],
-  [[2,0,2],[4,7,2],[6,12,2],[10,10,2],[12,7,2],[14,3,2]]
+  [[2,0,2],[4,7,2],[6,12,2],[10,10,2],[12,7,2],[14,3,2]],
+  [[0,0,2],[3,0,1],[4,3,2],[8,0,2],[11,7,1],[12,5,2],[14,3,2]],
+  [[0,0,6],[8,7,2],[10,5,2],[12,3,4]]
 ];
-const PENT=[0,3,5,7,10,12,15,17];
+const WALK=[[0,4,7,9],[0,7,4,7],[0,4,7,12],[0,4,5,7]];
+const PENT=[0,3,5,7,10,12,15,17],PENTM=[0,2,4,7,9,12,14,16];
+const STN={
+  roots:{n:'Sunny Side Riddim',l:'Roots',bpm:74,ton:33,sw:.1},
+  ska:{n:"Skank O'Clock",l:'Ska',bpm:116,ton:36,sw:.04,maj:1},
+  dub:{n:'the Dusk Dub Plate',l:'Dub',bpm:68,ton:31,sw:.12},
+  trip:{n:'the Midnight Tape, side B',l:'Trip-hop',bpm:82,ton:38,sw:.2},
+  deep:{n:'3 A.M. Static',l:'3 A.M.',bpm:64,ton:35,sw:.16}
+};
 function mkMusic(){
-  const sr=ac.sampleRate,m={next:0,step:0,bar:-1,style:-1,w:0,sd:.2,len:16,drag:1,stut:false,sec:null,ph:[],said:0,duck:1};
+  const sr=ac.sampleRate,m={next:0,step:0,bar:-1,style:'',want:'',left:0,key:0,w:0,sd:.2,len:16,drag:1,stut:false,sec:null,ph:[],mute:{},said:0,duck:1};
+  m.out=ac.createGain();m.out.gain.value=cfg.radio?cfg.mus:0;m.out.connect(master);
   m.bus=ac.createGain();m.bus.gain.value=.85;
   m.lp=ac.createBiquadFilter();m.lp.type='lowpass';m.lp.frequency.value=9000;
   m.dry=ac.createGain();m.ring=ac.createGain();m.ring.gain.value=0;m.ringWet=ac.createGain();m.ringWet.gain.value=0;
   m.ringO=ac.createOscillator();m.ringO.frequency.value=70;m.ringO.connect(m.ring.gain);m.ringO.start();
-  m.bus.connect(m.lp);m.lp.connect(m.dry);m.dry.connect(master);m.lp.connect(m.ring);m.ring.connect(m.ringWet);m.ringWet.connect(master);
+  m.bus.connect(m.lp);m.lp.connect(m.dry);m.dry.connect(m.out);m.lp.connect(m.ring);m.ring.connect(m.ringWet);m.ringWet.connect(m.out);
   // dub echo with tape wobble
   m.dIn=ac.createGain();m.del=ac.createDelay(2);m.fb=ac.createGain();m.fb.gain.value=.38;m.del.delayTime.value=.3;
   const dlp=ac.createBiquadFilter(),dhp=ac.createBiquadFilter();dlp.type='lowpass';dlp.frequency.value=1700;dhp.type='highpass';dhp.frequency.value=350;
@@ -276,65 +353,113 @@ function vout(g,dly,rev){
 function vosc(type,f,t,dur,det){const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(det)o.detune.setValueAtTime(det,t);o.start(t);o.stop(t+dur+.06);return o}
 function venv(t,a,d,v){const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);return g}
 function vnoise(t,dur){const s=ac.createBufferSource();s.buffer=mus.nb;s.start(t,Math.random()*1.5,dur+.05);return s}
+function vlp(f){const l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=f;return l}
 const wdet=()=>(Math.random()-.5)*mus.w*mus.w*120;                       // tape-warp detune in cents
 const wp=m=>mus.w>.45&&Math.random()<(mus.w-.45)*.3?m+pick([-1,1,6]):m;   // the occasional wrong note
 function kick(t,v=1){const o=vosc('sine',135,t,.32);o.frequency.exponentialRampToValueAtTime(42,t+.12);const g=venv(t,.003,.3,v*.95);o.connect(g);vout(g)}
-function snare(t,v=1,rev=0){const n=vnoise(t,.2),f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1900;f.Q.value=.7;const g=venv(t,.002,.17,v*.5);n.connect(f);f.connect(g);
-  const o=vosc('triangle',190,t,.09);o.frequency.exponentialRampToValueAtTime(130,t+.08);const g2=venv(t,.002,.08,v*.3);o.connect(g2);g2.connect(g);vout(g,0,rev)}
-function rim(t,v=1){const o=vosc('triangle',830,t,.05),g=venv(t,.001,.05,v*.34);o.connect(g);const n=vnoise(t,.04),f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=3000;const g2=venv(t,.001,.03,v*.2);n.connect(f);f.connect(g2);g2.connect(g);vout(g,.3)}
+function snare(t,v=1,rev=0,dly=0){const n=vnoise(t,.2),f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1900;f.Q.value=.7;const g=venv(t,.002,.17,v*.5);n.connect(f);f.connect(g);
+  const o=vosc('triangle',190,t,.09);o.frequency.exponentialRampToValueAtTime(130,t+.08);const g2=venv(t,.002,.08,v*.3);o.connect(g2);g2.connect(g);vout(g,dly,rev)}
+function rim(t,v=1,dly=.3){const o=vosc('triangle',830,t,.05),g=venv(t,.001,.05,v*.34);o.connect(g);const n=vnoise(t,.04),f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=3000;const g2=venv(t,.001,.03,v*.2);n.connect(f);f.connect(g2);g2.connect(g);vout(g,dly)}
 function hat(t,v=1,open){const n=vnoise(t,open?.25:.05),f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=7500;const g=venv(t,.001,open?.22:.035,v*.17);n.connect(f);f.connect(g);vout(g)}
-function bass(t,m,dur,v=1){const f=mf(wp(m)),d=wdet()*.5,o=vosc('triangle',f,t,dur+.2,d),o2=vosc('sine',f,t,dur+.2,d),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=480;
+function shaker(t,v=1){const n=vnoise(t,.06),f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=6000;f.Q.value=1.2;const g=venv(t,.006,.04,v*.09);n.connect(f);f.connect(g);vout(g)}
+function tom(t,f,v=1,dly=0){const o=vosc('sine',f,t,.3);o.frequency.exponentialRampToValueAtTime(f*.6,t+.2);const g=venv(t,.003,.26,v*.5);o.connect(g);vout(g,dly,.2)}
+function bass(t,m,dur,v=1){const f=mf(wp(m)),d=wdet()*.5,o=vosc('triangle',f,t,dur+.2,d),o2=vosc('sine',f,t,dur+.2,d),lp=vlp(480);
   const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*.6,t+.015);g.gain.setTargetAtTime(.0001,t+dur*.8,.05);o.connect(lp);o2.connect(lp);lp.connect(g);vout(g)}
-function skank(t,notes,v=1,dur=.09){const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1400;f.Q.value=.8;const g=venv(t,.003,dur,v*.12);
-  for(const n of notes){const d=wdet();vosc('sawtooth',mf(wp(n)),t,dur+.05,d).connect(f);vosc('square',mf(n)*2,t,dur+.05,d+6).connect(f)}f.connect(g);vout(g,.2)}
+function skank(t,notes,v=1,dur=.09,dly=.2){const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1400;f.Q.value=.8;const g=venv(t,.003,dur,v*.12);
+  for(const n of notes){const d=wdet();vosc('sawtooth',mf(wp(n)),t,dur+.05,d).connect(f);vosc('square',mf(n)*2,t,dur+.05,d+6).connect(f)}f.connect(g);vout(g,dly)}
 function bubble(t,notes,v=1){const g=venv(t,.004,.07,v*.06);for(const n of notes){vosc('sine',mf(n),t,.1,wdet()).connect(g);vosc('sine',mf(n)*2,t,.1).connect(g)}vout(g,.1)}
 function keys(t,notes,dur,v=1){const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*.085,t+.012);g.gain.setTargetAtTime(.0001,t+dur*.6,.45);
   for(const n of notes){const f=mf(wp(n)),o=vosc('sine',f,t,dur+1.6,wdet()),mo=vosc('sine',f,t,dur+1.6),mg=ac.createGain();mg.gain.setValueAtTime(f*1.3,t);mg.gain.exponentialRampToValueAtTime(f*.15,t+.5);mo.connect(mg);mg.connect(o.frequency);o.connect(g)}vout(g,.12,.4)}
-function lead(t,m,dur,v=1,from){const w=mus.w,f=mf(wp(m)),o=vosc(w>.6?'sawtooth':'square',from?mf(from):f,t,dur+.3,wdet());if(from)o.frequency.exponentialRampToValueAtTime(f,t+.12);
+function horn(t,notes,dur,v=1){const lp=vlp(500);lp.frequency.setValueAtTime(500,t);lp.frequency.linearRampToValueAtTime(2400,t+.06);lp.frequency.setTargetAtTime(1100,t+.1,.15);
+  const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*.07,t+.03);g.gain.setTargetAtTime(.0001,t+dur,.04);
+  for(const n of notes){const d=wdet(),f=mf(wp(n));vosc('sawtooth',f,t,dur+.3,d-7).connect(lp);vosc('sawtooth',f,t,dur+.3,d+7).connect(lp)}lp.connect(g);vout(g,.12,.2)}
+function pad(t,notes,dur,v=1){const lp=vlp(1000),g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*.045,t+dur*.3);g.gain.setTargetAtTime(.0001,t+dur*.8,dur*.2);
+  for(const n of notes){const d=wdet(),f=mf(wp(n));vosc('triangle',f,t,dur*1.8,d-9).connect(lp);vosc('sawtooth',f,t,dur*1.8,d+9).connect(lp)}lp.connect(g);vout(g,.1,.5)}
+function bell(t,m,v=1){const f=mf(wp(m)),o=vosc('sine',f,t,1.7,wdet()),mo=vosc('sine',f*3.5,t,1.7),mg=ac.createGain();mg.gain.setValueAtTime(f*2,t);mg.gain.exponentialRampToValueAtTime(f*.05,t+1);mo.connect(mg);mg.connect(o.frequency);const g=venv(t,.004,1.6,v*.07);o.connect(g);vout(g,.3,.5)}
+function dubSiren(t){const o=vosc('square',700,t,1.6),l=vosc('sine',5,t,1.6),lg=ac.createGain();lg.gain.value=300;l.connect(lg);lg.connect(o.frequency);const lp=vlp(2000),g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.045,t+.05);g.gain.setTargetAtTime(.0001,t+1.1,.1);o.connect(lp);lp.connect(g);vout(g,.6,.3)}
+function lead(t,m,dur,v=1,from,dly=.35){const w=mus.w,f=mf(wp(m)),o=vosc(w>.6?'sawtooth':'square',from?mf(from):f,t,dur+.3,wdet());if(from)o.frequency.exponentialRampToValueAtTime(f,t+.12);
   const l=vosc('sine',5.5+w*3,t,dur+.3),lg=ac.createGain();lg.gain.value=5+w*45;l.connect(lg);lg.connect(o.detune);
-  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1700;const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*.085,t+.03);g.gain.setTargetAtTime(.0001,t+dur,.06);o.connect(lp);lp.connect(g);vout(g,.35,.2)}
+  const lp=vlp(1700),g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*.085,t+.03);g.gain.setTargetAtTime(.0001,t+dur,.06);o.connect(lp);lp.connect(g);vout(g,dly,.2)}
 function chirp(t){const o=vosc('sine',R(1800,5200),t,.14);o.frequency.exponentialRampToValueAtTime(R(700,6000),t+.1);const l=vosc('square',R(30,120),t,.14),lg=ac.createGain();lg.gain.value=1500;l.connect(lg);lg.connect(o.frequency);const g=venv(t,.002,.11,.045);o.connect(g);vout(g,.45)}
 function whisper(t){const n=vnoise(t,1),f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=7;f.frequency.setValueAtTime(R(500,900),t);f.frequency.exponentialRampToValueAtTime(R(1500,2800),t+.9);const g=venv(t,.3,.65,.16);n.connect(f);f.connect(g);vout(g,.3,.5)}
-function swell(t,m,dur){const o=vosc('sawtooth',mf(m),t,dur,wdet()),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(300,t);lp.frequency.exponentialRampToValueAtTime(2600,t+dur);const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+dur);g.gain.setTargetAtTime(.0001,t+dur,.01);o.connect(lp);lp.connect(g);vout(g,.3,.3)}
+function swell(t,m,dur){const o=vosc('sawtooth',mf(m),t,dur,wdet()),lp=vlp(300);lp.frequency.setValueAtTime(300,t);lp.frequency.exponentialRampToValueAtTime(2600,t+dur);const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+dur);g.gain.setTargetAtTime(.0001,t+dur,.01);o.connect(lp);lp.connect(g);vout(g,.3,.3)}
 function phrase(){const out=[];let d=RI(1,5),s=pick([0,2,4]);while(s<15){const len=pick([1,2,2,3,4]);out.push([s,d,len]);s+=len+pick([0,0,1,2]);d=cl(d+pick([-2,-1,-1,1,1,2]),0,7)}return out}
+function newSec(maj){return{prog:pick(maj?PROGM:PROG),riff:pick(RIFF),walk:pick(WALK),lead:Math.random()<.6,step:Math.random()<.3,chop:Math.random()<.4,organ:Math.random()<.7,kB:Math.random()<.4,horn:Math.random()<.5,shake:Math.random()<.5}}
 function newBar(t){
   const m=mus;m.bar++;
   const wT=cl((1-Math.exp(-S.nugs/22))*.92+S.haze/100*.3,0,1);m.w+=(wT-m.w)*.5;const w=m.w;
-  const style=nightAmt()>.5?1:0;
-  if(style!==m.style){m.style=style;m.bar=0;m.sec=null;if(!paused)toast(style?'Radio: the Midnight Tape, side B.':'Radio: Sunny Side Riddim.','h')}
-  if(!m.sec||m.bar%8===0)m.sec={prog:pick(PROG),riff:pick(RIFF),lead:Math.random()<.6,step:Math.random()<.3,chop:Math.random()<.4,organ:Math.random()<.7,kB:Math.random()<.4};
+  // a track lasts 16 bars, then the dial moves: day stations by day, night stations by night
+  if(m.left<=0||cfg.station!==m.want){
+    m.want=cfg.station;let st=cfg.station;
+    if(!STN[st])st=pick((nightAmt()>.5?['trip','deep','dub']:['roots','ska','dub']).filter(k=>k!==m.style));
+    if(st!==m.style&&!paused)toast('Radio: '+STN[st].n+'.','h');
+    m.style=st;m.bar=0;m.left=16;m.sec=null;m.key=pick([0,0,2,-2,3]);
+  }
+  m.left--;
+  const sn=STN[m.style];
+  if(!m.sec)m.sec=newSec(sn.maj);
+  else if(m.bar%8===0){const p=m.sec.prog;m.sec=newSec(sn.maj);m.sec.prog=p}
   else if(m.bar%4===0){m.sec.riff=pick(RIFF);m.sec.lead=Math.random()<.6}
   m.ph=phrase();
-  const bpm=(style?82:74)*(1+Math.sin(m.bar*.9)*w*.05);
+  m.mute=m.style==='dub'?{drums:Math.random()<.14,bass:Math.random()<.1,skank:Math.random()<.3}:{};
+  const bpm=sn.bpm*(1+Math.sin(m.bar*.9)*w*.05);
   m.drag=w>.8&&Math.random()<.1?1.5:1;m.sd=60/bpm/4*m.drag;
   m.len=w>.6&&m.bar%4&&Math.random()<.18?14:16;m.stut=Math.random()<w*.3;
-  m.fb.gain.setTargetAtTime(.36+w*.44,t,.3);m.del.delayTime.setTargetAtTime(Math.min(1.9,m.sd*3),t,.4);
+  m.fb.gain.setTargetAtTime((m.style==='dub'?.55:.36)+w*.4,t,.3);m.del.delayTime.setTargetAtTime(Math.min(1.9,m.sd*3),t,.4);
   m.wowG.gain.setTargetAtTime(.0004+w*w*.007,t,.5);m.wow.frequency.setTargetAtTime(.3+w*2.2,t,.5);
   const rw=Math.max(0,w-.35)*.85;m.ringWet.gain.setTargetAtTime(rw,t,.4);m.dry.gain.setTargetAtTime((1-rw*.6)*m.duck,t,.4);m.ringO.frequency.setTargetAtTime(R(18,60+w*260),t,.2);
   m.lp.frequency.setTargetAtTime(9000-w*6200*(.5+.5*Math.sin(m.bar*1.3)),t,.6);
-  m.crk.gain.setTargetAtTime(style?.5+w*.5:w*.35,t,1);
+  m.crk.gain.setTargetAtTime(({trip:.5,deep:.75,dub:.15}[m.style]||0)+w*.35,t,1);
   if(w<.3)m.said=0;
   if(!paused){if(w>.55&&m.said<1){m.said=1;toast('The radio is drifting off station.','h')}else if(w>.85&&m.said<2){m.said=2;toast('That is not a song any more.','w')}}
 }
 function schedStep(t0){
-  const m=mus,s=m.step,sd=m.sd,w=m.w,sec=m.sec,sw=m.style?.2:.1,t=t0+(s%2?sw*sd:0);
-  const ch=sec.prog[m.bar%4],ton=m.style?38:33,root=ton+ch[0],th=ch[1]?3:4;
-  const fix=o=>(o===3&&!ch[1])?4:o;
-  const drums=!(m.stut&&s>=12);
-  if(!drums){for(let k=0;k<2;k++){const tt=t0+k*sd/2;k||s%2?hat(tt,.9):snare(tt,.5+(s-12)*.12);if(w>.6)chirp(tt)}}
-  if(m.style===0){
+  const m=mus,s=m.step,sd=m.sd,w=m.w,sec=m.sec,sn=STN[m.style],st=m.style,t=t0+(s%2?sn.sw*sd:0);
+  const ch=sec.prog[m.bar%4],ton=sn.ton+m.key,root=ton+ch[0],th=ch[1]?3:4;
+  const fix=o=>(o===3||o===4)?th:o;
+  const crd=[root+24,root+24+th,root+31];if(w>.7&&Math.random()<.4)crd.push(root+25);
+  const ext=[root+24,root+24+th,root+31,root+34,root+38];
+  const drums=!(m.stut&&s>=12)&&!m.mute.drums;
+  if(m.stut&&s>=12){for(let k=0;k<2;k++){const tt=t0+k*sd/2;k||s%2?hat(tt,.9):snare(tt,.5+(s-12)*.12);if(w>.6)chirp(tt)}}
+  if(st==='roots'){
     if(drums){
       if(sec.step?s%4===0:s===8)kick(t);
       if(s===8)rim(t);
       if(s%2===0)hat(t,s%4===2?.95:.5);else if(Math.random()<.3)hat(t,.3);
-      if(m.bar%4===3&&(s===12||s===13||s===15))snare(t,.55);
+      if(sec.shake&&s%2)shaker(t,.8);
+      if(m.bar%4===3){if(s===12||s===13)snare(t,.55);if(s===14)tom(t,150,.8);if(s===15)tom(t,110,.9)}
     }
-    const crd=[root+24,root+24+th,root+31];if(w>.7&&Math.random()<.4)crd.push(root+25);
     if(s%4===2)skank(t,crd,1);else if(sec.chop&&s%4===3)skank(t,crd,.45,.05);
     if(sec.organ&&s%2===1)bubble(t,[root+24+th,root+31],s%4===1?.8:1);
     if(!(w>.5&&Math.random()<.1))for(const r of sec.riff)if(r[0]===s)bass(t,root+fix(r[1]),r[2]*sd,1);
     if(sec.lead&&m.bar%4>=2)for(const p of m.ph)if(p[0]===s)lead(t,ton+36+PENT[p[1]],p[2]*sd*.85,.9);
-  }else{
+    if(sec.horn&&m.bar%4===1&&(s===0||s===3||s===6))horn(t,[root+36,root+36+th,root+43],sd*(s===6?4:1.6),.8);
+  }else if(st==='ska'){
+    if(drums){
+      if(s===0||s===8||(sec.kB&&s===10))kick(t,.9);
+      if(s===4||s===12)snare(t,.8);
+      if(s%2===0)hat(t,s%4===2?.9:.45);
+      if(s===14&&Math.random()<.4)hat(t,.6,1);
+      if(m.bar%4===3&&s>=13)snare(t,.4+(s-13)*.15);
+    }
+    if(s%4===2)skank(t,crd.map(n=>n+12),1,.06,.08);
+    if(s%4===0)bass(t,root+fix(sec.walk[s/4]),sd*3.3,.95);
+    if(sec.organ&&s%4===2)bubble(t,[root+36,root+36+th],1);
+    if(sec.horn||m.bar%4>=2)for(const p of m.ph)if(p[0]===s&&s%2===0)horn(t,[ton+36+PENTM[p[1]],ton+48+PENTM[p[1]]],p[2]*sd*.8,.85);
+  }else if(st==='dub'){
+    if(drums){
+      if(s%4===0)kick(t,s?.85:1);
+      if(s===8)snare(t,.9,.5,.45);
+      if(s%4===2)hat(t,.6);else if(Math.random()<.2)hat(t,.3);
+      if(s===14&&Math.random()<.4)rim(t,.9,.7);
+      if(m.bar%4===3&&(s===12||s===14))tom(t,s===12?160:105,.9,.6);
+    }
+    if(!m.mute.bass)for(const r of sec.riff)if(r[0]===s)bass(t,root+fix(r[1]),r[2]*sd*1.1,1.2);
+    if(!m.mute.skank&&s%4===2)skank(t,crd,.9,.1,s===14?.75:.45);
+    if(m.bar%8===7&&s===0)dubSiren(t);
+    if(sec.lead&&m.bar%4===2)for(const p of m.ph)if(p[0]===s&&s<8)lead(t,ton+36+PENT[p[1]],p[2]*sd*.7,.8,0,.75);
+    if(m.bar%4===0&&s===0&&sec.horn)horn(t,[root+36,root+43],sd*5,.7);
+  }else if(st==='trip'){
     if(drums){
       if(s===0||s===10||s===(sec.kB?3:7))kick(t,s?.8:1);
       if(s===4||s===12)snare(t,1,.3);else if(s===15&&Math.random()<.5)snare(t,.3,.2);
@@ -342,9 +467,19 @@ function schedStep(t0){
       if(s===14&&Math.random()<.3)hat(t,.6,1);
     }
     if(s===0)bass(t,root,sd*6,1.1);else if(s===10)bass(t,root+(Math.random()<.5?7:0),sd*4,1);else if(s===14&&Math.random()<.4)bass(t,root+10,sd*2,.9);
-    const ext=[root+24,root+24+th,root+31,root+34,root+38];
     if(s===0)keys(t,ext,sd*14,1);else if(s===10&&Math.random()<.5)keys(t,ext.slice(2),sd*5,.8);
     if(m.bar%2===1||sec.lead&&m.bar%4===2){let prev=0;for(const p of m.ph){const n=ton+36+PENT[p[1]];if(p[0]===s&&p[0]%2===0)lead(t,n,p[2]*sd,.8,prev||n-2);prev=n}}
+    if(sec.horn&&m.bar%4===3&&(s===6||s===9))bell(t,ton+48+pick([0,3,7,10]),.8);
+  }else{
+    if(drums){
+      if(s===0||(s===9&&Math.random()<.6))kick(t,s?.6:.9);
+      if(s===12)rim(t,.8,.6);
+      if(Math.random()<.2)hat(t,.25);
+      if(sec.shake&&s%4===2)shaker(t,.7);
+    }
+    if(s===0){pad(t,ext,sd*16,1);bass(t,root,sd*10,1)}else if(s===11&&Math.random()<.5)bass(t,root+7,sd*4,.8);
+    if(m.bar%2===0||sec.lead)for(const p of m.ph)if(p[0]===s)bell(t,ton+48+PENT[p[1]],.75);
+    if(s===0&&Math.random()<.12)whisper(t+R(0,sd*8));
   }
   if(s%4===0&&Math.random()<w*.45)chirp(t+R(0,sd*2));
   if(s===0&&Math.random()<w*.35)whisper(t+R(0,sd*6));
@@ -380,7 +515,7 @@ function circPts(px,py,r,n=10,ry=r){const p=[];for(let k=0;k<n;k++){const a=k/n*
 
 /* ---------- paper ---------- */
 const paper=document.createElement('canvas'),dotC=document.createElement('canvas');
-let dots=null;
+let dots=null,dotsX=null;
 function makePaper(){
   paper.width=W*DPR;paper.height=H*DPR;const g=paper.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
   g.fillStyle=PAPER;g.fillRect(0,0,W,H);
@@ -399,7 +534,7 @@ function makePaper(){
   for(const px of [11,W-11]){const py=H*.5;g.strokeStyle='rgba(28,38,24,.55)';g.lineWidth=1;g.beginPath();g.arc(px,py,5,0,TAU);g.moveTo(px-9,py);g.lineTo(px+9,py);g.moveTo(px,py-9);g.lineTo(px,py+9);g.stroke()}
   [RED,GOLD,GREEN,BLUE,INK].forEach((col,k)=>{g.fillStyle=col;g.globalAlpha=.8;g.fillRect(5,H*.5+18+k*9,7,7)});g.globalAlpha=1;
   dotC.width=dotC.height=6*DPR;const d=dotC.getContext('2d');d.setTransform(DPR,0,0,DPR,0,0);d.fillStyle='rgba(28,38,24,.5)';d.beginPath();d.arc(3,3,1.35,0,TAU);d.fill();
-  dots=c.createPattern(dotC,'repeat');
+  dots=c.createPattern(dotC,'repeat');dotsX=x.createPattern(dotC,'repeat');
 }
 
 /* ---------- layout ---------- */
@@ -426,7 +561,7 @@ function layout(){
 /* ---------- ui helpers ---------- */
 function toast(msg,kind=''){
   const d=document.createElement('div');d.className='t '+kind;d.textContent=msg;$('toast').prepend(d);
-  const all=$('toast').children;while(all.length>3)all[all.length-1].remove();
+  const all=$('toast').children;while(all.length>2)all[all.length-1].remove();
   setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),500)},3000);
 }
 function float(px,py,txt,col=GREEN){texts.push({x:px,y:py,txt,col,life:1.4,vy:-40,rot:R(-.12,.12)})}
@@ -449,16 +584,16 @@ function act(i){
     if(p.w<.7){p.w=1;burst(g.x,g.y-g.s*.1,BLUE,14,140);sfx.water();float(g.x,g.y-g.s*.3,'splash',BLUE)}
     else{p.g=Math.min(.999,p.g+.015);float(g.x,g.y-g.s*.3,pick(['shh, growing','patience','it blinked','+vibes','it likes you','not yet','it hums']),PINK)}
   }else if(p.s===2){
-    const st=STR[p.k];S.nugs+=st.y;S.val+=st.y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
-    float(g.x,g.y-g.s*.3,'+'+st.y+' nugs');burst(g.x,g.y-g.s*.2,st.bud,22,180);sfx.harvest();
+    const st=STR[p.k],y=st.y*(S.won>=2?2:1);S.nugs+=y;S.val+=y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
+    float(g.x,g.y-g.s*.3,'+'+y+' nugs');burst(g.x,g.y-g.s*.2,st.bud,22,180);sfx.harvest();
     Object.assign(p,{s:0,g:0,w:0,hp:1});
     if(!S.tip){S.tip=1;toast('Nugs are what you sell. Hold out for 10, 20 or 40 for a bonus, if your nerves can take it.')}
   }else{Object.assign(p,{s:0,g:0,w:0,hp:1});float(g.x,g.y,'rip',INK);burst(g.x,g.y,'#777',8,60);sfx.bad()}
 }
 function sell(){
   if(S.nugs<=0){toast(pick(['Nothing to sell. The buyer looks disappointed.','Your pockets are empty. So is the buyer.']));sfx.bad();return}
-  const bk=bulk(S.nugs);let amt=S.val*S.mk*bk;let note=bk>1?' Bulk bonus +'+Math.round((bk-1)*100)+'%.':'';
-  if(S.haze>50){const f=R(.7,1.6);amt*=f;note+=f>1?' You forgot how numbers work. In your favor.':' You forgot how numbers work.'}
+  const bk=bulk(S.nugs);let amt=S.val*S.mk*saleMul();let note=bk>1?' Bulk bonus +'+Math.round((bk-1)*100)+'%.':'';
+  if(S.haze>50){const f=R(S.won>=4?1:.7,1.6);amt*=f;note+=f>1?' You forgot how numbers work. In your favor.':' You forgot how numbers work.'}
   amt=Math.max(1,Math.round(amt));S.cash+=amt;S.nugs=0;S.val=0;S.para=Math.max(0,S.para-18);
   toast('Sold for '+money(amt)+'.'+note);sfx.sell();
   const b=$('bSell').getBoundingClientRect();burst(b.x+b.width/2,b.y,GOLD,24,220);float(b.x+b.width/2,b.y-10,'+'+money(amt),GREEN);
@@ -474,27 +609,34 @@ function shake(){document.body.classList.remove('shake');void document.body.offs
 /* ---------- shop ---------- */
 function shopItems(){
   const out=[];
-  for(const k in UP){const u=UP[k],l=S.up[k],cost=u.c[l];out.push({id:'u:'+k,n:u.n,d:u.d+(l?` (level ${l})`:''),cost,max:cost===undefined})}
-  STR.forEach((s,i)=>{if(i)out.push({id:'s:'+i,n:s.n+' seeds',d:`Unlock. ${s.y} nugs, worth ${s.m}x. Seed costs $${s.cost}`,cost:S.unl.includes(i)?undefined:s.un,max:S.unl.includes(i),own:1})});
+  for(const k in UP){const u=UP[k],l=S.up[k],cost=u.c[l],lock=k==='plots'&&l===3&&S.won<1;out.push({id:'u:'+k,n:lock?'The back forty':k==='plots'&&l===3?'The back forty':u.n,d:lock?'Buy the land first':u.d+(l?` (level ${l})`:''),cost,max:cost===undefined||lock,lock})}
+  STR.forEach((s,i)=>{if(i&&S.won>=(s.req||0))out.push({id:'s:'+i,n:s.n+' seeds',d:`Unlock. ${s.y} nugs, worth ${s.m}x. Seed costs $${s.cost}`,cost:S.unl.includes(i)?undefined:s.un,max:S.unl.includes(i),own:1})});
   out.push({id:'snack',n:'Snacks',d:'Calms you down. Less haze, less paranoia',cost:15});
   out.push({id:'scare',n:'Bribe the scarecrow',d:S.scare>0?'He is on duty. Bugs are keeping away':'Pay him in nugs. Bugs keep away for a while',cost:5,nug:1,max:S.scare>0,busy:1});
-  out.push({id:'land',n:'Buy the land',d:'Own Haze Acres outright. Ends the worry. Mostly.',cost:S.won?undefined:GOAL,max:S.won});
+  const gl=GOALS[S.won];
+  if(gl)out.unshift({id:'goal',n:gl.n,d:gl.d,cost:gl.c});
+  else out.unshift({id:'season',n:seasonArm?'Sure? Farm resets':'Plant the moon',d:'Start season '+(S.season+2)+' from scratch. Everything you sell pays 50% more, forever',cost:0});
   return out;
 }
 const afford=it=>it.nug?S.nugs>=it.cost:S.cash>=it.cost;
 function renderShop(){
   $('shopCash').textContent=money(S.cash);$('shopNugs').textContent=S.nugs+' nugs';
-  $('items').innerHTML=shopItems().map(it=>`<div class="item"><div><b>${it.n}</b><span>${it.d}</span></div><button data-id="${it.id}" ${it.max||!afford(it)?'disabled':''}>${it.max?(it.busy?'On duty':it.own?'Owned':'Maxed'):it.nug?it.cost+' nugs':money(it.cost)}</button></div>`).join('');
+  $('items').innerHTML=shopItems().map(it=>`<div class="item"><div><b>${it.n}</b><span>${it.d}</span></div><button data-id="${it.id}" ${it.max||!afford(it)?'disabled':''}>${it.lock?'Locked':it.max?(it.busy?'On duty':it.own?'Owned':'Maxed'):it.id==='season'?'New season':it.nug?it.cost+' nugs':money(it.cost)}</button></div>`).join('');
 }
+let seasonArm=0;
 function buy(id){
   const it=shopItems().find(i=>i.id===id);if(!it||it.max||!afford(it))return;
+  if(id==='season'){
+    if(!seasonArm){seasonArm=1;renderShop();return}
+    seasonArm=0;S=Object.assign(fresh(),{season:S.season+1,sq:S.sq,tip:1});hist=[];bugs=[];splats=[];closeOv();sfx.harvest();toast('Season '+(S.season+1)+'. The moon is in the ground. Prices are up '+S.season*50+'% for good.');return;
+  }
   if(it.nug){S.val-=S.val/S.nugs*it.cost;S.nugs-=it.cost;if(S.nugs<=0){S.nugs=0;S.val=0}}else S.cash-=it.cost;
   sfx.buy();
   if(id.startsWith('u:')){const k=id.slice(2);S.up[k]++;if(k==='plots'){layout();toast('More dirt. The dirt is pleased.')}}
   else if(id.startsWith('s:')){const i=+id.slice(2);S.unl.push(i);S.sel=i;toast(STR[i].n+' unlocked and selected.')}
   else if(id==='snack'){S.haze=Math.max(0,S.haze-30);S.para=Math.max(0,S.para-30);toast(pick(['Chips. Everything is fine.','A whole sleeve of cookies. Calm.','Cereal at 3am. Perfect.']))}
   else if(id==='scare'){S.scare=90;for(const b of bugs)if(b.type!=='g'){b.tgt=-1;b.dest={x:R(-50,W+50),y:Math.random()<.5?-80:H+80}}toast('The scarecrow pockets the nugs and nods. The bugs back off.')}
-  else if(id==='land'){S.won=1;$('shop').classList.remove('on');$('win').classList.add('on');paused=true;[523,659,784,1046,1318,1568].forEach((f,i)=>tone(f,.3,'triangle',.12,0,i*.12))}
+  else if(id==='goal'){const gl=GOALS[S.won];S.won++;$('winT').textContent=gl.t;$('winP').textContent=gl.w;$('winN').textContent=gl.nx;openOv('win');[523,659,784,1046,1318,1568].forEach((f,i)=>tone(f,.3,'triangle',.12,0,i*.12));hud(true);return}
   renderShop();hud(true);
 }
 
@@ -514,8 +656,8 @@ function retarget(b){
 }
 function squish(b){
   b.dead=1;const v=b.type==='c'?3:1;S.cash+=v;S.sq++;lastSq=performance.now();
-  splats.push({x:b.x,y:b.y,r:b.r*R(1.6,2.2),life:5,col:b.type==='c'?RED:INK,seed:Math.random()*99});
-  burst(b.x,b.y,INK,10,140);float(b.x,b.y-10,'+$'+v,GREEN);sfx.squish();
+  splats.push(mkSplat(b));if(splats.length>14)splats.shift();
+  burst(b.x,b.y,INK,6,150);burst(b.x,b.y,b.type==='c'?RED:BUGC[b.hue],9,190);float(b.x,b.y-10,'+$'+v,GREEN);sfx.squish();
   if(S.sq===25)toast('25 bugs squished. They are taking notes.','w');
   if(S.sq===100)toast('100 bugs. A tiny funeral is happening somewhere.','w');
 }
@@ -554,7 +696,7 @@ function update(dt){
   S.haze=Math.max(0,S.haze-dt*.55);
   const pg=(S.nugs*.035+night*.18+(S.haze>40?.15:0))*(1-.3*S.up.curtains);
   S.para=cl(S.para+(pg-(S.nugs===0?.9:.2))*dt,0,100);
-  if(S.para>=99.5)raid();
+  if(S.para>=99.5){if(S.won>=3){S.para=45;toast('Knock knock. It is your own van. You wave at yourself.','h');sfx.knock()}else raid()}
   if(S.scare>0){S.scare-=dt;if(S.scare<=0){S.scare=0;toast('The scarecrow has clocked off. The bugs noticed.','w')}}
   // spawn
   spawnT-=dt;if(spawnT<=0){spawnT=Math.max(1.1,5.5-growing*.25-night*2.2);if(growing&&S.scare<=0)spawnBug()}
@@ -690,13 +832,28 @@ function drawPlot(i,g,p,wob){
   }
 }
 function drawVan(a){
-  const vx=(T*9)%(W+140)-70,vy=$('bar').getBoundingClientRect().top-20,sd=404;
+  const vx=S.won>=3?14:(T*9)%(W+140)-70,vy=$('bar').getBoundingClientRect().top-20,sd=404;
   c.save();c.globalAlpha=a;c.translate(vx,vy);
-  c.fillStyle='rgba(244,233,200,.9)';wpath(c,[[0,0],[0,-15],[6,-24],[34,-24],[40,-13],[50,-11],[50,0]],sd,.7,1);c.fill();
+  c.fillStyle=S.won>=3?GOLD:'rgba(244,233,200,.9)';wpath(c,[[0,0],[0,-15],[6,-24],[34,-24],[40,-13],[50,-11],[50,0]],sd,.7,1);c.fill();
   c.strokeStyle=INK;c.lineWidth=1.8;c.stroke();
   wpath(c,[[9,-20],[9,-13],[20,-13],[20,-20]],sd+9,.5,1);c.stroke();
   c.fillStyle=INK;for(const wx of [11,39]){c.beginPath();c.arc(wx,1,4.5,0,TAU);c.fill()}
   c.restore();
+}
+function drawGary(){
+  const top=$('hud').getBoundingClientRect().bottom,px=22,py=top+46,sd=88,wv=RM?0:Math.sin(T*2.2)*5;
+  c.save();c.strokeStyle=INK;c.lineWidth=2.2;
+  wpath(c,[[px,py+8],[px,py-8]],sd,.6);c.stroke();wpath(c,[[px-7,py+26],[px,py+8],[px+7,py+26]],sd+2,.7);c.stroke();
+  wpath(c,[[px-11,py+6],[px,py-3]],sd+4,.6);c.stroke();wpath(c,[[px,py-3],[px+9,py-10],[px+12+wv,py-22]],sd+5,.6);c.stroke();
+  c.fillStyle=PAPER;c.beginPath();c.arc(px+MX,py-15+MY,7,0,TAU);c.fill();wpath(c,circPts(px,py-15,7,8),sd+6,.5,1);c.stroke();
+  c.fillStyle=INK;c.beginPath();c.arc(px-2.5,py-16,1.3,0,TAU);c.arc(px+2.5,py-16,1.3,0,TAU);c.fill();
+  wpath(c,[[px-3,py-12],[px,py-11],[px+3,py-12]],sd+8,.3);c.stroke();
+  c.restore();
+}
+function drawMoon(night){
+  const top=$('hud').getBoundingClientRect().bottom,px=W*.5,py=top+20;
+  c.save();c.globalAlpha=night;c.fillStyle='#f4e9c8';c.beginPath();c.arc(px,py,15,0,TAU);c.fill();c.strokeStyle=INK;c.lineWidth=2;wpath(c,circPts(px,py,15,10),55,.6,1);c.stroke();
+  hand(c,'sold',px,py,15,RED,-.2);c.restore();
 }
 function drawScarecrow(){
   const top=$('hud').getBoundingClientRect().bottom,px=W-24,py=top+46,sd=77;
@@ -725,7 +882,8 @@ function drawField(){
     }
     c.restore();
   }
-  if(S.para>55)drawVan(Math.min(1,(S.para-55)/25));
+  if(S.won>=3)drawVan(1);else if(S.para>55)drawVan(Math.min(1,(S.para-55)/25));
+  if(S.won>=2)drawGary();
   if(S.scare>0)drawScarecrow();
   const n=PLOTS[S.up.plots];
   for(let i=0;i<n;i++){
@@ -741,6 +899,7 @@ function drawField(){
   }
   if(night>0){
     c.save();c.globalCompositeOperation='multiply';c.fillStyle=`rgba(78,92,168,${night*.72})`;c.fillRect(0,0,W,H);c.restore();
+    if(S.won>=5)drawMoon(night);
     const ne=Math.floor(eyes.length*cl(.3+S.para/100,0,1));
     for(let k=0;k<ne;k++){const e=eyes[k];const blink=Math.sin(T*.7+e.b)>.96;if(blink)continue;const r=3*e.s;
       for(const ex of [e.x,e.x+10*e.s]){c.fillStyle=`rgba(238,190,40,${night})`;c.beginPath();c.arc(ex,e.y,r,0,TAU);c.fill();c.fillStyle=`rgba(28,38,24,${night})`;c.beginPath();c.arc(ex+Math.sin(T*.5+e.b)*r*.3,e.y,r*.4,0,TAU);c.fill()}}
@@ -749,6 +908,48 @@ function drawField(){
 
 /* ---------- drawing: bugs and effects ---------- */
 const BUGC=[RED,GOLD,GREEN,PINK,BLUE];
+function mkSplat(b){
+  const r=b.r*R(2,2.6),n=RI(13,17),rad=[],st=[],dr=[],dp=[],lg=[];
+  for(let i=0;i<n;i++)rad.push(R(.55,.85)*(Math.random()<.3?R(1.3,1.9):1));
+  for(let i=RI(5,8);i--;)st.push({a:R(0,TAU),d:R(.75,1.1),l:R(.7,1.8),w:R(.1,.2),ink:Math.random()<.4});
+  for(let i=RI(10,16);i--;){const d=R(1.3,3.4);dr.push({a:R(0,TAU),d,r:R(.07,.2)/(d*.55),ink:Math.random()<.4})}
+  for(let i=RI(1,3);i--;)dp.push({x:R(-.45,.45),l:R(.9,2.2),w:R(.08,.14)});
+  for(let i=RI(2,4);i--;)lg.push({a:R(0,TAU),d:R(.9,2.1),r:R(0,TAU)});
+  return{x:b.x,y:b.y,r,life:7,max:7,col:b.type==='c'?RED:BUGC[b.hue],rad,st,dr,dp,lg,rot:R(0,TAU),sh:R(0,TAU)};
+}
+function blobPath(s,k){
+  const n=s.rad.length,P=i=>{const a=s.rot+(i%n)/n*TAU,rr=s.rad[i%n]*s.r*k;return[Math.cos(a)*rr,Math.sin(a)*rr]};
+  x.beginPath();let p=P(0),q=P(1);x.moveTo((p[0]+q[0])/2,(p[1]+q[1])/2);
+  for(let i=1;i<=n;i++){p=P(i);q=P(i+1);x.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2)}
+  x.closePath();
+}
+function drawSplat(s){
+  const age=s.max-s.life,u=Math.min(1,age/.16),pop=RM?1:1+2.7*Math.pow(u-1,3)+1.7*Math.pow(u-1,2),r=s.r;
+  x.save();x.translate(s.x,s.y);x.globalAlpha=Math.min(1,s.life/1.6)*.94;
+  // streaks, drips and flying droplets: goo colour, some in ink
+  for(let pass=0;pass<2;pass++){
+    x.save();if(!pass)x.translate(MX*1.3+1.5,MY*1.3+1.5);
+    for(const k of s.st){if(!!k.ink!==!!pass)continue;x.save();x.rotate(k.a);x.fillStyle=pass?INK:s.col;const d0=k.d*r*.5,d1=(k.d+k.l)*r*pop,w=k.w*r;
+      x.beginPath();x.moveTo(d0,-w);x.quadraticCurveTo((d0+d1)/2,-w*.25,d1,-w*.5);x.arc(d1,0,w*.62,-Math.PI/2,Math.PI/2);x.quadraticCurveTo((d0+d1)/2,w*.25,d0,w);x.closePath();x.fill();x.restore()}
+    for(const k of s.dr){if(!!k.ink!==!!pass)continue;const d=k.d*r*pop;x.fillStyle=pass?INK:s.col;x.beginPath();x.ellipse(Math.cos(k.a)*d,Math.sin(k.a)*d,k.r*r*1.35,k.r*r,k.a,0,TAU);x.fill()}
+    if(!pass){
+      x.fillStyle=s.col;
+      for(const k of s.dp){const l=k.l*r*Math.min(1,age/3.5),w=k.w*r,px=k.x*r;x.beginPath();x.moveTo(px-w,0);x.lineTo(px-w*.7,l);x.arc(px,l,w*.95,Math.PI,0,true);x.lineTo(px+w,0);x.closePath();x.fill()}
+      blobPath(s,pop);x.fill();
+    }
+    x.restore();
+  }
+  // halftone shade, ink outline and the dark middle
+  if(dotsX){x.save();blobPath(s,pop);x.clip();x.fillStyle=dotsX;x.translate(r*.25,r*.3);blobPath(s,pop*.95);x.fill();x.restore()}
+  x.strokeStyle=INK;x.lineWidth=2;blobPath(s,pop);x.stroke();
+  x.save();x.rotate(1.1);x.fillStyle=INK;blobPath(s,pop*.48);x.fill();x.restore();
+  // wet shine and what is left of the bug
+  x.strokeStyle='rgba(244,233,200,.9)';x.lineWidth=Math.max(1.5,r*.07);
+  x.beginPath();x.arc(0,0,r*.26*pop,s.sh,s.sh+.9);x.stroke();x.beginPath();x.arc(0,0,r*.26*pop,s.sh+1.3,s.sh+1.5);x.stroke();
+  x.strokeStyle=INK;x.lineWidth=1.5;
+  for(const k of s.lg){const d=k.d*r*pop,lx=Math.cos(k.a)*d,ly=Math.sin(k.a)*d,l=r*.3;x.beginPath();x.moveTo(lx,ly);x.lineTo(lx+Math.cos(k.r)*l,ly+Math.sin(k.r)*l);x.lineTo(lx+Math.cos(k.r)*l+Math.cos(k.r+1.2)*l*.8,ly+Math.sin(k.r)*l+Math.sin(k.r+1.2)*l*.8);x.stroke()}
+  x.restore();
+}
 function drawBug(b){
   if(b.type==='c'){drawCenti(b);return}
   const r=b.r,gh=b.type==='g';
@@ -787,12 +988,7 @@ function drawCenti(b){
 function drawFx(){
   if(S.haze>35&&!RM){x.save();x.globalCompositeOperation='destination-out';x.fillStyle=`rgba(0,0,0,${.18+(1-S.haze/100)*.6})`;x.fillRect(0,0,W,H);x.restore()}
   else x.clearRect(0,0,W,H);
-  for(const s of splats){
-    x.save();x.globalAlpha=Math.min(1,s.life)*.8;x.fillStyle=s.col;x.beginPath();
-    for(let k=0;k<11;k++){const a=k/11*TAU,rr2=s.r*(.5+((Math.sin(s.seed+k*3.7)+1)/2)*.75);x.lineTo(s.x+Math.cos(a)*rr2,s.y+Math.sin(a)*rr2)}x.closePath();x.fill();
-    for(let k=0;k<5;k++){const a=s.seed*7+k*1.4,d=s.r*(1.2+((Math.sin(s.seed*3+k)+1)/2)*.9);x.beginPath();x.arc(s.x+Math.cos(a)*d,s.y+Math.sin(a)*d,s.r*.13+k%2,0,TAU);x.fill()}
-    x.restore();
-  }
+  for(const s of splats)drawSplat(s);
   for(const r of rings){x.save();x.globalAlpha=Math.max(0,r.life)*(r.h?.5:.75);x.strokeStyle=r.h?(r.sd>50?PINK:BLUE):INK;x.lineWidth=r.h?5:2.2;wpath(x,circPts(r.x,r.y,r.r,12),r.sd,1.5+r.r*.03,1);x.stroke();x.restore()}
   for(const b of bugs)drawBug(b);
   for(const p of parts){x.save();x.globalAlpha=Math.min(1,p.life*1.5);x.translate(p.x,p.y);x.rotate(p.rot);x.fillStyle=p.col;x.fillRect(-p.r,-p.r*.6,p.r*2,p.r*1.2);x.restore()}
@@ -822,9 +1018,10 @@ function hud(force){
   $('lCash').textContent=wl('Cash');$('lNugs').textContent=wl('Stash')+(bk>1?' +'+Math.round((bk-1)*100)+'%':S.nugs?' · '+(next-S.nugs)+' to bonus':'');
   $('lHaze').textContent=wl('Haze');$('lPara').textContent=wl('Paranoia');
   $('hz').querySelector('i').style.width=S.haze+'%';$('pa').querySelector('i').style.width=S.para+'%';
+  const gl=GOALS[S.won];$('lGoal').textContent=gl?'Goal: '+gl.s+' '+money(gl.c):'Season '+(S.season+1)+': plant the moon';$('gl').querySelector('i').style.width=(gl?cl(S.cash/gl.c*100,0,100):100)+'%';
   const st=STR[S.sel];$('seedName').textContent=st.n+' $'+st.cost;
   const tr=hist.length>5?S.mk-hist[hist.length-6]:0;
-  $('sellAmt').textContent=(S.nugs?money(S.val*S.mk*bk):'$0')+(tr>.15?' ▲':tr<-.15?' ▼':'');
+  $('sellAmt').textContent=(S.nugs?money(S.val*S.mk*saleMul()):'$0')+(tr>.15?' ▲':tr<-.15?' ▼':'');
   $('bSeed').firstChild.textContent=wl('Seeds');$('bSell').firstChild.textContent=wl('Sell');$('bSample').firstChild.textContent=wl('Sample');$('bShop').firstChild.textContent=wl('Shop');
   $('vig').style.opacity=S.para>40?((S.para-40)/60*(0.6+Math.sin(T*3)*.4)).toFixed(2):0;
 }
@@ -843,32 +1040,65 @@ function loop(now){
 function load(d){
   let src=d&&d.S?d.S:null;
   if(!src){try{src=JSON.parse(localStorage.getItem('hazeacres1')||'null')}catch(e){}}
-  if(src&&typeof src==='object'){const f=fresh();S=Object.assign(f,src);S.up=Object.assign(f.up,src.up||{});if(!Array.isArray(S.plots)||S.plots.length<12)S.plots=f.plots;if(S.nugs>0)S.tip=1}
+  if(src&&typeof src==='object'){const f=fresh();S=Object.assign(f,src);S.up=Object.assign(f.up,src.up||{});if(!Array.isArray(S.plots))S.plots=f.plots;while(S.plots.length<16)S.plots.push({s:0,k:0,g:0,w:0,hp:1});S.won=cl(S.won|0,0,GOALS.length);if(S.nugs>0)S.tip=1}
 }
 function start(d){
   load(d);resize();
-  if(S.cash!==30||S.day>1||S.nugs){$('go').textContent='Keep farming'}else $('reset').style.display='none';
+  if(S.cash!==30||S.day>1||S.nugs)$('go').textContent='Keep farming';
   document.fonts?.ready?.then(()=>{layout()});
   requestAnimationFrame(loop);
 }
 window.claude?.hot?.snapshot?.(()=>({S}));
 
 addEventListener('resize',resize);
-$('go').addEventListener('click',()=>{audio();$('start').classList.remove('on');paused=false;layout();toast('Tap the dirt to plant. Watch out for bugs.')});
-$('reset').addEventListener('click',()=>{S=fresh();hist=[];bugs=[];layout();$('start').classList.remove('on');paused=false;audio();toast('Fresh start. The bugs remember you though.')});
+/* ---------- menus ---------- */
+const OVS=['start','shop','pause','settings','win'];
+let resetArm=0;
+function openOv(id){
+  for(const o of OVS)$(o).classList.toggle('on',o===id);paused=true;
+  if(id==='shop'){seasonArm=0;renderShop()}
+  if(id==='pause'){resetArm=0;$('pReset').textContent='Start over';$('pRadio').textContent='Radio: '+(cfg.radio?'on':'off')}
+  if(id==='settings')syncCfg();
+  if(id==='start')$('go').textContent=started?'Back to the dirt':'Start farming';
+}
+function closeOv(){for(const o of OVS)$(o).classList.remove('on');paused=false;started=true;layout();hud(true)}
+let started=false;
+for(const o of OVS)$(o).addEventListener('click',e=>{if(e.target===$(o)){audio();closeOv()}});
+function applyCfg(){
+  RM=RM0||cfg.calm;
+  if(RM){BOIL=0;MX=1.5;MY=1;for(const b of $('bar').children)b.style.order=''}
+  if(ac){sfxG.gain.setTargetAtTime(cfg.sfx,ac.currentTime,.03);if(mus)mus.out.gain.setTargetAtTime(cfg.radio?cfg.mus:0,ac.currentTime,.05)}
+  saveCfg();
+}
+function syncCfg(){
+  $('sMus').value=Math.round(cfg.mus*100);$('sSfx').value=Math.round(cfg.sfx*100);$('sCalm').checked=cfg.calm;
+  $('stn').innerHTML=[['auto','Auto'],...Object.keys(STN).map(k=>[k,STN[k].l])].map(([k,l])=>`<button data-s="${k}" aria-pressed="${cfg.station===k}">${l}</button>`).join('');
+  $('stnNote').textContent=cfg.station==='auto'?'Auto changes the tune every minute or so, with different stations by day and by night.':'Stuck on '+STN[cfg.station].n.replace(/^the /,'')+'.';
+}
+$('go').addEventListener('click',()=>{audio();const first=!started;closeOv();if(first)toast('Tap the dirt to plant. Watch out for bugs.')});
+$('bMenu').addEventListener('click',guard(()=>{if(!paused)openOv('pause')}));
+$('pResume').addEventListener('click',closeOv);
+$('pRadio').addEventListener('click',()=>{cfg.radio=!cfg.radio;if(cfg.radio&&cfg.mus<.05)cfg.mus=.8;applyCfg();$('pRadio').textContent='Radio: '+(cfg.radio?'on':'off')});
+$('pSettings').addEventListener('click',()=>openOv('settings'));
+$('pHow').addEventListener('click',()=>openOv('start'));
+$('pReset').addEventListener('click',()=>{
+  if(!resetArm){resetArm=1;$('pReset').textContent='Tap again to wipe the farm';return}
+  S=fresh();hist=[];bugs=[];splats=[];closeOv();toast('Fresh start. The bugs remember you though.');
+});
+$('sMus').addEventListener('input',e=>{cfg.mus=e.target.value/100;cfg.radio=cfg.mus>0;applyCfg()});
+$('sSfx').addEventListener('input',e=>{cfg.sfx=e.target.value/100;applyCfg()});
+$('sSfx').addEventListener('change',()=>sfx.harvest());
+$('sCalm').addEventListener('change',e=>{cfg.calm=e.target.checked;applyCfg()});
+$('stn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.station=b.dataset.s;applyCfg();syncCfg()});
+$('sBack').addEventListener('click',()=>openOv('pause'));
 $('bSeed').addEventListener('click',guard(()=>{const i=S.unl.indexOf(S.sel);S.sel=S.unl[(i+1)%S.unl.length];tone(600,.06,'triangle',.1);if(S.unl.length===1)toast('Only one kind of seed. Unlock more in the Shop.');hud(true)}));
 $('bSell').addEventListener('click',guard(()=>{if(!paused){sell();hud(true)}}));
 $('bSample').addEventListener('click',guard(()=>{if(!paused){sample();hud(true)}}));
-$('bShop').addEventListener('click',guard(()=>{if(paused)return;paused=true;renderShop();$('shop').classList.add('on');sfx.buy()}));
-$('closeShop').addEventListener('click',()=>{$('shop').classList.remove('on');paused=false});
+$('bShop').addEventListener('click',guard(()=>{if(paused)return;openOv('shop');sfx.buy()}));
+$('closeShop').addEventListener('click',closeOv);
 $('items').addEventListener('click',e=>{const b=e.target.closest('button');if(b)buy(b.dataset.id)});
 $('raidOk').addEventListener('click',()=>{$('raid').classList.remove('on');paused=false;hud(true)});
-$('keep').addEventListener('click',()=>{$('win').classList.remove('on');paused=false});
-$('mute').addEventListener('click',()=>{
-  muted=!muted;const b=$('mute');b.innerHTML=muted?'radio<br>off':'radio<br>on';b.classList.toggle('off',muted);audio();
-  if(master)master.gain.setTargetAtTime(muted?0:.45,ac.currentTime,.05);
-  if(sil){if(muted)sil.pause();else sil.play().catch(()=>{})}
-});
+$('keep').addEventListener('click',closeOv);
 
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
