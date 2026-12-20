@@ -265,7 +265,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v22';
+const VER='v23';
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
 const RM0=matchMedia('(prefers-reduced-motion: reduce)').matches;let RM=RM0;
 const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -755,12 +755,15 @@ function sample(){
 function shake(){document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake')}
 
 /* ---------- shop ---------- */
+// snacks and the scarecrow know when you have moved up in the world
+const snackCost=()=>Math.round([15,60,180,450,1250,2500][Math.min(5,S.won)]*(1+.5*S.season)/5)*5;
+const bribeCost=()=>[5,8,12,20,30,40][Math.min(5,S.won)]+5*S.season;
 function shopItems(){
   const out=[];
   for(const k in UP){const u=UP[k],l=S.up[k],cost=u.c[l],lock=k==='plots'&&l===3&&S.won<1;out.push({tab:'gear',id:'u:'+k,n:lock?'The back forty':k==='plots'&&l===3?'The back forty':u.n,d:lock?'Buy the land first':u.d+(l?` (level ${l})`:''),cost,max:cost===undefined||lock,lock})}
   STR.forEach((s,i)=>{if(i&&S.won>=(s.req||0))out.push({tab:'seeds',id:'s:'+i,n:s.n,d:`${s.y} nugs a plant, worth ${s.m}x. $${s.cost} a seed`,cost:S.unl.includes(i)?undefined:s.un,max:S.unl.includes(i),own:1})});
-  out.push({tab:'deals',id:'snack',n:'Snacks',d:'Calms you down. Less haze, less paranoia',cost:15});
-  out.push({tab:'deals',id:'scare',n:'Bribe the scarecrow',d:S.scare>0?'He is on duty. Bugs are keeping away':'Pay him in nugs. Bugs keep away for a while',cost:5,nug:1,max:S.scare>0,busy:1});
+  out.push({tab:'deals',id:'snack',n:'Snacks',d:'Calms you down. Less haze, less paranoia. Pricier as you move up',cost:snackCost()});
+  out.push({tab:'deals',id:'scare',n:'Bribe the scarecrow',d:S.scare>0?'He is on duty. Bugs are keeping away':'Pay him in nugs. Bugs keep away for a while. He charges more as you move up',cost:bribeCost(),nug:1,max:S.scare>0,busy:1});
   const gl=GOALS[S.won];
   if(gl)out.unshift({tab:'deals',id:'goal',n:gl.n,d:gl.d,cost:gl.c});
   else out.unshift({tab:'deals',id:'season',n:seasonArm?'Sure? Farm resets':'Plant the moon',d:'Start season '+(S.season+2)+' from scratch. Everything you sell pays 50% more, forever',cost:0});
