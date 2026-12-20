@@ -266,7 +266,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v27';
+const VER='v28';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -921,7 +921,7 @@ addEventListener('pointerdown',e=>{
 },{capture:true,passive:false});
 fc.addEventListener('pointerdown',e=>{
   if(paused)return;audio();
-  const tg=graf[graf.length-1];if(tg&&tg.age<tg.end&&e.clientX>tg.x0-14&&e.clientX<tg.x1+14&&e.clientY>tg.y0-16&&e.clientY<tg.y1+14){tg.end=tg.age;return}
+  const tg=graf[graf.length-1];if(tg&&tg.age<tg.end&&e.clientX>tg.x0-14&&e.clientX<tg.x1+14+tg.tab&&e.clientY>tg.y0-16&&e.clientY<tg.y1+14){tg.end=tg.age;return}
   rings.push({x:e.clientX,y:e.clientY,r:4,life:1,sd:R(0,99)});
   for(let i=0;i<G.length;i++){const g=G[i];if(Math.abs(e.clientX-g.x)<g.s/2&&Math.abs(e.clientY-g.y)<g.s/2){act(i);hud(true);return}}
 });
@@ -1024,28 +1024,34 @@ function raid(){
 
 /* ---------- messages: sprayed on the fence, never over the crop ---------- */
 const GRAF='"Sedgwick Ave Display","Caveat Brush","Comic Sans MS",cursive';
+// canvas text only starts the web font loading, so measure with the real font: ask for it up front, and re-measure a tag sprayed before it arrived
+const GFONT='20px "Sedgwick Ave Display"',gfOk=()=>{try{return document.fonts.check(GFONT)}catch(e){return true}};
+try{document.fonts.load(GFONT)}catch(e){}
 let graf=[],grafQ=[],FX=8,FW=300,FT=0,FH=64,SL=12,SR=12,SIDE=false,GX=22,DOY=200,grafN=0;
 function toast(msg,kind='',hold=0){
   $('toast').textContent=msg;
   grafQ.push({msg,kind,hold});if(grafQ.length>3){const i=grafQ.findIndex(q=>!q.hold);grafQ.splice(i<0?0:i,1)}
 }
+const cw=t=>{let w=0;for(const k of t)w+=c.measureText(k).width;return w*1.03};
 function mkGraf(q){
-  const maxW=FW-(SIDE?14:36),maxH=SIDE?FH*.8:FH-4;let size=SIDE?29:FH>70?38:30,lines;
+  const tab=q.hold&&!SIDE?28:0,top=q.hold&&SIDE?16:0;
+  const maxW=FW-(SIDE?22:48)-tab,maxH=SIDE?FH*.8:FH-4;let size=SIDE?29:FH>70?38:30,lines;
   for(;;){
     c.font=`${size}px ${GRAF}`;lines=[];let cur='';
-    for(const wd of q.msg.split(' ')){const t=cur?cur+' '+wd:wd;if(c.measureText(t).width>maxW&&cur){lines.push(cur);cur=wd}else cur=t}
+    for(const wd of q.msg.split(' ')){const t=cur?cur+' '+wd:wd;if(cw(t)>maxW&&cur){lines.push(cur);cur=wd}else cur=t}
     lines.push(cur);
     if(lines.length*size*1.04<=maxH||size<=13)break;size-=1;
   }
-  const ch=[],lh=size*1.04,y0=SIDE?FT+18+size*.5:FT+FH/2+2-(lines.length-1)*lh/2;let bx0=1e9,bx1=-1e9;
-  lines.forEach((ln,li)=>{const lw=c.measureText(ln).width;let px=FX+(FW-lw)/2;bx0=Math.min(bx0,px);bx1=Math.max(bx1,px+lw);
+  const ch=[],lh=size*1.04,y0=SIDE?FT+18+top+size*.5:FT+FH/2+2-(lines.length-1)*lh/2;let bx0=1e9,bx1=-1e9;
+  lines.forEach((ln,li)=>{const lw=cw(ln)/1.03;let px=FX+(FW-tab-lw)/2;bx0=Math.min(bx0,px);bx1=Math.max(bx1,px+lw);
     for(const k of ln){const w=c.measureText(k).width;if(k!==' ')ch.push({k,x:px+w/2,y:y0+li*lh,sd:Math.random()*99,last:li===lines.length-1});px+=w}});
-  const by0=y0-size*.62,by1=y0+(lines.length-1)*lh+size*.56,low=ch.filter(k=>k.last),dr=[];
+  const by0=y0-size*.62-top,by1=y0+(lines.length-1)*lh+size*.56,low=ch.filter(k=>k.last),dr=[];
   for(let i=0;i<Math.min(3,low.length>>2);i++){const k=pick(low);dr.push({x:k.x+R(-3,3),y:by1+2,l:SIDE?R(10,34):Math.max(0,Math.min(R(5,12),FT+FH-2-by1))})}
-  return{ch,dr,size,age:0,gone:0,hold:q.hold,end:q.hold?120:14,x0:bx0-12,x1:bx1+12,y0:by0,y1:by1+4,sd:Math.random()*99,col:q.kind==='w'?'#ff9478':q.kind==='h'?'#f6a5c6':'#f4e9c8',rot:SIDE?R(-.02,.02):R(-.012,.012)};
+  return{q,tab,fl:gfOk(),ch,dr,size,age:0,gone:0,hold:q.hold,end:q.hold?120:14,x0:bx0-12,x1:bx1+12,y0:by0,y1:by1+4,sd:Math.random()*99,col:q.kind==='w'?'#ff9478':q.kind==='h'?'#f6a5c6':'#f4e9c8',rot:SIDE?R(-.02,.02):R(-.012,.012)};
 }
 function grafTick(dt){
   const cur=graf[graf.length-1];
+  if(cur&&!cur.fl&&gfOk()&&W){const n=mkGraf(cur.q);n.age=cur.age;graf[graf.length-1]=n}
   if(grafQ.length&&(!cur||cur.age>(cur.hold?14:5))&&W){graf.push(mkGraf(grafQ.shift()));if(!paused)noise(.3,.05,5200)}
   for(let i=0;i<graf.length;i++){const g=graf[i];if(!paused||g.age<1||g.age>=g.end)g.age+=dt;if(i<graf.length-1)g.gone+=dt}
   graf=graf.filter((g,i)=>i===graf.length-1?g.age<g.end+.8:g.gone<.3);
@@ -1067,7 +1073,7 @@ function drawGraf(){
   const g=graf[graf.length-1];if(!g)return;
   const a=g.age>g.end?Math.max(0,1-(g.age-g.end)/.8):1,prog=RM?1:Math.min(1,g.age/.4),fx_=g.x0+(g.x1-g.x0)*prog,boil=S.haze*.02;
   c.save();c.globalAlpha=a;c.font=`${g.size}px ${GRAF}`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
-  c.beginPath();c.rect(g.x0-12,g.y0-12,fx_-g.x0+12,g.y1-g.y0+70);c.clip();
+  c.beginPath();c.rect(g.x0-12,g.y0-12,fx_-g.x0+12+(prog>=1?40:0),g.y1-g.y0+70);c.clip();
   const mx=(g.x0+g.x1)/2,my=(g.y0+g.y1)/2;c.translate(mx,my);c.rotate(g.rot);c.translate(-mx,-my);
   // a rolled-on patch of dark paint, so the tag reads on any background, day or night
   c.fillStyle=GOLD;c.save();c.translate(3+MX,3+MY);wpath(c,rectPts(g.x0,g.y0,g.x1-g.x0,g.y1-g.y0,5),g.sd,1.6,1);c.fill();c.restore();
@@ -1076,7 +1082,7 @@ function drawGraf(){
   c.fillStyle=g.col;
   for(const k of g.ch){c.save();c.translate(k.x+hs(k.sd)*boil,k.y+Math.sin(k.sd)*g.size*.04+hs(k.sd+3)*boil);c.rotate(Math.sin(k.sd*1.7)*.045);c.fillText(k.k,0,0);c.restore()}
   if(g.hold&&g.age>1.2){ // a little gold tab: tap the tag to wipe it off
-    const tx=g.x1-9,ty=g.y0-1;c.fillStyle=GOLD;c.beginPath();c.arc(tx,ty,10,0,TAU);c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();
+    const tx=g.tab?g.x1+15:g.x1-12,ty=g.tab?g.y0+11:g.y0+3;c.fillStyle=GOLD;c.beginPath();c.arc(tx,ty,10,0,TAU);c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();
     c.beginPath();c.moveTo(tx-4,ty-4);c.lineTo(tx+4,ty+4);c.moveTo(tx+4,ty-4);c.lineTo(tx-4,ty+4);c.stroke()}
   c.restore();
   if(prog<1){c.fillStyle=g.col;c.globalAlpha=.8;for(let i=0;i<10;i++){c.beginPath();c.arc(fx_+R(-8,12),R(g.y0,g.y1),R(.6,1.8),0,TAU);c.fill()}c.globalAlpha=1}
