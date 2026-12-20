@@ -266,7 +266,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v29';
+const VER='v30';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -1168,9 +1168,12 @@ function drawPlot(i,g,p,wob){
     if(p.s===2)hand(c,'ripe!',px+s*.2,py-1,Math.max(15,s*.16),RED,-.14);
   }
 }
+const TOPK=()=>(FB.y0-FT-FH)/36,LK=()=>(FB.x0-SL)/28,RK=()=>(W-SR-FB.x1)/32;
+const CK=(side)=>LS?1.45:cl(Math.max(TOPK(),side),1,1.9),VK=()=>LS?1.45:cl(Math.max((BT-FB.y1)/34,(FB.x0-SL)/58,W>700?1.6:1),1,1.9);
+function grow(px,py,k=CK()){c.translate(px,py);c.scale(k,k);c.translate(-px,-py)}
 function drawVan(a){
   const vx=S.won>=3?14:(T*9)%(W+140)-70,vy=VANY,sd=404;
-  c.save();c.globalAlpha=a;c.translate(vx,vy);
+  c.save();c.globalAlpha=a;grow(vx,vy,VK());c.translate(vx,vy);
   c.fillStyle=S.won>=3?GOLD:'rgba(244,233,200,.9)';wpath(c,[[0,0],[0,-15],[6,-24],[34,-24],[40,-13],[50,-11],[50,0]],sd,.7,1);c.fill();
   c.strokeStyle=INK;c.lineWidth=1.8;c.stroke();
   wpath(c,[[9,-20],[9,-13],[20,-13],[20,-20]],sd+9,.5,1);c.stroke();
@@ -1204,8 +1207,8 @@ function drawGear(){
   }
 }
 function drawGary(){
-  const px=GX,py=DOY,sd=88,wv=RM?0:Math.sin(T*2.2)*5;
-  c.save();c.strokeStyle=INK;c.lineWidth=2.2;
+  const og=LS&&BL<1e9,sk=!LS&&LK()>TOPK(),k=CK(LK()),px=og?FB.x1+(BL-FB.x1)*.3:sk?(SL+FB.x0)/2-4:GX,py=og?FB.y1-50:sk?FB.y0+22*k:DOY,sd=88,wv=RM?0:Math.sin(T*2.2)*5;
+  c.save();grow(px,py+26,k);c.strokeStyle=INK;c.lineWidth=2.2;
   wpath(c,[[px,py+8],[px,py-8]],sd,.6);c.stroke();wpath(c,[[px-7,py+26],[px,py+8],[px+7,py+26]],sd+2,.7);c.stroke();
   wpath(c,[[px-11,py+6],[px,py-3]],sd+4,.6);c.stroke();wpath(c,[[px,py-3],[px+9,py-10],[px+12+wv,py-22]],sd+5,.6);c.stroke();
   c.fillStyle=PAPER;c.beginPath();c.arc(px+MX,py-15+MY,7,0,TAU);c.fill();wpath(c,circPts(px,py-15,7,8),sd+6,.5,1);c.stroke();
@@ -1222,8 +1225,8 @@ function drawMoon(night){
   c.fillStyle=INK;c.beginPath();c.arc(-r*.62,-r*.1,1.4,0,TAU);c.fill();c.restore();
 }
 function drawScarecrow(){
-  const px=SCX,py=DOY,sd=77;
-  c.save();c.strokeStyle=INK;c.lineWidth=2.2;
+  const og=LS&&BL<1e9,sk=!LS&&RK()>TOPK(),k=CK(RK()),px=og?FB.x1+(BL-FB.x1)*.68:sk?(FB.x1+W-SR)/2:Math.min(SCX,W-SR-14*k-4),py=og?FB.y0+40:sk?FB.y0+12*k:DOY,sd=77;
+  c.save();grow(px,py+26,k);c.strokeStyle=INK;c.lineWidth=2.2;
   wpath(c,[[px,py+26],[px,py-8]],sd,.7);c.stroke();wpath(c,[[px-14,py+2],[px,py-1],[px+14,py+3]],sd+3,.9);c.stroke();
   c.fillStyle=GOLD;c.beginPath();c.arc(px+MX,py-14+MY,6.5,0,TAU);c.fill();wpath(c,circPts(px,py-14,6.5,8),sd+6,.5,1);c.stroke();
   c.fillStyle=RED;wpath(c,[[px-10,py-18],[px,py-30],[px+10,py-18]],sd+9,.6,1);c.fill();c.stroke();
