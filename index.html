@@ -44,12 +44,13 @@ canvas{display:block}
 #pa i{background:repeating-linear-gradient(65deg,var(--red) 0 4px,var(--ink) 4px 6px)}
 #bar{position:fixed;bottom:0;left:0;right:0;z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px max(12px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(12px,env(safe-area-inset-left))}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
-#bar button{min-height:62px;font-family:var(--disp);font-size:15px;line-height:1.1;padding:7px 3px 5px;background:var(--card);border:2px solid var(--ink);border-radius:4px 10px 5px 9px/9px 4px 10px 5px;box-shadow:3px 4px 0 var(--ink);transition:transform .08s}
+#bar button{height:clamp(78px,12vh,92px);overflow:hidden;font-family:var(--disp);font-size:clamp(17px,4.5vw,27px);line-height:1.05;padding:5px 2px 4px;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:4px 10px 5px 9px/9px 4px 10px 5px;box-shadow:3px 4px 0 var(--ink);transition:transform .08s}
 #bar button:nth-child(odd){transform:rotate(-1.2deg)}
 #bar button:nth-child(even){transform:rotate(1deg)}
 #bar button:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--ink)}
-#bar button small{display:block;font-family:var(--type);font-size:11.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#seedName{white-space:normal!important;line-height:1.1}
+#bar button small{display:block;font-family:var(--type);font-weight:700;font-size:clamp(13.5px,3.5vw,19px);line-height:1.08;margin-top:3px;text-wrap:balance}
+#bar #sellAmt{font-family:var(--disp);font-weight:400;font-size:clamp(18px,4.9vw,28px);margin-top:4px;white-space:nowrap}
+#sellAmt i{font-style:normal;font-size:1.15em;line-height:.8;display:inline-block;margin-left:2px;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}#sellAmt .up{color:#2f9a3a}#sellAmt .dn{color:var(--red)}
 #bSell{background:var(--gold)!important}
 #bSample{background:#e9a3b6!important}
 #bShop{background:#9cc79a!important}
@@ -67,9 +68,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #tArrow{position:absolute;width:44px;height:58px;pointer-events:none;animation:tbob .55s ease-in-out infinite alternate;filter:drop-shadow(2px 3px 0 var(--ink))}
 #tArrow.up{rotate:180deg}
 @keyframes tbob{to{translate:0 9px}}#tArrow.up{animation-name:tbobu}@keyframes tbobu{to{translate:0 -9px}}
-#tCard{position:absolute;width:min(calc(100% - 20px),380px);background:var(--card);border:2.5px solid var(--ink);border-radius:3px 14px 4px 12px/12px 4px 14px 3px;padding:12px 14px 10px;box-shadow:5px 6px 0 var(--green);transform:rotate(-.4deg)}
-#tCard h2{font-size:24px;margin:0 0 6px}#tCard p{margin:0 0 4px;font-size:14.5px;line-height:1.3}#tCard .big{min-height:46px;margin-top:8px;font-size:17px}
-#tN{font-family:var(--hand);font-size:17px;color:var(--red);float:right;margin-left:8px}
+#tCard{position:absolute;width:min(calc(100% - 20px),440px);background:var(--card);border:2.5px solid var(--ink);border-radius:3px 14px 4px 12px/12px 4px 14px 3px;padding:12px 14px 10px;box-shadow:5px 6px 0 var(--green);transform:rotate(-.4deg)}
+#tCard{font-size:clamp(18px,4.7vw,23px)}#tCard h2{font-size:1.6em;margin:0 0 .25em}#tCard p{margin:0 0 .2em;font-size:1em;line-height:1.3}#tCard .big{min-height:50px;margin-top:.5em;font-size:1.05em}
+#tN{font-family:var(--hand);font-size:1em;color:var(--red);float:right;margin-left:8px}
 #tSkip{display:block;margin:6px auto 0;min-height:32px;background:none;border:0;font-family:var(--type);font-size:13px;text-decoration:underline;color:var(--ink)}
 @media(prefers-reduced-motion:reduce){#tArrow{animation:none}}
 #shop h2{margin-bottom:6px}
@@ -1272,6 +1273,9 @@ function trip(){
 }
 
 /* ---------- hud ---------- */
+let sellH='',barK='';
+// bar text is as big as it can be: only a line that would spill out of its button is stepped down
+function fitBar(){for(const b of $('bar').children){const sm=b.querySelector('small');sm.style.fontSize='';let f=parseFloat(getComputedStyle(sm).fontSize);while(b.scrollHeight>b.clientHeight+1&&f>10){f-=.5;sm.style.fontSize=f+'px'}}}
 function hud(force){
   hudT-=1;if(!force&&hudT>0)return;hudT=12;
   const fake=S.haze>70&&Math.random()<.15;
@@ -1284,10 +1288,10 @@ function hud(force){
   $('lHaze').textContent=wl('Haze');$('lPara').textContent=wl('Paranoia');
   $('hz').querySelector('i').style.width=S.haze+'%';$('pa').querySelector('i').style.width=S.para+'%';
   const gl=GOALS[S.won];$('lGoal').textContent=gl?'Goal: '+gl.s+' '+money(gl.c):'Season '+(S.season+1)+': plant the moon';$('gl').querySelector('i').style.width=(gl?cl(S.cash/gl.c*100,0,100):100)+'%';
-  $('onNugs').textContent=S.haze>2?'on '+(S.haze/26).toFixed(1)+' nugs':'try 1 nug';
+  $('onNugs').textContent=S.haze>2?'on '+(S.haze/26).toFixed(1)+' nugs':'try a nug';
   const st=STR[S.sel];$('seedName').textContent=st.n+' $'+st.cost;
   const tr=hist.length>5?S.mk-hist[hist.length-6]:0;
-  $('sellAmt').textContent=(S.nugs?money(S.val*S.mk*saleMul()):'$0')+(tr>.15?' ▲':tr<-.15?' ▼':'');
+  {const h=(S.nugs?money(S.val*S.mk*saleMul()):'$0')+(tr>.15?'<i class="up">▲</i>':tr<-.15?'<i class="dn">▼</i>':'');if(h!==sellH)$('sellAmt').innerHTML=sellH=h;const k=h+st.n+$('onNugs').textContent+W;if(k!==barK){barK=k;fitBar()}}
   $('bSeed').firstChild.textContent=wl('Seeds');$('bSell').firstChild.textContent=wl('Sell');$('bSample').firstChild.textContent=wl('Sample');$('bShop').firstChild.textContent=wl('Shed');
   $('vig').style.opacity=S.para>40?((S.para-40)/60*(0.6+Math.sin(T*3)*.4)).toFixed(2):0;
 }
@@ -1311,7 +1315,7 @@ function load(d){
 function start(d){
   load(d);resize();
   if(S.cash!==30||S.day>1||S.nugs)$('go').textContent='Keep farming';
-  document.fonts?.load?.('24px "Sedgwick Ave Display"').catch(()=>{});document.fonts?.ready?.then(()=>{layout();fitStart()});
+  document.fonts?.load?.('24px "Sedgwick Ave Display"').catch(()=>{});document.fonts?.ready?.then(()=>{layout();fitStart();barK=''});
   requestAnimationFrame(loop);
 }
 window.claude?.hot?.snapshot?.(()=>({S}));
@@ -1325,7 +1329,7 @@ const OVS=['start','shop','pause','settings','win','lesson'];
 const LESSON={
   seeds:{t:'Seeds',p:'This picks what you plant next. Each tap moves on to the next kind you own, and shows its price. Dearer seeds take longer to grow but give more nugs, worth more. Unlock new kinds in the Shed.',ok:'Got it'},
   sell:{t:'Sell',p:'Sells your whole stash at the price on the button. The arrow shows whether the price is rising ▲ or falling ▼. Selling 10, 20 or 40 nugs at once pays 10%, 25% or 50% extra. Waiting pays, but a big stash makes you paranoid.',ok:'Sell now',no:'Wait'},
-  sample:{t:'Sample',p:'Smoke one nug from your stash. Good: plants grow up to twice as fast while you are hazy. Bad: the page melts, labels lie and sale prices go random. Past two nugs a spider turns up. Past three, a snake. It wears off, and Snacks in the Shed clear it.',ok:'Sample one',no:'Not now'},
+  sample:{t:'Sample',p:'Smoke one nug from your stash. Good: plants grow up to twice as fast while you are hazy. Bad: the page melts, labels lie and sale prices go random. It wears off, and Snacks in the Shed clear it.',ok:'Sample one',no:'Not now'},
   shed:{t:'The Shed',p:'Spend your cash here. Gear makes the farm look after itself, Seeds unlocks better strains, and Deals holds your next big goal. Time stops while you shop.',ok:'Open the Shed'},
   menu:{t:'Pause',p:'Stops the clock. Inside you will find the radio switch, settings for volume, station and difficulty, and these lessons again.',ok:'Open the menu'},
   cash:{t:'Cash',p:'Money for seeds and for the Shed. You earn it by selling nugs, and a dollar or more for every bug you squish.',ok:'Got it'},
@@ -1356,12 +1360,12 @@ function openOv(id){
 function closeOv(){for(const o of OVS)$(o).classList.remove('on');paused=false;started=true;layout();hud(true);if(!S.learn.tour)tourGo(0)}
 /* the guided tour: the game stops and an arrow points at each button in turn */
 const TOUR=[
-  {el:'bSeed',k:'seeds',t:'Seeds',p:'This picks what you plant next. Each tap moves on to the next kind you own, and shows its price. Dearer seeds take longer but give more nugs, worth more.'},
-  {el:'bSell',k:'sell',t:'Sell',p:'Sells your whole stash at the price shown. ▲ means the price is rising, ▼ falling. Selling 10, 20 or 40 nugs at once pays 10%, 25% or 50% extra. Waiting pays, but a big stash makes you paranoid.'},
-  {el:'bSample',k:'sample',t:'Sample',p:'Smoke one nug. Good: plants grow up to twice as fast while you are hazy. Bad: the page melts, labels lie, prices go random. Past two nugs a spider turns up. Past three, a snake. It wears off.'},
-  {el:'bShop',k:'shed',t:'The Shed',p:'Spend your cash here. Gear makes the farm look after itself, Seeds unlocks better strains, and Deals holds your next big goal. Time stops while you shop.'},
-  {el:'hud',t:'The top bar',p:'Cash, stash, the clock, Haze, Paranoia and your goal. Tap any of them, any time, and it explains itself. The II button pauses.'},
-  {el:'field',t:'The dirt',p:'Now the farming. Tap a bare plot to plant. Tap it again to water. Tap when it turns gold to harvest. Tap bugs to squish them.'}
+  {el:'bSeed',k:'seeds',t:'Seeds',p:'Picks what you plant next. Tap to switch strain.'},
+  {el:'bSell',k:'sell',t:'Sell',p:'Sells your whole stash. ▲ price is rising, ▼ falling. 10, 20 or 40 nugs at once pays extra.'},
+  {el:'bSample',k:'sample',t:'Sample',p:'Smoke a nug. Plants grow faster, but things get strange.'},
+  {el:'bShop',k:'shed',t:'The Shed',p:'Spend cash on gear, better seeds and your next goal.'},
+  {el:'hud',t:'The top bar',p:'Tap anything up here to see what it means.'},
+  {el:'field',t:'The dirt',p:'Tap to plant. Tap to water. Tap gold plants to harvest. Squish bugs.'}
 ];
 let tourI=-1;
 function tourRect(el){
