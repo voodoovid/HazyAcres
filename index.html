@@ -50,6 +50,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #bar button:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--ink)}
 #bar button small{display:block;font-family:var(--type);font-weight:700;font-size:clamp(13.5px,3.5vw,19px);line-height:1.08;margin-top:3px;text-wrap:balance}
 #bar #sellAmt{font-family:var(--disp);font-weight:400;font-size:clamp(18px,4.9vw,28px);margin-top:4px;white-space:nowrap}
+#bSell.vis{animation:vispulse .5s infinite alternate}#sellAmt b{color:var(--red);font-weight:400}
+@keyframes vispulse{to{box-shadow:0 0 0 5px var(--red),3px 4px 0 var(--ink);transform:rotate(-1.5deg)}}
 #sellAmt i{font-style:normal;font-size:1.15em;line-height:.8;display:inline-block;margin-left:2px;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}#sellAmt .up{color:#2f9a3a}#sellAmt .dn{color:var(--red)}
 #bSell{background:var(--gold)!important}
 #bSample{background:#e9a3b6!important}
@@ -266,7 +268,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v33';
+const VER='v34';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -765,8 +767,8 @@ function act(i){
 let VIS=null,visT=45,COM=null,comT=30;
 function visSpot(){
   const c=[],m=34;
-  if(Math.min(BL,W)-FB.x1>2*m)c.push({x:R(FB.x1+m,Math.min(BL,W)-m),y:R(FB.y0+m,FB.y1-m)});
-  if(FB.x0>2*m)c.push({x:R(m,FB.x0-m),y:R(FB.y0+m,FB.y1-m)});
+  if(Math.min(BL,W)-FB.x1>2*m)c.push({x:R(FB.x1+m,Math.min(BL,W)-m),y:R(Math.min(FB.y0+m+70,FB.y1-m),FB.y1-m)});
+  if(FB.x0>2*m)c.push({x:R(m,FB.x0-m),y:R(Math.min(FB.y0+m+70,FB.y1-m),FB.y1-m)});
   if(Math.min(BT,H)-FB.y1>2*m)c.push({x:R(FB.x0+m,FB.x1-m),y:R(FB.y1+m,Math.min(BT,H)-m)});
   return c.length?pick(c):{x:Math.max(22,FB.x0-22),y:R(FB.y0+40,FB.y1-40)};
 }
@@ -774,7 +776,7 @@ function visTick(dt){
   if(S.won>=1){
     if(VIS){VIS.life-=dt;if(VIS.life<=0){if(!VIS.paid)toast(VIS.al?'The alien shrugs and beams away.':'The stranger buttons his coat and leaves.');VIS=null}}
     else if(S.nugs>=5){visT-=dt;if(visT<=0){visT=R(55,90);const al=S.won>=5;VIS={...visSpot(),life:10,max:10,al,mul:al?3:2,sd:R(0,99)};
-      if(!teach('visitor',al?'An alien wants your stash. Tap it to sell everything at triple price. It will not wait.':'A stranger in a coat wants your stash. Tap him to sell everything at double price. He will not wait.'))toast(al?'An alien is hovering. Triple price, for ten seconds.':'A stranger is waiting by the dirt. Double price.');sfx.knock()}}
+      if(!teach('visitor',al?'An alien wants your stash. Tap Sell, or the saucer under the TAP arrow, to sell everything at triple price. Ten seconds.':'A stranger in a coat wants your stash. Tap Sell, or him under the TAP arrow, to sell everything at double price. Ten seconds.'))toast(al?'An alien is hovering. Tap Sell now for triple price.':'A stranger is waiting. Tap Sell now for double price.');sfx.knock()}}
   }
   if(S.won>=8){
     if(COM){COM.t+=dt/COM.dur;if(COM.t>=1)COM=null}
@@ -784,14 +786,15 @@ function visTick(dt){
 function comPos(){const t=COM.t;return{x:COM.x0+(COM.x1-COM.x0)*t,y:COM.y0+(COM.y1-COM.y0)*t}}
 function visTap(px,py){
   if(COM){const q=comPos();if(Math.hypot(q.x-px,q.y-py)<64){const amt=Math.round(goalAt(S.won).c*.03);S.cash+=amt;float(q.x,q.y,'+'+money(amt),GOLD);burst(q.x,q.y,GOLD,24,240);sfx.sell();toast('The comet drops '+money(amt)+' on its way past.');COM=null;return true}}
-  if(VIS&&!VIS.paid&&Math.hypot(VIS.x-px,VIS.y-py)<44){
+  const vk=Math.max(1.3,U/7),vdx=px-(VIS?VIS.x:0),vdy=py-(VIS?VIS.y:0);
+  if(VIS&&!VIS.paid&&(Math.hypot(vdx,vdy)<42*vk||Math.abs(vdx)<22*vk&&vdy<0&&vdy>-80*vk)){
     if(S.nugs<=0){toast('You have nothing left to sell.');return true}
     VIS.paid=1;VIS.life=Math.min(VIS.life,1.2);sellMul=VIS.mul;sell();sellMul=1;return true}
   return false;
 }
 function drawVisitors(){
   if(VIS){
-    const a=Math.min(1,VIS.life,(VIS.max-VIS.life)*3),bob=RM?0:Math.sin(T*3)*3,{x:px,y:py}=VIS,k=Math.max(1,U/9);
+    const a=Math.min(1,VIS.life,(VIS.max-VIS.life)*3),bob=RM?0:Math.sin(T*3)*3,{x:px,y:py}=VIS,k=Math.max(1.3,U/7);
     c.save();c.globalAlpha=a;c.translate(px,py+bob);c.scale(k,k);c.strokeStyle=INK;c.lineWidth=2.2;
     if(VIS.al){ // a small saucer with a green passenger
       c.fillStyle='rgba(150,230,140,.25)';c.beginPath();c.moveTo(-10,4);c.lineTo(10,4);c.lineTo(18,34);c.lineTo(-18,34);c.closePath();c.fill();
@@ -809,6 +812,11 @@ function drawVisitors(){
     c.fillStyle=GOLD;c.beginPath();c.arc(20,-26,11,0,TAU);c.fill();c.lineWidth=1.8;c.stroke();
     hand(c,VIS.mul+'x',20,-25,13,INK,-.1);
     c.strokeStyle=RED;c.lineWidth=2.5;c.beginPath();c.arc(0,4,30,-Math.PI/2,-Math.PI/2+TAU*Math.max(0,VIS.life/VIS.max));c.stroke();
+    // a pulsing ring and a bouncing arrow with TAP: there is no doubt where to press
+    const pr=RM?0:(T*1.4)%1;c.strokeStyle=`rgba(232,180,40,${1-pr})`;c.lineWidth=3;c.beginPath();c.arc(0,4,30+pr*16,0,TAU);c.stroke();
+    const ay=-46-(RM?0:Math.abs(Math.sin(T*5))*7);c.fillStyle=GOLD;c.strokeStyle=INK;c.lineWidth=2;
+    c.beginPath();c.moveTo(-7,ay-16);c.lineTo(7,ay-16);c.lineTo(7,ay-6);c.lineTo(13,ay-6);c.lineTo(0,ay+6);c.lineTo(-13,ay-6);c.lineTo(-7,ay-6);c.closePath();c.fill();c.stroke();
+    hand(c,'TAP',0,ay-26,13,RED,-.08);
     c.restore();
   }
   if(COM){
@@ -823,7 +831,8 @@ function sell(){
   const bk=bulk(S.nugs);let amt=S.val*S.mk*saleMul()*sellMul;let note=bk>1?' Bulk bonus +'+Math.round((bk-1)*100)+'%.':'';
   if(S.haze>50){const f=R(S.won>=4?1:.7,1.6);amt*=f;note+=f>1?' You forgot how numbers work. In your favor.':' You forgot how numbers work.'}
   amt=Math.max(1,Math.round(amt));S.cash+=amt;S.nugs=0;S.val=0;S.para=Math.max(0,S.para-18);
-  toast((sellMul>1?'Sold at '+sellMul+'x to the '+(sellMul>2?'alien':'stranger')+' for ':'Sold for ')+money(amt)+'.'+note);sfx.sell();
+  const quip=Math.random()<.35?' '+pick(['The buyer winked. Nobody needed that.','Receipt says "tomatoes".','Paid in exact change. Weird.','The buyer smelled it for a long time.','Cash smells like cash. And a bit like nugs.','Tax man looks the other way. Literally, he is turned around.']):'';
+  toast((sellMul>1?'Sold at '+sellMul+'x to the '+(sellMul>2?'alien':'stranger')+' for ':'Sold for ')+money(amt)+'.'+note+quip);sfx.sell();
   const b=$('bSell').getBoundingClientRect();burst(b.x+b.width/2,b.y,GOLD,24,220);float(b.x+b.width/2,b.y-10,'+'+money(amt),GREEN);
 }
 function sample(){
@@ -1006,13 +1015,16 @@ function update(dt){
 }
 
 const MSG={
-  calm:["Your plants are humming along with the bassline.","A butterfly landed on you. It felt judgmental.","It's 4:20 somewhere. It's always 4:20 somewhere.","The clouds spell your name. Badly.","A cow wandered by. You don't own cows.","The tractor started by itself. Then stopped. Then apologized."],
-  haze:["The fence is breathing.","You've been staring at a leaf for 40 minutes.","A plant whispered your name. Then your PIN.","The sky is a slightly different flavor today.","You realize dirt is just old everything.","Your shadow waved first."],
-  worry:["A van idles across the road. Same van as yesterday.","Gary from next door waves. Gary doesn't live next door.","Somebody's been in the shed.","Phone buzz. 1 new message: \"i see u\"","The scarecrow is facing you now.","You counted your nugs. Then you counted them again.","A helicopter. Probably just a helicopter.","Footprints in the dirt. Too many toes."]
+  calm:["Grandma's Couch is growing. Grandma has questions.","A crow landed, read the room, and left.","The dirt smells like money and regret.","Somebody left a five-star review of your dirt. It was the worms.","Your watering can has a podcast now.","The sun came out. It is not wearing pants.","A squirrel is filming you. Vertical video, of course.","The chickens unionized. You don't have chickens.","You hum the radio song. The plants hum the harmony.","A leaf fell off. You held a small funeral.","Fun fact: nobody has ever said 'fun fact' on this farm before.","Uncle's ghost rates today's dirt 7 out of 10.","Your plants are humming along with the bassline.","A butterfly landed on you. It felt judgmental.","It's 4:20 somewhere. It's always 4:20 somewhere.","The clouds spell your name. Badly.","A cow wandered by. You don't own cows.","The tractor started by itself. Then stopped. Then apologized."],
+  haze:["Time is a flat circle. So is that cookie.","You tried to water the radio.","Wait. Were the plots always this square?","The bugs are doing a musical. You're the villain.","You forgot a word. The word was 'the'.","Your hands look like somebody else's hands. Nice hands though.","The fence posts are counting you.","You laughed at a joke the wind told.","You can taste the colour green. It tastes expensive.","Somebody sprayed this message. Was it you? It was you.","The van is playing your song. You don't have a song.","Everything is fine. The ceiling is just very far away.","The fence is breathing.","You've been staring at a leaf for 40 minutes.","A plant whispered your name. Then your PIN.","The sky is a slightly different flavor today.","You realize dirt is just old everything.","Your shadow waved first."],
+  worry:["The mailman waved. With BOTH hands. Suspicious.","A drone hovers. It has a tiny moustache.","The neighbour's dog is taking notes.","You hear sirens. It's the kettle. Probably the kettle.","A man in sunglasses is 'just birdwatching'. At night.","The scarecrow blinked. Scarecrows don't blink.","Your phone autocorrected 'nugs' to 'evidence'.","The van has a new antenna. It's pointed at you.","Two crows are whispering. Your name came up.","Gary asked how the 'tomatoes' are doing. With air quotes.","A van idles across the road. Same van as yesterday.","Gary from next door waves. Gary doesn't live next door.","Somebody's been in the shed.","Phone buzz. 1 new message: \"i see u\"","The scarecrow is facing you now.","You counted your nugs. Then you counted them again.","A helicopter. Probably just a helicopter.","Footprints in the dirt. Too many toes."]
 };
+MSG.space=["The moon sent a postcard: 'wish you were here'.","Saturn wants its rings back. Saturn can wait.","An astronaut asked to borrow a cup of dirt.","NASA called. They want to know your secret. It's the dirt.","The stars are lining up to buy. Literally. There's a queue.","Your comet left a review: 'fast service'.","A satellite is taking photos of your plants for its scrapbook.","The aliens rate your farm 'cosmically chill'."];
+MSG.winter=["Winter. The bugs wear little scarves.","Snow would be pretty if it wasn't snow.","The plants want a blanket. And cocoa.","Cold enough to see your breath spell 'help'.","The scarecrow asked for gloves. It has no hands."];
+const said={};function fresh1(k){const all=MSG[k];let left=all.filter(m=>!said[m]);if(!left.length){for(const m of all)delete said[m];left=all}const m=pick(left);said[m]=1;return m}
 function weird(night){
   if(night>.6&&Math.random()<.3&&S.scare<=0){for(let i=0;i<8;i++)spawnBug();toast('THE SWARM IS HERE. Squish fast.','w');sfx.creep();return}
-  if(S.para>50)toast(pick(MSG.worry),'w');else if(S.haze>45)toast(pick(MSG.haze),'h');else toast(pick(night>.5?MSG.worry:MSG.calm));
+  if(S.para>50)toast(fresh1('worry'),'w');else if(S.haze>45)toast(fresh1('haze'),'h');else if(S.won>=5&&Math.random()<.35)toast(fresh1('space'));else if(night>.5)toast(fresh1(Math.random()<.5?'winter':'worry'));else toast(fresh1('calm'));
 }
 function raid(){
   paused=true;S.para=0;duck(.15);const r=$('raid');r.classList.add('on','flash');$('raidT').textContent='KNOCK KNOCK KNOCK';$('raidP').textContent='Someone is pounding on the door. Your stash is right there.';$('raidOk').style.display='none';
@@ -1504,13 +1516,13 @@ function hud(force){
   $('onNugs').textContent=S.haze>2?'on '+(S.haze/25).toFixed(1)+' nugs':'try a nug';
   const st=STR[S.sel];$('seedName').textContent=st.n+' $'+st.cost;
   const tr=hist.length>5?S.mk-hist[hist.length-6]:0;
-  {const h=(S.nugs?money(S.val*S.mk*saleMul()):'$0')+(tr>.15?'<i class="up">▲</i>':tr<-.15?'<i class="dn">▼</i>':'');if(h!==sellH)$('sellAmt').innerHTML=sellH=h;const k=h+st.n+$('onNugs').textContent+$('bShop').className+W+'x'+H+$('cash').textContent.length+'/'+$('nugs').textContent.length;if(k!==barK){barK=k;fitBar();fitHud()}}
+  {const vm=VIS&&!VIS.paid&&S.nugs?VIS.mul:1;$('bSell').classList.toggle('vis',vm>1);$('bSell').firstChild.textContent=wl('Sell')+(vm>1?' '+vm+'x':'');const h=(S.nugs?money(S.val*S.mk*saleMul()*vm):'$0')+(tr>.15?'<i class="up">▲</i>':tr<-.15?'<i class="dn">▼</i>':'');if(h!==sellH)$('sellAmt').innerHTML=sellH=h;const k=h+st.n+$('onNugs').textContent+$('bShop').className+W+'x'+H+$('cash').textContent.length+'/'+$('nugs').textContent.length;if(k!==barK){barK=k;fitBar();fitHud()}}
   if(--canT<=0){canT=4; // every few HUD passes: is there anything in the Shed worth a visit?
     const its=shopItems().filter(it=>!it.max&&it.id!=='snack'&&it.id!=='scare'&&afford(it)),can=its.length>0,early=!(S.up.sprinkler+S.up.lamp+S.up.zapper+S.up.curtains)&&S.up.plots<2&&S.unl.length<2;
     const bs=$('bShop');bs.classList.toggle('can',can);bs.classList.toggle('early',can&&early);bs.querySelector('small').textContent=can?'you can buy!':'gear & seeds';
     if(can&&!paused){const it=its.sort((a,b)=>a.cost-b.cost)[0];teach('shedCan','You can afford '+it.n+'. Tap Shed. Gear makes the farm run itself.');if(early&&S.cash>=260)teach('shedCan2','Cash is piling up. Spend it in the Shed: more dirt, a sprinkler, a sun lamp.','w')}
   }
-  $('bSeed').firstChild.textContent=wl('Seeds');$('bSell').firstChild.textContent=wl('Sell');$('bSample').firstChild.textContent=wl('Sample');$('bShop').firstChild.textContent=wl('Shed');
+  $('bSeed').firstChild.textContent=wl('Seeds');$('bSample').firstChild.textContent=wl('Sample');$('bShop').firstChild.textContent=wl('Shed');
   $('vig').style.opacity=S.para>40?((S.para-40)/60*(0.6+Math.sin(T*3)*.4)).toFixed(2):0;
 }
 
@@ -1677,7 +1689,7 @@ $('stn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('dif').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.diff=+b.dataset.d;applyCfg();syncCfg()});
 $('sBack').addEventListener('click',()=>openOv('pause'));
 $('bSeed').addEventListener('click',guard(()=>{if(paused)return;first('seeds',()=>{const i=S.unl.indexOf(S.sel);S.sel=S.unl[(i+1)%S.unl.length];tone(600,.06,'triangle',.1);if(S.unl.length===1)toast('Only one kind of seed so far. Unlock more in the Shed, under Seeds.');hud(true)})}));
-$('bSell').addEventListener('click',guard(()=>{if(!paused)first('sell',()=>{sell();hud(true)})}));
+$('bSell').addEventListener('click',guard(()=>{if(!paused)first('sell',()=>{if(VIS&&!VIS.paid&&S.nugs>0){VIS.paid=1;VIS.life=Math.min(VIS.life,1.2);sellMul=VIS.mul;sell();sellMul=1}else sell();hud(true)})}));
 $('bSample').addEventListener('click',guard(()=>{if(!paused)first('sample',()=>{sample();hud(true)})}));
 $('bShop').addEventListener('click',guard(()=>{if(paused)return;first('shed',()=>{const gl=goalAt(S.won);shopTab=gl&&S.cash>=gl.c?'deals':shopTab;openOv('shop');sfx.buy()})}));
 $('closeShop').addEventListener('click',closeOv);
