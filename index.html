@@ -266,7 +266,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v32';
+const VER='v33';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -737,7 +737,7 @@ function layout(){
 function float(px,py,txt,col=GREEN){texts.push({x:px,y:py,txt,col,life:1.4,vy:-40,rot:R(-.12,.12)})}
 function burst(px,py,col,n=10,sp=120){for(let i=0;i<n;i++){const a=R(0,TAU),v=R(sp*.3,sp);parts.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,life:R(.5,1),col,r:R(2.5,5),rot:R(0,TAU),vr:R(-9,9)})}}
 const money=v=>'$'+Math.floor(v).toLocaleString();
-const short=v=>v>=1e9?'$'+(v/1e9).toFixed(v>=1e11?0:v>=1e10?1:2)+' billion':v>=1e6?'$'+(v/1e6).toFixed(v>=1e8?0:v>=1e7?1:2).replace(/\.?0+$/,'')+' million':v>=1e5?'$'+Math.floor(v/1000).toLocaleString()+'k':money(v);
+const short=v=>{for(const [u,w] of [[1e12,'trillion'],[1e9,'billion'],[1e6,'million']])if(v>=u){const n=v/u;let t=n>=100?Math.floor(n).toLocaleString():n.toFixed(n>=10?1:2);if(t.includes('.'))t=t.replace(/\.?0+$/,'');return'$'+t+' '+w}return v>=1e5?'$'+Math.floor(v/1000).toLocaleString()+'k':money(v)};
 const ALT={Cash:['Cache','Ca$h','Crash','Cash?','hsaC'],Stash:['Stahs','Snacks','Stash??','Trash'],Haze:['Haaaze','Hayes','Daze','Maze'],Paranoia:['Para-noya','They know','Panorama','Pinocchio'],Sell:['Sell?','Lles','Smell','Sail'],Shed:['Shred','Shhh','Dehs','Bed'],Sample:['Simple','Sam Pull','Sample!','Snorkel'],Seeds:['Sedes','Seeeds','Sneeds','Deeds']};
 function wl(s){if(S.haze<35||Math.random()>S.haze/220)return s;return ALT[s]?pick(ALT[s]):s}
 function guard(fn){return e=>{if(performance.now()-lastSq<450)return;audio();fn(e)}}
