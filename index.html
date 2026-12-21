@@ -294,7 +294,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v39';
+const VER='v40';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -349,16 +349,16 @@ const GOALS1=[
    w:'The whole galaxy, in a jar, on the windowsill. Everything you sell now pays double. The raccoon wants to know what is next. So do you.',nx:'There is always something bigger. The Shed has found it.'}
 ];
 const GOALS2=[
-  {n:'Buy the grain elevator',s:'the elevator',c:5e6,d:'Everything you sell pays 50% more.',t:'Going up',
-   w:'The grain elevator is yours. It has never held grain. Your crates ride to the top and come down worth half as much again, and nobody can explain it. New seeds in the Shed.',nx:'The water tower has started leaning toward your farms. It wants in.'},
-  {n:'Buy the water tower',s:'the water tower',c:25e6,d:'Farms never go thirsty, and grow 30% faster.',t:'Tower of power',
-   w:'You own the water tower. Somebody painted an eye on it years ago. It waters every farm by itself now, and the crops grow 30% faster out of politeness.',nx:'The county fair is in town. It has been in town for eleven years.'},
-  {n:'Buy the county fair',s:'the county fair',c:12e7,d:'Every harvest fills double the crates.',t:'Blue ribbon',
-   w:'The fair is yours: one wheel, one goat, one judge. Your crop wins every ribbon, and every harvest now fills twice the crates. The goat knows what you grow.',nx:'The crop duster dipped a wing at you. That was a price.'},
-  {n:'Buy the crop duster',s:'the crop duster',c:5e8,d:'It stops watching and starts spraying. Everything grows twice as fast.',t:'Friendly skies',
-   w:'The pilot hands over the keys and a thick folder about you. The duster works for you now. It finally sprays something, and everything grows twice as fast. Nobody is circling. For now.',nx:'There is a chair at the county seat. It is warm, and it is for sale.'},
-  {n:'Buy the county seat',s:'the county seat',c:25e8,d:'Everything you sell pays double.',t:'Take a seat',
-   w:'It is an actual seat. You sit in it. Everything you sell now pays double, and the whole county looks the other way. The next page of the almanac is stuck to this one. Something is being inked on it.',nx:'There is always something bigger.'}
+  {n:'Buy the grain elevator',s:'the elevator',c:5e6,d:'Tap it to hide crates inside: no Paranoia, and they gain value, up to double.',t:'Going up',
+   w:'The grain elevator is yours. It has never held grain. Tap it to send your stash up. Hidden crates cause no Paranoia and gain value, up to double after a year. Tap again with an empty stash to bring them down. New seeds in the Shed.',nx:'The water tower has started leaning toward your farms. It wants in.'},
+  {n:'Buy the water tower',s:'the water tower',c:25e6,d:'Farms never go thirsty. Tap the tower for a cloudburst: triple growth for 12 seconds.',t:'Tower of power',
+   w:'You own the water tower. Somebody painted an eye on it years ago. It waters every farm by itself now. Tap the tower to open the valve: a cloudburst, and everything grows three times as fast for 12 seconds.',nx:'The county fair is in town. It has been in town for eleven years.'},
+  {n:'Buy the county fair',s:'the county fair',c:12e7,d:'Double crates, and Fair Day: enter 10 crates or more for triple price.',t:'Blue ribbon',
+   w:'The fair is yours: one wheel, one goat, one judge. Every harvest now fills twice the crates. About once a year it is Fair Day: tap the fair with 10 crates or more and they sell at triple price. The goat knows what you grow.',nx:'The crop duster dipped a wing at you. That was a price.'},
+  {n:'Buy the crop duster',s:'the crop duster',c:5e8,d:'It stops watching. Tap it for a spray run: crops jump ahead and every bug drops.',t:'Friendly skies',
+   w:'The pilot hands over the keys and a thick folder about you. The duster works for you now. Everything grows twice as fast, and when you tap the duster or its hangar it makes a spray run: every crop jumps ahead and every bug and locust drops. Nobody is circling. For now.',nx:'There is a chair at the county seat. It is warm, and it is for sale.'},
+  {n:'Buy the county seat',s:'the county seat',c:25e8,d:'Double sales. Tap the seat to fix the price at the top for 20 seconds.',t:'Take a seat',
+   w:'It is an actual seat. You sit in it. Everything you sell now pays double. Tap the seat to pass a law: top price for 20 seconds, and Paranoia cannot rise. The next page of the almanac is stuck to this one. Something is being inked on it.',nx:'There is always something bigger.'}
 ];
 let GOALS=GOALS1;
 const PLOTS=[4,6,9,12,16,18];
@@ -381,12 +381,12 @@ const UP2={
 let UP=UP1;
 const bulk=n=>n>=40?1.5:n>=20?1.25:n>=10?1.1:1;
 
-function fresh(){return{cash:30,day:1,t:8,nugs:0,val:0,haze:0,para:0,sel:0,unl:[0],up:{plots:0,sprinkler:0,lamp:0,zapper:0,curtains:0,truck:0,foreman:0},plots:Array.from({length:18},()=>({s:0,k:0,g:0,w:0,hp:1})),mk:4,won:0,sq:0,scare:0,tip:0,learn:{},season:0,ch:0,keep:'',sky:0,gum:[]}}
+function fresh(){return{cash:30,day:1,t:8,nugs:0,val:0,haze:0,para:0,sel:0,unl:[0],up:{plots:0,sprinkler:0,lamp:0,zapper:0,curtains:0,truck:0,foreman:0},plots:Array.from({length:18},()=>({s:0,k:0,g:0,w:0,hp:1})),mk:4,won:0,sq:0,scare:0,tip:0,learn:{},season:0,ch:0,keep:'',sky:0,gum:[],cd:{},silo:{n:0,val:0,t:0}}}
 // S.ch is the chapter: 0 = the patch, 1 = the county. Each chapter's purchases only count in that chapter
 const won=k=>!S.ch&&S.won>=k,cwon=k=>S.ch===1&&S.won>=k;
 const NP=()=>S.ch?Math.min(6,S.up.plots+1):PLOTS[S.up.plots];
 const UN=n=>S.ch?(n===1?'crate':'crates'):(n===1?'nug':'nugs');
-const saleMul=()=>bulk(S.nugs)*(won(3)||cwon(1)?1.5:1)*(won(4)?1+S.haze/100:1)*(1+.5*S.season)*(won(10)||cwon(5)?2:1)*(1+.25*Math.max(0,S.won-GOALS.length));
+const saleMul=()=>bulk(S.nugs)*(won(3)?1.5:1)*(won(4)?1+S.haze/100:1)*(1+.5*S.season)*(won(10)||cwon(5)?2:1)*(1+.25*Math.max(0,S.won-GOALS.length));
 // past the Milky Way the ladder never ends: each step costs more and pays 25% more on every sale
 const BEYOND=['another universe','the universe next door','a universe made of snacks','the universe where Gary is real','the Big Bang (used)','the concept of Tuesday','every raccoon','time itself','the bassline of creation','the last page of this almanac'];
 function goalAt(i){
@@ -1015,14 +1015,14 @@ function cowArt(g){
   for(const [fx_,fy] of [[-52,66],[-44,74],[-56,56],[50,70],[57,60],[44,78],[0,70],[-8,76],[9,77]])E(fx_,fy,1.6,1.6,'#d58a96',0);
   g.lineWidth=1.5;g.strokeStyle=INK;wpath(g,[[-44+jx*.3,84],[-22+jx*.3,90],[jx*.3,91.5],[22+jx*.3,90],[44+jx*.3,84]],sd+23,.8);g.stroke();
 }
-let sellMul=1;
+let sellMul=1,sellTo='';
 function sell(){
   if(S.nugs<=0){toast(pick(['Nothing to sell. The buyer looks disappointed.','Your pockets are empty. So is the buyer.']));sfx.bad();return}
   const bk=bulk(S.nugs);let amt=S.val*S.mk*saleMul()*sellMul;let note=bk>1?' Bulk bonus +'+Math.round((bk-1)*100)+'%.':'';
   if(S.haze>50){const f=R(won(4)?1:.7,1.6);amt*=f;note+=f>1?' You forgot how numbers work. In your favor.':' You forgot how numbers work.'}
   amt=Math.max(1,Math.round(amt));S.cash+=amt;S.nugs=0;S.val=0;S.para=Math.max(0,S.para-18);
   const quip=Math.random()<.35?' '+pick(['The buyer winked. Nobody needed that.','Receipt says "tomatoes".','Paid in exact change. Weird.','The buyer smelled it for a long time.','Cash smells like cash. And a bit like nugs.','Tax man looks the other way. Literally, he is turned around.']):'';
-  toast((sellMul>1?'Sold at '+sellMul+'x to the '+(sellMul>2?'alien':'stranger')+' for ':'Sold for ')+money(amt)+'.'+note+quip);sfx.sell();
+  toast((sellMul>1?'Sold at '+sellMul+'x to the '+(sellTo||(sellMul>2?'alien':'stranger'))+' for ':'Sold for ')+money(amt)+'.'+note+quip);sfx.sell();
   const b=$('bSell').getBoundingClientRect();burst(b.x+b.width/2,b.y,GOLD,24,220);float(b.x+b.width/2,b.y-10,'+'+money(amt),GREEN);
 }
 function sample(){
@@ -1126,7 +1126,7 @@ function squish(b){
 addEventListener('pointerdown',e=>{
   if(paused)return;
   if(visTap(e.clientX,e.clientY)){audio();lastSq=performance.now();e.stopPropagation();e.preventDefault();return}
-  if(S.ch&&duTap(e.clientX,e.clientY)){audio();e.stopPropagation();e.preventDefault();return}
+  if(S.ch&&(duTap(e.clientX,e.clientY)||townTap(e.clientX,e.clientY))){audio();lastSq=performance.now();e.stopPropagation();e.preventDefault();return}
   let best=null,bd=1e9,ghost=null;
   for(const b of bugs){if(b.dead)continue;let d=Math.hypot(b.x-e.clientX,b.y-e.clientY);if(b.type==='n'||b.type==='c')for(const q of b.trail)d=Math.min(d,Math.hypot(q.x-e.clientX,q.y-e.clientY)+b.r*.3);if(d<b.r+22){if(b.type==='g'){ghost=b;continue}if(d<bd){bd=d;best=b}}}
   if(best){audio();squish(best);e.stopPropagation();e.preventDefault();return}
@@ -1525,20 +1525,123 @@ function tractorArt(){
   c.beginPath();c.arc(-12,-13,15.5,Math.PI*1.05,Math.PI*1.9);c.lineWidth=2.6;c.strokeStyle=GREEN;c.stroke();c.lineWidth=1;c.strokeStyle=INK;c.beginPath();c.arc(-12,-13,17,Math.PI*1.05,Math.PI*1.9);c.stroke();
 }
 function drawTown(){
+  TLAB=[];
   for(let i=0;i<TOWN.length;i++){
     const own=S.won>i;if(!own&&i!==S.won)continue;
     const q=townSlot(i);c.save();c.translate(q.x,q.y);c.scale(q.k,q.k);
     if(!own){c.globalAlpha=.3;TOWN[i]();c.globalAlpha=1;}else TOWN[i]();
     c.restore();
+    if(own){const [tx,rdy,col]=townLabel(i);if(rdy&&!RM){const pr=(T*1.2+i*.2)%1;c.strokeStyle=`rgba(232,180,40,${1-pr})`;c.lineWidth=3;c.beginPath();c.ellipse(q.x,q.y-30*q.k,(30+pr*8)*q.k,(36+pr*8)*q.k,0,0,TAU);c.stroke()}
+      TLAB.push([tx,cl(q.x,46,W-46),LS?q.y+5:q.y+12,col])}
     if(!own)hand(c,'next: '+tiny(GOALS2[i].c),cl(q.x,60,W-60),q.y-(LS?30:58)*q.k-9,15,RED,-.04);
   }
 }
+/* what the county's purchases do: each one is a thing you tap, with its own timing */
+let FAIR={t:55,open:0},LOC=null,locT=60,DEN={x:-999,y:0,k:1,lap:-1,used:-1},INSP=null;
+const cds=()=>{if(!S.cd||typeof S.cd!=='object')S.cd={};if(!S.silo||typeof S.silo!=='object')S.silo={n:0,val:0,t:0};return S.cd};
+const siloPct=()=>Math.round(Math.min(1,S.silo.t/90)*100);
+function townTick(dt){
+  const cd=cds();for(const k of ['rain','spray','seat','rainFx','seatFx'])if(cd[k]>0)cd[k]=Math.max(0,cd[k]-dt);
+  if(S.silo.n>0)S.silo.t+=dt;
+  if(cd.seatFx>0)S.mk=9;
+  if(cd.rainFx>0&&!RM&&GR)for(let k=0;k<3;k++)parts.push({x:R(GR.ox,GR.ox+GR.cols*GR.s),y:R(GR.oy-20,GR.oy+GR.rows*GR.s-30),vx:-30,vy:260,life:.35,col:BLUE,r:R(1.5,2.6),rot:1.2,vr:0});
+  if(cwon(3)){
+    FAIR.t-=dt;
+    if(FAIR.open>0){FAIR.open-=dt;if(FAIR.open<=0){FAIR.open=0;FAIR.t=R(60,85);toast('Fair day is over. The goat packs up the ribbons.')}}
+    else if(FAIR.t<=0){FAIR.open=15;sfx.ready();if(!teach('c_fair','FAIR DAY. Tap the fair in the next 15 seconds to enter your stash: 10 crates or more wins a blue ribbon and sells at triple price.'))toast('Fair day! Tap the fair with 10 crates or more for triple price.')}
+  }
+  // locusts: a cloud that hops from farm to farm
+  if(LOC){
+    const g=G[LOC.tgt]||G[0],d=Math.hypot(g.x-LOC.x,g.y-LOC.y),sp=U*9*dt;
+    if(LOC.leave){LOC.x+=U*14*dt;LOC.y-=U*9*dt;if(LOC.x>W+80||LOC.y<-80)LOC=null}
+    else if(d>sp+2){LOC.x+=(g.x-LOC.x)/d*sp;LOC.y+=(g.y-LOC.y)/d*sp}
+    else{LOC.t+=dt;const p=S.plots[LOC.tgt];if(p&&(p.s===1||p.s===2))p.hp-=dt*.035*DF();
+      if(LOC.t>7){LOC.t=0;LOC.hops--;if(LOC.hops<=0)LOC.leave=1;else LOC.tgt=(LOC.tgt+RI(1,Math.max(1,NP()-1)))%NP()}}
+  }else if(NP()>=2&&S.scare<=0){locT-=dt*(.6+.4*DF());if(locT<=0){locT=R(55,90);const e=edgePt(50);LOC={x:e.x,y:e.y,tgt:RI(0,NP()-1),t:0,hops:3,hp:5,sd:R(0,99)};sfx.creep();
+    if(!teach('c_loc','Locusts. The cloud hops from farm to farm and chews each crop. Tap it five times to scatter it, and the county pays a bounty.','w'))toast('Locusts are coming in over the road.','w')}}
+}
+const TACT=[
+  q=>{ // the elevator: lock crates away from prying eyes while they gain value
+    const si=S.silo;
+    if(S.nugs>0){const n=S.nugs;si.t=si.t*si.n/(si.n+n);si.n+=n;si.val+=S.val;S.nugs=0;S.val=0;S.para=Math.max(0,S.para-12);float(q.x,q.y-70*q.k,n+' up',GOLD);sfx.buy();
+      if(!teach('c_silo','Crates in the elevator are hidden: no Paranoia, no inspector. They gain value while they sit, up to double after a year. Tap the elevator again with an empty stash to bring them down.'))toast(n+' '+UN(n)+' ride up the elevator. Safe, and getting dearer.')}
+    else if(si.n>0){const b=1+siloPct()/100;S.nugs=si.n;S.val=si.val*b;float(q.x,q.y-70*q.k,si.n+' down +'+siloPct()+'%',GREEN);toast(si.n+' '+UN(si.n)+' come down worth '+siloPct()+'% more. Sell them before your nerves go.');S.silo={n:0,val:0,t:0};sfx.harvest()}
+    else toast('The elevator is empty. Tap it when you have crates to hide.');
+  },
+  q=>{ // the water tower: open the valve for a cloudburst
+    const cd=cds();if(cd.rain>0){toast('The tank is refilling. '+Math.ceil(cd.rain)+' seconds.');return}
+    cd.rain=55;cd.rainFx=12;sfx.water();for(let i=0;i<NP();i++)if(G[i])burst(G[i].x,G[i].y,BLUE,12,160);
+    if(!teach('c_rain','You opened the valve. For 12 seconds it pours and every farm grows three times as fast. The tank then takes a while to refill.'))toast('Cloudburst. Everything grows three times as fast for 12 seconds.');
+  },
+  q=>{ // the fair
+    if(FAIR.open<=0){toast('The fair opens again in about '+Math.max(1,Math.ceil(FAIR.t))+' seconds. The goat is practising its frown.');return}
+    if(S.nugs>=10){sellMul=3;sellTo='fair judge';sell();sellMul=1;sellTo='';FAIR.open=.01;burst(q.x,q.y-34*q.k,BLUE,30,240);float(q.x,q.y-74*q.k,'BLUE RIBBON',BLUE)}
+    else if(S.nugs>0){S.val-=S.val/S.nugs;S.nugs--;sfx.bad();toast('The judge wants 10 crates or more. The goat ate one of yours while you counted.','w')}
+    else toast('The judge wants 10 crates or more. You have none.','w');
+  },
+  q=>sprayRun(),
+  q=>{ // the county seat: sit down and fix the price
+    const cd=cds();if(cd.seat>0){toast('The seat is cooling off. '+Math.ceil(cd.seat)+' seconds.');return}
+    cd.seat=95;cd.seatFx=20;S.para=Math.max(0,S.para-30);sfx.sell();burst(q.x,q.y-20*q.k,GOLD,26,200);
+    if(!teach('c_seat','You sat in the seat and passed a law. For 20 seconds the price is fixed at the very top and Paranoia cannot rise. Sell now.'))toast('By order of the seat: top price for 20 seconds, and nobody is looking.');
+  }
+];
+function sprayRun(){
+  const cd=cds();if(cd.spray>0){toast('The duster is refuelling. '+Math.ceil(cd.spray)+' seconds.');return}
+  cd.spray=40;let n=0;for(const b of bugs)if(!b.dead&&b.type!=='g'){b.hp=1;squish(b);n++}lastSq=0;
+  for(let i=0;i<NP();i++){const p=S.plots[i],g=G[i];if(p.s===1){p.g=Math.min(.999,p.g+.35);p.hp=Math.min(1,p.hp+.3)}if(g)burst(g.x,g.y,'#8fd18a',18,170)}
+  if(LOC){LOC.leave=1}sfx.zap();
+  if(!teach('c_spray','Spray run. Every crop jumps ahead, every bug on the map drops, and locusts clear off. Tap the duster or its hangar again once it has refuelled.'))toast('Spray run: crops jump ahead'+(n?', '+n+' bugs down':'')+'.');
+}
+function townTap(px,py){
+  // Dennis: one favour each time he crosses
+  if(Math.hypot(px-DEN.x,py-(DEN.y-22*DEN.k))<Math.max(34,36*DEN.k)){
+    if(DEN.used===DEN.lap){toast('Dennis has said all he is going to say this trip.');return true}
+    DEN.used=DEN.lap;const r=Math.random();tone(392,.12,'triangle',.12);
+    if(r<.4){S.mk=Math.min(9,S.mk+2.5);toast('Dennis taps his nose: "Price is going up." And it does.')}
+    else if(r<.7){const st=STR[S.sel];S.nugs+=3;S.val+=3*st.m;float(DEN.x,DEN.y-50*DEN.k,'+3 crates',GREEN);toast('Dennis found three crates on the road. He says they are yours. They are now.')}
+    else{S.para=Math.max(0,S.para-25);toast('Dennis says the inspector went the other way. Your shoulders drop.')}
+    teach('c_den','That was Dennis. Tap him each time he drives through: a price tip, a few crates or calmer nerves.');
+    return true}
+  if(INSP&&S.para>50&&Math.hypot(px-INSP.x,py-(INSP.y-34*INSP.k))<Math.max(34,40*INSP.k)){
+    const cst=pilotCost();
+    if(S.cash<cst){toast('The inspector would look away for '+short(cst)+'. You do not have it.','w');sfx.bad()}
+    else{S.cash-=cst;S.para=Math.max(0,S.para-45);float(INSP.x,INSP.y-80*INSP.k,'-'+tiny(cst),RED);sfx.buy();toast('The inspector counts the envelope three times, once per raccoon, and looks away.')}
+    return true}
+  if(LOC&&!LOC.leave&&Math.hypot(px-LOC.x,py-LOC.y)<Math.max(46,U*3.6)){
+    LOC.hp--;lastSq=performance.now();burst(LOC.x,LOC.y,INK,10,200);sfx.squish();
+    if(LOC.hp<=0){const v=nice(snackCost()*1.5);S.cash+=v;float(LOC.x,LOC.y-30,'+'+tiny(v),GREEN);LOC.leave=1;toast('The locusts scatter. The county pays you '+short(v)+' and asks no questions.')}
+    else float(LOC.x,LOC.y-30,LOC.hp+' more',RED);
+    return true}
+  if(DU&&DU.mine&&Math.hypot(px-DU.x,py-DU.y)<Math.max(46,U*3.4)){sprayRun();return true}
+  for(let i=0;i<TOWN.length&&i<S.won;i++){const q=townSlot(i);if(Math.hypot(px-q.x,py-(q.y-28*q.k))<Math.max(33,37*q.k)){TACT[i](q);hud(true);return true}}
+  return false;
+}
+// what each building is ready to do, in a word, with a ring when it is worth a tap
+function townLabel(i){
+  const cd=cds();
+  if(i===0)return S.silo.n?[S.silo.n+' in +'+siloPct()+'%',S.nugs===0&&siloPct()>=100,GREEN]:['store',S.nugs>0,INK];
+  if(i===1)return cd.rainFx>0?['raining',0,BLUE]:cd.rain>0?[Math.ceil(cd.rain)+'s',0,INK]:['rain',1,BLUE];
+  if(i===2)return FAIR.open>0?['FAIR '+Math.ceil(FAIR.open)+'s',1,RED]:['fair in '+Math.max(1,Math.ceil(FAIR.t))+'s',0,INK];
+  if(i===3)return cd.spray>0?[Math.ceil(cd.spray)+'s',0,INK]:['spray',1,GREEN];
+  return cd.seatFx>0?['top price '+Math.ceil(cd.seatFx)+'s',0,RED]:cd.seat>0?[Math.ceil(cd.seat)+'s',0,INK]:['sit',1,RED];
+}
+function drawLocusts(){
+  if(!LOC)return;const t=T*7;
+  if(!LOC.leave){const pr=RM?0:(T*1.4)%1;x.save();x.strokeStyle=`rgba(232,180,40,${1-pr})`;x.lineWidth=3;x.beginPath();x.arc(LOC.x,LOC.y,34+pr*14,0,TAU);x.stroke();x.restore();hand(x,'TAP x'+LOC.hp,LOC.x,LOC.y-44,17,RED,-.06)}
+  x.save();x.fillStyle=INK;x.strokeStyle='rgba(28,38,24,.45)';x.lineWidth=1;
+  for(let i=0;i<34;i++){const a=i*2.4+LOC.sd,r=8+(i*7%26),px=LOC.x+Math.cos(a+t*.21*(1+i%3))*r+(RM?0:Math.sin(t+i)*3),py=LOC.y+Math.sin(a*1.3+t*.17*(1+i%4))*r*.8+(RM?0:Math.cos(t*1.3+i)*3);
+    x.beginPath();x.ellipse(px,py,2.6,1.4,a,0,TAU);x.fill();x.beginPath();x.moveTo(px-3,py-2.5);x.lineTo(px,py);x.lineTo(px+3,py-2.5);x.stroke()}
+  x.restore();
+}
+let TLAB=[];
 function drawLocals(){
-  if(ROAD&&!LS){const k=PK()*.82,span=W+200*k,px=(T*7)%span-100*k;c.save();c.translate(px,GY+3);c.scale(k,k);tractorArt();c.restore()}
+  for(const [tx,lx,ly,col] of TLAB)hand(c,tx,lx,ly,15,col,-.03);
+  if(ROAD&&!LS){const k=PK()*.82,span=W+200*k,px=(T*7)%span-100*k;DEN.x=px;DEN.y=GY+3;DEN.k=k;DEN.lap=Math.floor(T*7/span);if(DEN.used!==DEN.lap&&!RM){const pr=(T*1.2)%1;c.strokeStyle=`rgba(232,180,40,${1-pr})`;c.lineWidth=3;c.beginPath();c.arc(px,GY-20*k,30*k+pr*10,0,TAU);c.stroke()}c.save();c.translate(px,GY+3);c.scale(k,k);tractorArt();c.restore()}
   if(S.para>50){
     const a=Math.min(1,(S.para-50)/18),k=LS?townSlot(5).k*.82:PK();let px=W*.2,py=GY+4;if(LS){const q=townSlot(5);px=q.x;py=q.y+2}
-    c.save();c.globalAlpha=a;c.translate(px,py);c.scale(k,k);inspArt();c.restore();
-    teach('c_insp','The county inspector is out, taking notes. Three raccoons, one coat. He comes when Paranoia is high: sell your crates or buy Snacks.','w');
+    INSP={x:px,y:py,k};c.save();c.globalAlpha=a;c.translate(px,py);c.scale(k,k);inspArt();c.restore();hand(c,'bribe '+tiny(pilotCost()),cl(px,50,W-50),py-(LS?4:84*k),15,RED,-.04);
+    teach('c_insp','The county inspector is out, taking notes. Three raccoons, one coat. He comes when Paranoia is high. Tap him to slip him an envelope, or sell your crates.','w');
   }
 }
 function drawCountyGear(){
@@ -1572,7 +1675,7 @@ function update(dt){
     const p=S.plots[i];if(S.ch)farmTick(i,p,dt);if(p.s!==1&&p.s!==2)continue;growing++;
     if(p.s===1){
       p.w=Math.max(0,p.w-dt/(S.ch?45:20)*(.7+.3*DF()));
-      p.g+=dt/STR[p.k].time*(p.w>0?1:.15)*lamp*hz*(won(6)||cwon(2)?1.3:1)*(won(9)||cwon(4)?2:1)*(!S.ch&&i>=16?2:1)*(S.ch&&p.nd?0:1)*(S.ch&&S.keep==='radio'?1.25:1);
+      p.g+=dt/STR[p.k].time*(p.w>0?1:.15)*lamp*hz*(won(6)?1.3:1)*(won(9)||cwon(4)?2:1)*(S.ch&&S.cd&&S.cd.rainFx>0?3:1)*(!S.ch&&i>=16?2:1)*(S.ch&&p.nd?0:1)*(S.ch&&S.keep==='radio'?1.25:1);
       if(p.w<=0)p.hp-=dt*(S.ch?.01:.02);
       if(S.up.lamp&&Math.random()<dt*.14*S.up.lamp){const g=G[i];if(g)parts.push({x:g.x+R(-g.s*.42,g.s*.42),y:g.y-g.s*.36,vx:R(-4,4),vy:-22,life:.7,col:GOLD,r:R(1.6,2.4),rot:R(0,TAU),vr:R(-4,4)})}
       if(S.up.sprinkler&&p.w<.3&&Math.random()<dt*.3*S.up.sprinkler){p.w=1;const g=G[i];if(g)burst(g.x,g.y,BLUE,10,100)}
@@ -1586,7 +1689,7 @@ function update(dt){
   S.haze=Math.max(0,S.haze-dt*(S.ch?.4:.55));
   if(S.gum.length){S.gum=S.gum.map(g=>g-dt);if(S.gum[0]<=0){S.gum.shift();S.haze=Math.min(100,S.haze+34);S.para=Math.min(100,S.para+5);tone(220,1.4,'sine',.12,440);toast(pick(['There it is. The gummy has arrived, with luggage.','Oh. OH. The gummy works.','The map just got a third dimension.','The road is breathing. That will be the gummy.']),'h')}}
   const pg=(S.nugs*.035+nk*.18+(S.haze>40?.15:0))*(1-.3*S.up.curtains)*(.6+.4*DF());
-  S.para=cl(S.para+(pg-(S.nugs===0?.9:.2))*dt,0,100);
+  S.para=cl(S.para+((S.ch&&S.cd&&S.cd.seatFx>0?0:pg)-(S.nugs===0?.9:.2))*dt,0,100);
   if(S.para>55)teach('nerves','Paranoia is climbing. Sell your stash or buy Snacks before somebody knocks.','w');
   if(night>.7)teach('night','Winter. The dark months: more bugs and more nerves until spring.','h');
   if(bugs.some(b=>b.tgt>=0&&b.x>0&&b.x<W&&b.y>0&&b.y<H))teach('bug','Bugs eat your crop. Tap them. A dollar each.','w');
@@ -1629,7 +1732,7 @@ function update(dt){
   if(S.up.zapper){zapT-=dt;if(zapT<=0){zapT=8/S.up.zapper;const real=bugs.filter(b=>b.type!=='g'&&b.x>0&&b.x<W&&b.y>0&&b.y<H);if(real.length){const b=pick(real);{const o=zapAt();zaps.push(S.ch?{x1:ZX,y1:ZY-14,x2:b.x,y2:b.y,life:.3}:{x1:o.x-11*o.m*o.k,y1:o.y-13.5*o.k,x2:b.x,y2:b.y,life:.3})};squish(b);sfx.zap();lastSq=0}}}
   // events
   visTick(dt);cowTick(dt);
-  if(S.ch){truckTick(dt);dusterTick(dt);if(S.sky>0)S.sky-=dt}
+  if(S.ch){truckTick(dt);dusterTick(dt);townTick(dt);if(S.sky>0)S.sky-=dt}
   eventT-=dt;if(eventT<=0){eventT=R(16,28);weird(nk)}
   // button swap confusion
   swapT-=dt;if(swapT<=0){swapT=R(3,6);const bs=[...$('bar').children];if(S.haze>65&&!RM){const o=[0,1,2,3].sort(()=>Math.random()-.5);bs.forEach((b,i)=>b.style.order=o[i]);if(Math.random()<.3)toast('Wait, where did the buttons go?','h')}else bs.forEach(b=>b.style.order='')}
@@ -2325,7 +2428,7 @@ function drawFx(){
   for(const r of rings){x.save();x.globalAlpha=Math.max(0,r.life)*(r.h?.5:.75);x.strokeStyle=r.h?(r.sd>50?PINK:BLUE):INK;x.lineWidth=r.h?5:2.2;wpath(x,circPts(r.x,r.y,r.r,12),r.sd,1.5+r.r*.03,1);x.stroke();x.restore()}
   REAL=cl((S.haze-22)/50,0,1);
   for(const b of bugs)drawBug(b);
-  drawDuster();
+  drawDuster();if(S.ch)drawLocusts();
   for(const p of parts){x.save();x.globalAlpha=Math.min(1,p.life*1.5);x.translate(p.x,p.y);x.rotate(p.rot);x.fillStyle=p.col;x.fillRect(-p.r,-p.r*.6,p.r*2,p.r*1.2);x.restore()}
   x.globalAlpha=1;
   for(const z of zaps){const pts=[[z.x1,z.y1]];for(let k=1;k<8;k++){const t=k/8;pts.push([z.x1+(z.x2-z.x1)*t+R(-12,12),z.y1+(z.y2-z.y1)*t+R(-12,12)])}pts.push([z.x2,z.y2]);
@@ -2386,7 +2489,7 @@ function loop(now){
 function load(d){
   let src=d&&d.S?d.S:null;
   if(!src){try{src=JSON.parse(localStorage.getItem(SAVEK())||'null')}catch(e){}}
-  if(src&&typeof src==='object'){const f=fresh();S=Object.assign(f,src);S.up=Object.assign(f.up,src.up||{});if(!Array.isArray(S.plots))S.plots=f.plots;while(S.plots.length<18)S.plots.push({s:0,k:0,g:0,w:0,hp:1});S.won=cl(S.won|0,0,9999);S.ch=S.ch===1?1:0;if(!Array.isArray(S.gum))S.gum=[];if(S.nugs>0)S.tip=1}
+  if(src&&typeof src==='object'){const f=fresh();S=Object.assign(f,src);S.up=Object.assign(f.up,src.up||{});if(!Array.isArray(S.plots))S.plots=f.plots;while(S.plots.length<18)S.plots.push({s:0,k:0,g:0,w:0,hp:1});S.won=cl(S.won|0,0,9999);S.ch=S.ch===1?1:0;if(!Array.isArray(S.gum))S.gum=[];cds();if(S.nugs>0)S.tip=1}
   setCh();
 }
 function start(d){
@@ -2486,7 +2589,7 @@ function setCh(){
   if(S.sel>=STR.length)S.sel=0;S.unl=S.unl.filter(i=>i<STR.length);if(!S.unl.length)S.unl=[0];
   for(const id of ['closeShop','pResume'])$(id).textContent=k?'Back to the county':'Back to the dirt';
   fc.setAttribute('aria-label',k?'The county map. Tap a farm to water it, sort out its farmhand, or load its crates.':'Your farm. Tap a plot to plant, water or harvest.');
-  TRK=null;DU=null;duT=40;barK='';
+  TRK=null;DU=null;duT=40;barK='';LOC=null;locT=60;FAIR={t:55,open:0};INSP=null;
 }
 /* selling the farm: the old reset, now a move to a different game */
 let keepSel='radio',saleArm=0;
