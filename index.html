@@ -311,7 +311,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v48';
+const VER='v49';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -923,14 +923,18 @@ function act(i){
     if(p.w<.7){p.w=1;burst(g.x,g.y-g.s*.1,BLUE,14,140);sfx.water();float(g.x,g.y-g.s*.5-6,'splash',BLUE)}
     else{p.g=Math.min(.999,p.g+.015);float(g.x,g.y-g.s*.5-6,pick(['shh, growing','patience','it blinked','+vibes','it likes you','not yet','it hums']),PINK)}
   }else if(p.s===2){
-    const st=STR[p.k],y=st.y*(S.won>=2?2:1);S.nugs+=y;S.val+=y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
-    float(g.x,g.y-g.s*.5-6,'+'+y+' nugs');burst(g.x,g.y-g.s*.2,st.bud,22,180);sfx.harvest();
+    // an armful: harvest ripe plots one after another, no more than 2.5 seconds apart, and every third one comes up double
+    const now=performance.now();armN=now-armAt<2500?armN+1:1;armAt=now;const arm=armN%3===0;
+    const st=STR[p.k],y=st.y*(S.won>=2?2:1)*(arm?2:1);S.nugs+=y;S.val+=y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
+    float(g.x,g.y-g.s*.5-6,'+'+y+' nugs'+(arm?' ARMFUL!':''),arm?RED:GREEN);burst(g.x,g.y-g.s*.2,arm?GOLD:st.bud,arm?40:22,arm?260:180);sfx.harvest();
+    if(armN>1)tone(440*Math.pow(1.122,Math.min(12,armN)),.1,'triangle',.09,0,.07);
+    if(arm&&!teach('p_arm','An armful! Harvest ripe plots one after another without stopping, and every third one comes up double. So let a few ripen, then sweep them.')&&armN>=6)float(g.x,g.y-g.s*.5-30,armN+' in a row',GOLD);
     Object.assign(p,{s:0,g:0,w:0,hp:1});
     if(!S.tip){S.tip=1;toast('Nugs are what you sell. Hold out for 10, 20 or 40 for a bonus, if your nerves can take it.')}
   }else{Object.assign(p,{s:0,g:0,w:0,hp:1});float(g.x,g.y,'rip',INK);burst(g.x,g.y,'#777',8,60);sfx.bad()}
 }
 /* visitors: a stranger who pays double (after the land), an alien who pays triple (after the moon), and your comet */
-let VIS=null,visT=45,COM=null,comT=30;
+let VIS=null,visT=45,COM=null,comT=30,armN=0,armAt=0;
 const VISK=()=>PK()*1.05;
 function visSpot(){
   if(ROAD)return{x:R(Math.min(W*.45,SL+130*VK()+150*PK()),W-SR-120*PK()),y:GY};
@@ -1312,7 +1316,7 @@ function actFarm(i){
   if(i===n){buyFarm();return}
   if(p.s===3){Object.assign(p,{s:0,g:0,w:0,hp:1,nd:0,rt:1.5});float(g.x,g.y,S.ch===3?'swept out':S.ch===2?'patched up':'ploughed under',INK);burst(g.x,g.y,'#777',8,60);sfx.bad()}
   else if(p.s===2)harvestFarm(i);
-  else if(p.s===1&&p.nd){p.nd=0;p.na=0;p.nt=R(35,70);float(g.x,top,'sorted',PINK);burst(g.x,g.y-g.s*.3,PINK,10,120);sfx.plant();if(!S.learn['c_ok'+i]){S.learn['c_ok'+i]=1;toast(hd.done)}}
+  else if(p.s===1&&p.nd){const sharp=(p.na||0)<5;if(sharp){p.bo=12;tone(784,.12,'triangle',.1,0,.05);teach('c_sharp','Sharp! Sort out a slip-up within five seconds and '+hd.n+' is so startled that the place runs at double speed for twelve seconds. It works every time, on every '+(S.ch===3?'room':S.ch===2?'stand':'farm')+'.')}p.nd=0;p.na=0;p.nt=R(35,70);float(g.x,top,sharp?'SHARP! 2x speed':'sorted',sharp?RED:PINK);burst(g.x,g.y-g.s*.3,PINK,10,120);sfx.plant();if(!S.learn['c_ok'+i]){S.learn['c_ok'+i]=1;toast(hd.done)}}
   else if(p.s===1&&p.w<.7){p.w=1;burst(g.x,g.y+g.s*.1,BLUE,14,140);sfx.water();float(g.x,top,S.ch===3?'stoked':S.ch===2?'restocked':'splash',S.ch===3?RED:BLUE)}
   else if(p.s===0){if(S.cash<STR[S.sel].cost){toast(S.ch===3?'No money for bales. Sell some jars first.':S.ch===2?'No money for stock. Sell some bags first.':'No seed money. Sell some crates first.','w');sfx.bad();shake()}else p.rt=9}
   else float(g.x,top,pick(S.ch===3?['drying','low and slow','patience',hd.n+' salutes',hd.n+' is on it','not yet']:S.ch===2?['busy','step right up','queue moving',hd.n+' winks',hd.n+' is on it','not yet']:['growing','all good here','patience',hd.n+' waves',hd.n+' is on it','not yet']),PINK);
@@ -2661,7 +2665,7 @@ function update(dt){
     const p=S.plots[i];if(S.ch)farmTick(i,p,dt);if(p.s!==1&&p.s!==2)continue;growing++;
     if(p.s===1){
       p.w=Math.max(0,p.w-dt/(S.ch?45:20)*(.7+.3*DF()));
-      p.g+=dt/STR[p.k].time*(p.w>0?1:.15)*lamp*hz*(won(6)?1.3:1)*(won(9)||cwon(4)?2:1)*(S.ch&&S.cd&&S.cd.rainFx>0?3:1)*(!S.ch&&i>=16?2:1)*(S.ch&&p.nd?0:1)*(S.ch&&S.keep==='radio'?1.25:1);
+      p.g+=dt/STR[p.k].time*(p.w>0?1:.15)*lamp*hz*(won(6)?1.3:1)*(won(9)||cwon(4)?2:1)*(S.ch&&S.cd&&S.cd.rainFx>0?3:1)*(!S.ch&&i>=16?2:1)*(S.ch&&p.nd?0:1)*(S.ch&&S.keep==='radio'?1.25:1)*(S.ch&&p.bo>0?2:1);if(p.bo>0)p.bo=Math.max(0,p.bo-dt);
       if(p.w<=0)p.hp-=dt*(S.ch?.01:.02);
       if(S.up.lamp&&Math.random()<dt*.14*S.up.lamp){const g=G[i];if(g)parts.push({x:g.x+R(-g.s*.42,g.s*.42),y:g.y-g.s*.36,vx:R(-4,4),vy:-22,life:.7,col:GOLD,r:R(1.6,2.4),rot:R(0,TAU),vr:R(-4,4)})}
       if(S.up.sprinkler&&p.w<.3&&Math.random()<dt*.3*S.up.sprinkler){p.w=1;const g=G[i];if(g)burst(g.x,g.y,BLUE,10,100)}
@@ -2807,6 +2811,27 @@ function drawFence(){
     if(i%4===2){const kx=px+pw*.55,ky=FT+tip+16;c.fillStyle=INK;c.beginPath();c.ellipse(kx,ky,4.5,3.2,.3,0,TAU);c.fill();
       if(S.para>50&&Math.sin(T*.9+i)<.93){c.fillStyle=GOLD;c.beginPath();c.arc(kx+Math.sin(T*.6+i)*1.2,ky,1.8,0,TAU);c.fill()}}
   }
+  // the neighbour's garden leans over: morning glory up two pickets, sunflowers nodding over the top, a sparrow keeping watch
+  for(const [fr,sd] of [[.31,1],[.69,2]]){const px=FX+FW*fr,pts=[];for(let k=0;k<=6;k++)pts.push([px+Math.sin(k*1.5+sd)*5,FT+FH-2-k*(FH-14)/6]);ln(pts,650+sd,1.6,GREEN,.3);
+    for(let k=1;k<=6;k+=2){const [vx,vy]=pts[k],d=k%4===1?5:-5;ell(vx+d,vy,3.2,3.2,k===3?'#f4eedc':BLUE,.9);ell(vx+d,vy,1,1,GOLD,0);c.fillStyle=GREEN;c.beginPath();c.ellipse(vx-d*.8,vy+3,3.4,1.8,d>0?.6:-.6,0,TAU);c.fill()}}
+  const r=Math.max(7,FH*.15);
+  for(const [fr,sd] of [[.07,1],[.17,2],[.86,3],[.95,4]]){const sw=RM?0:Math.sin(T*.9+sd*2)*2.5,px=FX+FW*fr+sw,py=FT+r+1+(sd%2)*3;
+    ln([[FX+FW*fr,FT+FH*.62],[FX+FW*fr+sw*.5,py+r*1.6],[px,py+r*.8]],660+sd,2.2,GREEN,.2);
+    c.fillStyle=GOLD;c.strokeStyle=INK;c.lineWidth=.9;for(let k=0;k<11;k++){const an=k*TAU/11+sd;c.beginPath();c.ellipse(px+Math.cos(an)*r*.95,py+Math.sin(an)*r*.95,r*.42,r*.2,an,0,TAU);c.fill();c.stroke()}
+    ell(px,py,r*.62,r*.62,'#6b4a2a',1.2);
+    // sample enough and the sunflowers start taking an interest
+    if(S.haze>50){ell(px-r*.22,py-r*.1,r*.13,r*.16,'#fff',.5);ell(px+r*.22,py-r*.1,r*.13,r*.16,'#fff',.5);ell(px-r*.2+Math.sin(T+sd)*.6,py-r*.1,.9,.9,INK,0);ell(px+r*.24+Math.sin(T+sd)*.6,py-r*.1,.9,.9,INK,0);c.strokeStyle='#f4eedc';c.lineWidth=1;c.beginPath();c.arc(px,py+r*.08,r*.3,.2,Math.PI-.2);c.stroke()}}
+  {const n2=Math.max(4,Math.round(FW/38)),pw2=FW/n2,i=Math.max(1,Math.round(n2*.4)),hop=RM?0:Math.max(0,Math.sin(T*.5)-.9)*40,px=FX+i*pw2+pw2/2,py=FT+4+((i*37)%7)-3-hop,lk=Math.sin(T*.8)>0?1:-1;
+    ell(px,py-4,4.6,3.6,'#8a6a48',1);ell(px+3.6*lk,py-7.4,2.6,2.4,'#8a6a48',1);c.fillStyle=GOLD;c.beginPath();c.moveTo(px+5.8*lk,py-7.6);c.lineTo(px+8.6*lk,py-6.9);c.lineTo(px+5.8*lk,py-6.2);c.fill();ell(px+4.2*lk,py-7.9,.6,.6,INK,0);
+    ln([[px-4*lk,py-4],[px-8*lk,py-6]],670,1.4,'#6b4a2a',.1);ln([[px-1,py-.5],[px-1,py+1.5]],671,.8,INK,0);ln([[px+1,py-.5],[px+1,py+1.5]],672,.8,INK,0)}
+}
+// fireflies, on the farms only, and only around the edges: nothing glows over the crop
+function drawFireflies(night){
+  if(RM&&night<.5)return;const pad=10;
+  for(let k=0;k<16;k++){const sx=((k*97.3)%1000)/1000,sy=((k*57.7+130)%1000)/1000,px=sx*W+Math.sin(T*.35+k*2.1)*26,py=FT+sy*(Math.min(BT,H)-FT-10)+Math.cos(T*.28+k*1.3)*20;
+    if(px>FB.x0-pad&&px<FB.x1+pad&&py>FB.y0-pad&&py<FB.y1+pad)continue;if(px>BL-20||py>BT-12)continue;
+    const on=Math.max(0,Math.sin(T*1.6+k*1.9));if(on<.15)continue;
+    c.save();c.globalCompositeOperation='lighter';c.globalAlpha=night*on*.35;c.fillStyle='#d8f06a';c.beginPath();c.arc(px,py,7,0,TAU);c.fill();c.globalAlpha=night*on;c.beginPath();c.arc(px,py,1.8,0,TAU);c.fill();c.restore()}
 }
 function drawGraf(){
   const g=graf[graf.length-1];if(!g)return;
@@ -3313,6 +3338,7 @@ function drawField(){
     const g=G[i],p=S.plots[i];if(!g)continue;
     const wob=h>30&&!RM?Math.sin(T*2+i)*h*.04:0;
     S.ch===3?drawRoom(i,g,p,wob):S.ch===2?drawStand(i,g,p,wob):S.ch?drawFarm(i,g,p,wob):drawPlot(i,g,p,wob);
+    if(S.ch&&p.bo>0&&p.s===1&&!p.nd)hand(c,'2x speed '+Math.ceil(p.bo)+'s',g.x,g.y+wob+g.s*.26,Math.max(15,g.s*.13),RED,-.04);
   }
   // haze: the plates slip and the page prints twice
   if(h>25&&!RM){
@@ -3324,7 +3350,7 @@ function drawField(){
   if(night<=0){drawCow();gear();drawVisitors();drawGraf()}
   if(night>0){
     c.save();c.globalCompositeOperation='multiply';c.fillStyle=`rgba(118,130,196,${night*.55})`;c.fillRect(0,0,W,H);c.restore();
-    if(S.ch===2)midBulbs(night);
+    if(S.ch===2)midBulbs(night);else if(S.ch<2)drawFireflies(night);
     drawCow();gear();drawVisitors();drawGraf();
     if(won(5))drawMoon(night);
     const ne=Math.floor(eyes.length*cl(.3+S.para/100,0,1));
