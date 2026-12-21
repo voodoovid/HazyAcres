@@ -302,7 +302,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v43';
+const VER='v44';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -1093,7 +1093,8 @@ const pilotCost=()=>nice([4e4,15e4,6e5,25e5,25e5,25e5][Math.min(5,S.won)]*coon()
 const farmVal=()=>{let v=0;for(let i=0;i<S.won;i++)v+=goalAt(i).c;return nice(v)};
 // the buyer pays less and less for a bigger pile: the suitcase creeps toward a ceiling and never passes it
 // (half the next chapter's first goal), so staying longer helps, but only a little. A forced sale pays 60%
-const SCAP=to=>to===2?4e8:25e5,offer=(to=saleTo)=>{const raw=Math.floor(S.cash)+farmVal(),cap=SCAP(to);return Math.max(1000,nice(cap*(1-Math.exp(-raw/cap))*(to===1&&S.exp===0?.6:1)))};
+// one rule for every chapter you move into (the county, the fair, later the works): the cap is half that chapter's first goal
+const SCAP=to=>[0,GOALS2,GOALS3][to][0].c*.5,offer=(to=saleTo)=>{const raw=Math.floor(S.cash)+farmVal(),cap=SCAP(to);return Math.max(1000,nice(cap*(1-Math.exp(-raw/cap))*(to===1&&S.exp===0?.6:1)))};
 function shopItems(){
   const out=[],k=S.ch>=1;
   for(const key in UP){const u=UP[key],l=S.up[key]||0,cost=u.c[l];
