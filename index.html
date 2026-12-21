@@ -278,6 +278,14 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
   <button class="big ghost" id="bLeave">Leave beta, back to my real farm</button>
 </div></div>
 
+<div class="ov" id="silo"><div class="card">
+  <h2>Grain elevator</h2>
+  <p id="siloP"></p>
+  <button class="big" id="siloUp">Send crates up</button>
+  <button class="big" id="siloDown">Bring crates down</button>
+  <button class="big ghost" id="siloBack">Back to the county</button>
+</div></div>
+
 <div class="ov" id="raid"><div class="card">
   <h2 id="raidT">KNOCK KNOCK</h2>
   <p id="raidP">Someone is at the door.</p>
@@ -294,7 +302,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v42';
+const VER='v43';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -349,8 +357,8 @@ const GOALS1=[
    w:'The whole galaxy, in a jar, on the windowsill. Everything you sell now pays double. The raccoon wants to know what is next. So do you.',nx:'There is always something bigger. The Shed has found it.'}
 ];
 const GOALS2=[
-  {n:'Buy the grain elevator',s:'the elevator',c:5e6,d:'Tap it to hide crates inside: no Paranoia, and they gain value, up to double.',t:'Going up',
-   w:'The grain elevator is yours. It has never held grain. Tap it to send your stash up. Hidden crates cause no Paranoia and gain value, up to double after a year. Tap again with an empty stash to bring them down. New seeds in the Shed.',nx:'The water tower has started leaning toward your farms. It wants in.'},
+  {n:'Buy the grain elevator',s:'the elevator',c:5e6,d:'Tap it to send crates up or bring them down. Hidden crates cause no Paranoia and gain value, up to double.',t:'Going up',
+   w:'The grain elevator is yours. It has never held grain. Tap it for two big buttons: Send up and Bring down. Hidden crates cause no Paranoia and gain value, up to double after a year, and you can bring them down any time. New seeds in the Shed.',nx:'The water tower has started leaning toward your farms. It wants in.'},
   {n:'Buy the water tower',s:'the water tower',c:25e6,d:'Farms never go thirsty. Tap the tower for a cloudburst: triple growth for 12 seconds.',t:'Tower of power',
    w:'You own the water tower. Somebody painted an eye on it years ago. It waters every farm by itself now. Tap the tower to open the valve: a cloudburst, and everything grows three times as fast for 12 seconds.',nx:'The county fair is in town. It has been in town for eleven years.'},
   {n:'Buy the county fair',s:'the county fair',c:12e7,d:'Double crates, and Fair Day: enter 10 crates or more for triple price.',t:'Blue ribbon',
@@ -1602,14 +1610,16 @@ function townTick(dt){
   }else if(NP()>=2&&S.scare<=0){locT-=dt*(.6+.4*DF());if(locT<=0){locT=R(55,90);const e=edgePt(50);LOC={x:e.x,y:e.y,tgt:RI(0,NP()-1),t:0,hops:3,hp:5,sd:R(0,99)};sfx.creep();
     if(!teach('c_loc','Locusts. The cloud hops from farm to farm and chews each crop. Tap it five times to scatter it, and the county pays a bounty.','w'))toast('Locusts are coming in over the road.','w')}}
 }
+// the elevator: crates sent up are hidden (no Paranoia) and gain value, up to double after a year (90 s)
+function siloUp(){const si=S.silo,n=S.nugs;if(!n)return;si.t=si.t*si.n/(si.n+n);si.n+=n;si.val+=S.val;S.nugs=0;S.val=0;S.para=Math.max(0,S.para-12);sfx.buy();toast(n+' '+UN(n)+' ride up the elevator. Hidden, and getting dearer.')}
+function siloDown(){const si=S.silo;if(!si.n)return;const pc=siloPct(),n=si.n;S.nugs+=n;S.val+=si.val*(1+pc/100);S.silo={n:0,val:0,t:0};sfx.harvest();toast(n+' '+UN(n)+' come down worth '+pc+'% more. They are in your stash: sell them before your nerves go.')}
+function openSilo(){openOv('silo');renderSilo()}
+function renderSilo(){const si=S.silo,pc=siloPct();
+  $('siloP').innerHTML=(si.n?'Up the elevator: <b>'+si.n+' '+UN(si.n)+'</b>, now worth <b>+'+pc+'%</b>'+(pc<100?' (doubles after a year).':' (fully cured, worth double).'):'The elevator is empty.')+' Crates up there are hidden: no Paranoia, no inspector. Your stash: <b>'+S.nugs+' '+UN(S.nugs)+'</b>.';
+  $('siloUp').textContent=S.nugs?'Send up '+S.nugs+' '+UN(S.nugs):'Stash is empty';$('siloUp').disabled=!S.nugs;
+  $('siloDown').textContent=si.n?'Bring down '+si.n+' (+'+pc+'%)':'Nothing up there';$('siloDown').disabled=!si.n}
 const TACT=[
-  q=>{ // the elevator: lock crates away from prying eyes while they gain value
-    const si=S.silo;
-    if(S.nugs>0){const n=S.nugs;si.t=si.t*si.n/(si.n+n);si.n+=n;si.val+=S.val;S.nugs=0;S.val=0;S.para=Math.max(0,S.para-12);float(q.x,q.y-70*q.k,n+' up',GOLD);sfx.buy();
-      if(!teach('c_silo','Crates in the elevator are hidden: no Paranoia, no inspector. They gain value while they sit, up to double after a year. Tap the elevator again with an empty stash to bring them down.'))toast(n+' '+UN(n)+' ride up the elevator. Safe, and getting dearer.')}
-    else if(si.n>0){const b=1+siloPct()/100;S.nugs=si.n;S.val=si.val*b;float(q.x,q.y-70*q.k,si.n+' down +'+siloPct()+'%',GREEN);toast(si.n+' '+UN(si.n)+' come down worth '+siloPct()+'% more. Sell them before your nerves go.');S.silo={n:0,val:0,t:0};sfx.harvest()}
-    else toast('The elevator is empty. Tap it when you have crates to hide.');
-  },
+  q=>{openSilo()}, // the elevator: a menu with two big buttons, send up and bring down
   q=>{ // the water tower: open the valve for a cloudburst
     const cd=cds();if(cd.rain>0){toast('The tank is refilling. '+Math.ceil(cd.rain)+' seconds.');return}
     cd.rain=55;cd.rainFx=12;sfx.water();for(let i=0;i<NP();i++)if(G[i])burst(G[i].x,G[i].y,BLUE,12,160);
@@ -1662,7 +1672,7 @@ function townTap(px,py){
 // what each building is ready to do, in a word, with a ring when it is worth a tap
 function townLabel(i){
   const cd=cds();
-  if(i===0)return S.silo.n?[S.silo.n+' in +'+siloPct()+'%',S.nugs===0&&siloPct()>=100,GREEN]:['store',S.nugs>0,INK];
+  if(i===0)return S.silo.n?[S.silo.n+' up +'+siloPct()+'%',siloPct()>=100||S.nugs>0,GREEN]:['tap: hide crates',S.nugs>0,INK];
   if(i===1)return cd.rainFx>0?['raining',0,BLUE]:cd.rain>0?[Math.ceil(cd.rain)+'s',0,INK]:['rain',1,BLUE];
   if(i===2)return FAIR.open>0?['FAIR '+Math.ceil(FAIR.open)+'s',1,RED]:['fair in '+Math.max(1,Math.ceil(FAIR.t))+'s',0,INK];
   if(i===3)return cd.spray>0?[Math.ceil(cd.spray)+'s',0,INK]:['spray',1,GREEN];
@@ -2945,7 +2955,7 @@ addEventListener('resize',resize);
 window.visualViewport?.addEventListener('resize',()=>{if(innerWidth!==W||innerHeight!==H)resize()});
 screen.orientation?.addEventListener?.('change',()=>setTimeout(resize,60));
 /* ---------- menus ---------- */
-const OVS=['start','shop','pause','settings','win','lesson','sale','beta'];
+const OVS=['start','shop','pause','settings','win','lesson','sale','beta','silo'];
 // teach to enjoy: every button explains itself the first time, and the top bar explains itself whenever it is tapped
 const LESSON={
   seeds:{t:'Seeds',p:'This picks what you plant next. Each tap moves on to the next kind you own, and shows its price. Dearer seeds take longer to grow but give more nugs, worth more. Unlock new kinds in the Shed.',ok:'Got it'},
@@ -3168,6 +3178,9 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('items').addEventListener('click',e=>{const b=e.target.closest('button');if(b)buy(b.dataset.id)});
 $('raidOk').addEventListener('click',()=>{$('raid').classList.remove('on');paused=false;hud(true)});
 $('keep').addEventListener('click',closeOv);
+$('siloUp').addEventListener('click',()=>{siloUp();renderSilo()});
+$('siloDown').addEventListener('click',()=>{siloDown();renderSilo()});
+$('siloBack').addEventListener('click',closeOv);
 /* beta mode */
 let betaCh=0;
 function betaLv(){ // every level of the chosen chapter: the start, then just after each goal
