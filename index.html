@@ -302,7 +302,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v45';
+const VER='v46';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -1107,7 +1107,7 @@ function shopItems(){
   const gl=goalAt(S.won);
   out.unshift({tab:'deals',id:'goal',n:gl.n,d:gl.d,cost:gl.c});
   if(!k&&S.won>=5)out.push({tab:'deals',id:'sale',n:'Sell the farm',d:'Move to the county: new land and a different game. Today\'s offer is '+short(offer(1)),cost:0,lab:'See offer'});
-  if(S.ch===1&&(cwon(3)||S.exp!=null))out.push({tab:'deals',id:'fair',n:'Run off with the fair',d:'Velma offers you the whole show. A branch with no road back. Offer '+short(offer(2)),cost:0,lab:'See offer'});
+  if(S.ch===1&&cwon(3))out.push({tab:'deals',id:'fair',n:'Run off with the fair',d:'Velma offers you the whole show. A branch with no road back. Offer '+short(offer(2)),cost:0,lab:'See offer'});
   if(k&&S.won>=GOALS.length)out.push({tab:'deals',id:'page',n:S.ch===2?'The road ahead':'The next page',d:S.ch===2?'The next stretch of road is still being inked. The ink is not dry':'Chapter 3, The Works, is still being inked. The ink is not dry',cost:0,max:1,lab:'Soon'});
   return out;
 }
@@ -2106,6 +2106,8 @@ function expTick(dt){
   else if(!paused)openSale(S.ch?2:1);
 }
 /* the county's killer event: a twister on the horizon. It comes in two years and flattens everything. Leave first, or be blown out */
+// the twister only comes once The Works is built: getting hit sends you there, never to the fair
+const WORKS_READY=false;
 function twisterTick(dt){
   if(S.exp==null){S.exp=EXPT;$('winT').textContent='TWISTER WATCH';$('winP').textContent='The radio has stopped playing music. There is a twister on the horizon, a big one, and it is coming straight down the county road. It will be here in two years. When it hits, it takes everything: the farms, the elevator, the seat. Sell up in the Shed before it lands, or ride it out wherever it throws you, at a storm price.';$('winN').textContent='The water tower eye has turned to watch it. Velma says the fair has outrun worse. The old cannery on the county line has a basement.';openOv('win');sfx.creep();return}
   if(S.exp>0){const w0=Math.ceil(S.exp/DAY*52);S.exp=Math.max(0,S.exp-dt);const w1=Math.ceil(S.exp/DAY*52),near=1-S.exp/EXPT;
@@ -2134,7 +2136,7 @@ function drawStakes(){ // survey stakes at the corners of the dirt, with orange 
 /* ---------- update ---------- */
 function update(dt){
   const n=NP(),night=nightAmt(),nk=S.ch&&S.keep==='lamp'?0:night;
-  if(!S.ch&&S.won>=6||S.ch===1&&S.won>=4)expTick(dt);
+  if(!S.ch&&S.won>=6||S.ch===1&&S.won>=5&&WORKS_READY)expTick(dt);
   S.t+=dt*24/DAY;if(S.t>=24){S.t-=24;S.day++;if(S.ch===2)moveTown();else toast('Year '+S.day+'. Another lap round the sun. The rooster has given up.')}
   if(night>.6&&Math.random()<dt*.01)sfx.creep();
   mkT-=dt;if(mkT<=0){mkT=1;S.mk=cl(S.mk+R(-.45,.45)+(4.5-S.mk)*.04,1.5,9);hist.push(S.mk);if(hist.length>40)hist.shift()}
@@ -2962,7 +2964,7 @@ function loop(now){
 function load(d){
   let src=d&&d.S?d.S:null;
   if(!src){try{src=JSON.parse(localStorage.getItem(SAVEK())||'null')}catch(e){}}
-  if(src&&typeof src==='object'){const f=fresh();S=Object.assign(f,src);S.up=Object.assign(f.up,src.up||{});if(!Array.isArray(S.plots))S.plots=f.plots;while(S.plots.length<18)S.plots.push({s:0,k:0,g:0,w:0,hp:1});S.won=cl(S.won|0,0,9999);S.ch=S.ch===1||S.ch===2?S.ch:0;S.town=(S.town|0)%6;if(!(S.f2>=0))S.f2=0;if(!Array.isArray(S.gum))S.gum=[];cds();if(S.nugs>0)S.tip=1}
+  if(src&&typeof src==='object'){const f=fresh();S=Object.assign(f,src);S.up=Object.assign(f.up,src.up||{});if(!Array.isArray(S.plots))S.plots=f.plots;while(S.plots.length<18)S.plots.push({s:0,k:0,g:0,w:0,hp:1});S.won=cl(S.won|0,0,9999);S.ch=S.ch===1||S.ch===2?S.ch:0;if(S.ch===1&&!WORKS_READY)delete S.exp;S.town=(S.town|0)%6;if(!(S.f2>=0))S.f2=0;if(!Array.isArray(S.gum))S.gum=[];cds();if(S.nugs>0)S.tip=1}
   setCh();
 }
 function start(d){
