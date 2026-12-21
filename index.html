@@ -82,6 +82,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #shop p{margin-bottom:8px}
 #items{min-height:266px}
 #lesson .card{box-shadow:6px 7px 0 var(--green)}
+#beta .card{box-shadow:6px 7px 0 var(--pink)}#beta .row{padding:5px 0}#bLv button{min-height:38px;padding:4px 9px;font-size:13.5px}#beta .big{min-height:46px;margin-top:7px}
+body.beta #hud .pill:first-child{outline:3px dashed var(--pink);outline-offset:2px}
 #sale .card{box-shadow:6px 7px 0 var(--gold);width:min(100%,470px)}#sale .row{border-bottom:0;padding:4px 0}#sale .chips button{font-size:16px}#keepD{font-family:var(--hand);font-size:19px;line-height:1.12;color:var(--blue);margin:2px 0 0!important;min-height:2.3em}
 #lesson .big+.big{margin-top:8px}
 @media(max-height:620px){#items{min-height:0}#shop h2{font-size:22px}#shop .tip{display:none}.item{padding:3px 0}.item span{font-size:12px}.item button{min-height:40px}#shop .big{min-height:44px;margin-top:6px}#shop{padding:8px}#shop .card{padding:12px 16px;max-height:100%}#shop p{margin-bottom:4px}.tabs button{min-height:40px}.item b{font-size:14px}.item button{min-height:38px}}
@@ -162,6 +164,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 #shop .card{width:min(100%,700px);padding:8px 14px}#shop h2{float:left;margin:4px 12px 0 0;font-size:20px}#shop .card>p:first-of-type{font-size:13.5px;margin:6px 0 4px}
 #items{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;clear:both}.tabs{clear:both;margin-bottom:3px}.tabs button{min-height:34px!important}
 #tCard{width:min(calc(100% - 20px),340px);font-size:18px;padding:10px 12px 8px}#tCard .big{min-height:42px}
+#beta .card{display:grid;grid-template-columns:1.7fr 1fr;grid-auto-flow:row dense;gap:0 14px;width:min(100%,800px)}#beta h2,#beta p{grid-column:1/-1}#beta .row:nth-of-type(2){grid-column:1;grid-row:3/span 5;align-content:start}#beta .row:nth-of-type(1),#beta .row:nth-of-type(3),#beta .big{grid-column:2}#bLv button{min-height:32px;padding:2px 7px;font-size:12.5px}#beta .big{min-height:40px;margin-top:5px}#beta p{margin-bottom:2px}
 #sale .card{width:min(100%,700px)}#sale .big{display:inline-block;width:calc(50% - 5px);vertical-align:top}#sale #saleNo{margin-left:6px}#sale .tip{font-size:16px}
 }
 @media(orientation:landscape) and (max-height:500px) and (max-width:700px){#hud{gap:5px}#hud .pill{font-size:18px;padding:3px 6px 1px;min-width:0}#hud .m{font-size:12px;padding:1px 5px;gap:4px}#bMenu{width:58px}}
@@ -233,6 +236,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
   <button class="big alt" id="pRadio">Radio: on</button>
   <button class="big alt" id="pSettings">Settings</button>
   <button class="big alt" id="pHow">How to play</button>
+  <button class="big alt" id="pBeta">Beta mode</button>
   <button class="big ghost" id="pReset">Start over</button>
   <p class="ver" id="ver"></p>
 </div></div>
@@ -263,6 +267,17 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
   <button class="big alt" id="saleNo">Not yet</button>
 </div></div>
 
+<div class="ov" id="beta"><div class="card">
+  <h2>Beta mode</h2>
+  <p>A test farm with its own save. Your real farm is put away untouched until you leave.</p>
+  <div class="row"><span class="lab">Chapter</span><div class="chips" id="bCh"><button data-c="0">1. The Patch</button><button data-c="1">2. The County</button></div></div>
+  <div class="row"><span class="lab">Jump to a level</span><div class="chips" id="bLv"></div></div>
+  <div class="row"><label class="chk" for="bInf"><input type="checkbox" id="bInf">Unlimited cash</label></div>
+  <button class="big alt" id="bMax">Max out all gear</button>
+  <button class="big" id="bBack">Play the test farm</button>
+  <button class="big ghost" id="bLeave">Leave beta, back to my real farm</button>
+</div></div>
+
 <div class="ov" id="raid"><div class="card">
   <h2 id="raidT">KNOCK KNOCK</h2>
   <p id="raidP">Someone is at the door.</p>
@@ -279,7 +294,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v35';
+const VER='v36';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -381,6 +396,9 @@ function goalAt(i){
     w:pick(['It arrived in a very small envelope.','The raccoon signed for it.','It hums the same bassline as the moon did.','Gary says he saw it coming. Gary did not.','It fits in the Shed if you do not look directly at it.'])+' Every sale now pays another 25% more.',nx:'There is always something bigger.'};
 }
 let S=fresh();
+// beta mode: a test farm with its own save, so the real one is never touched
+let BETA=false;try{BETA=localStorage.getItem('hazeacres1_mode')==='beta'}catch(e){}
+const SAVEK=()=>BETA?'hazeacres1_beta':'hazeacres1';
 const seen={};
 let bugs=[],parts=[],texts=[],splats=[],rings=[],zaps=[],eyes=[],G=[];
 let W=0,H=0,DPR=1,U=10,T=0,BOIL=0,MX=1.5,MY=1,paused=true,lastSq=0,hist=[],spawnT=2,wanderT=4,eventT=14,zapT=0,mkT=0,swapT=0,saveT=0,hudT=0;
@@ -1273,6 +1291,7 @@ function update(dt){
     }
     if(p.hp<=0){p.s=3;const g=G[i];S.learn.dead=S.learn.dead||0;if(g){float(g.x,g.y-g.s*.5-6,'it died',RED);toast(S.ch?'A whole crop died. Tap the farm to plough it under.':S.learn.dead++?pick(['A plant died. The bugs look smug.','You lost a plant. It knew too much.']):'A plant died. Tap it to clear the dirt and plant again.','w')}}
   }
+  if(BETA&&S.inf)S.cash=Math.max(S.cash,1e15);
   S.haze=Math.max(0,S.haze-dt*(S.ch?.4:.55));
   if(S.gum.length){S.gum=S.gum.map(g=>g-dt);if(S.gum[0]<=0){S.gum.shift();S.haze=Math.min(100,S.haze+34);S.para=Math.min(100,S.para+5);tone(220,1.4,'sine',.12,440);toast(pick(['There it is. The gummy has arrived, with luggage.','Oh. OH. The gummy works.','The map just got a third dimension.','The road is breathing. That will be the gummy.']),'h')}}
   const pg=(S.nugs*.035+nk*.18+(S.haze>40?.15:0))*(1-.3*S.up.curtains)*(.6+.4*DF());
@@ -1825,13 +1844,13 @@ function fitBar(){for(const b of $('bar').children){const sm=b.querySelector('sm
 function hud(force){
   hudT-=1;if(!force&&hudT>0)return;hudT=12;
   const fake=S.haze>70&&Math.random()<.15;
-  {const cv=fake?S.cash*R(.5,3):S.cash;$('cash').textContent=short(cv)}
+  {const cv=fake?S.cash*R(.5,3):S.cash;$('cash').textContent=BETA&&S.inf?'$∞':short(cv)}
   $('nugs').textContent=S.nugs+' '+UN(S.nugs);
   // time-lapse calendar: one lap of the sky is a year, a week flies by every couple of seconds
   $('clock').textContent='Week '+(Math.floor(S.t/24*52)+1);
   $('lDay').textContent=(nightAmt()>.5?'Winter':S.t<10.5?'Spring':S.t<15.5?'Summer':'Autumn')+(S.day>1?' yr '+S.day:'');
   const bk=bulk(S.nugs),next=S.nugs<10?10:S.nugs<20?20:S.nugs<40?40:0;
-  $('lCash').textContent=wl('Cash');$('lNugs').textContent=(bk>1?wl('Stash')+' +'+Math.round((bk-1)*100)+'%':S.nugs?(next-S.nugs)+' to bonus':wl('Stash'));
+  $('lCash').textContent=BETA?'Beta cash':wl('Cash');document.body.classList.toggle('beta',BETA);$('lNugs').textContent=(bk>1?wl('Stash')+' +'+Math.round((bk-1)*100)+'%':S.nugs?(next-S.nugs)+' to bonus':wl('Stash'));
   $('lHaze').textContent=wl('Haze');$('lPara').textContent=wl('Paranoia');
   $('hz').querySelector('i').style.width=S.haze+'%';$('pa').querySelector('i').style.width=S.para+'%';
   const gl=goalAt(S.won);$('lGoal').textContent=gl?(LS?(W<900?'':'Goal ')+short(gl.c):W<600&&gl.s.length>16?'Goal: '+short(gl.c):'Goal: '+gl.s+' '+short(gl.c)):'Season '+(S.season+1)+': plant the moon';$('gl').querySelector('i').style.width=(gl?cl(S.cash/gl.c*100,0,100):100)+'%';
@@ -1856,12 +1875,12 @@ function loop(now){
   if(!paused)update(dt);
   musicTick();grafTick(dt);
   drawField();drawFx();trip();hud();
-  saveT-=dt;if(saveT<=0){saveT=3;try{localStorage.setItem('hazeacres1',JSON.stringify(S))}catch(e){}}
+  saveT-=dt;if(saveT<=0){saveT=3;try{localStorage.setItem(SAVEK(),JSON.stringify(S))}catch(e){}}
   requestAnimationFrame(loop);
 }
 function load(d){
   let src=d&&d.S?d.S:null;
-  if(!src){try{src=JSON.parse(localStorage.getItem('hazeacres1')||'null')}catch(e){}}
+  if(!src){try{src=JSON.parse(localStorage.getItem(SAVEK())||'null')}catch(e){}}
   if(src&&typeof src==='object'){const f=fresh();S=Object.assign(f,src);S.up=Object.assign(f.up,src.up||{});if(!Array.isArray(S.plots))S.plots=f.plots;while(S.plots.length<18)S.plots.push({s:0,k:0,g:0,w:0,hp:1});S.won=cl(S.won|0,0,9999);S.ch=S.ch===1?1:0;if(!Array.isArray(S.gum))S.gum=[];if(S.nugs>0)S.tip=1}
   setCh();
 }
@@ -1877,7 +1896,7 @@ addEventListener('resize',resize);
 window.visualViewport?.addEventListener('resize',()=>{if(innerWidth!==W||innerHeight!==H)resize()});
 screen.orientation?.addEventListener?.('change',()=>setTimeout(resize,60));
 /* ---------- menus ---------- */
-const OVS=['start','shop','pause','settings','win','lesson','sale'];
+const OVS=['start','shop','pause','settings','win','lesson','sale','beta'];
 // teach to enjoy: every button explains itself the first time, and the top bar explains itself whenever it is tapped
 const LESSON={
   seeds:{t:'Seeds',p:'This picks what you plant next. Each tap moves on to the next kind you own, and shows its price. Dearer seeds take longer to grow but give more nugs, worth more. Unlock new kinds in the Shed.',ok:'Got it'},
@@ -1918,7 +1937,7 @@ async function checkUpdate(){
     const r=await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const m=/const VER='(v\d+)'/.exec(await r.text());if(!m||m[1]===VER||+m[1].slice(1)<+VER.slice(1))return;
     if(sessionStorage.getItem('hz_upd')===m[1])return;sessionStorage.setItem('hz_upd',m[1]);
-    if(started)try{localStorage.setItem('hazeacres1',JSON.stringify(S))}catch(e){}
+    if(started)try{localStorage.setItem(SAVEK(),JSON.stringify(S))}catch(e){}
     location.replace(location.pathname+'?v='+m[1].slice(1));
   }catch(e){}
 }
@@ -1927,8 +1946,9 @@ function fitStart(){const o=$('start'),cd=o.querySelector('.card');if(!o.classLi
 function openOv(id){
   for(const o of OVS)$(o).classList.toggle('on',o===id);paused=true;
   if(id==='shop'){seasonArm=0;renderShop()}
-  if(id==='pause'){resetArm=0;$('pReset').textContent='Start over';$('ver').textContent='Hazy Acres version '+SHOW+(S.ch?' · chapter 2, the county':'');$('pRadio').textContent='Radio: '+(cfg.radio?'on':'off')}
+  if(id==='pause'){$('pBeta').textContent=BETA?'Beta mode: on':'Beta mode';resetArm=0;$('pReset').textContent='Start over';$('ver').textContent='Hazy Acres version '+SHOW+(S.ch?' · chapter 2, the county':'');$('pRadio').textContent='Radio: '+(cfg.radio?'on':'off')}
   if(id==='settings')syncCfg();
+  if(id==='beta')$('bMax').textContent='Max out all gear';
   if(id==='start'){howFill();$('go').textContent=started?(S.ch?'Back to the county':'Back to the dirt'):'Start farming';$('relearn').style.display=started?'block':'none';$('relearn').textContent='Teach me everything again';fitStart()}
 }
 function closeOv(){for(const o of OVS)$(o).classList.remove('on');paused=false;started=true;layout();hud(true);if(!S.learn[S.ch?'tour2':'tour'])tourGo(0)}
@@ -2053,7 +2073,7 @@ $('pSettings').addEventListener('click',()=>openOv('settings'));
 $('pHow').addEventListener('click',()=>openOv('start'));
 $('pReset').addEventListener('click',()=>{
   if(!resetArm){resetArm=1;$('pReset').textContent='Tap again to wipe the farm';return}
-  S=fresh();setCh();hist=[];bugs=[];splats=[];VIS=null;COM=null;closeOv();toast('Fresh start. The bugs remember you though.');
+  S=Object.assign(fresh(),BETA?{inf:1}:{});setCh();hist=[];bugs=[];splats=[];VIS=null;COM=null;closeOv();toast('Fresh start. The bugs remember you though.');
 });
 $('sMus').addEventListener('input',e=>{cfg.mus=e.target.value/100;cfg.radio=cfg.mus>0;applyCfg()});
 $('sSfx').addEventListener('input',e=>{cfg.sfx=e.target.value/100;applyCfg()});
@@ -2071,6 +2091,39 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('items').addEventListener('click',e=>{const b=e.target.closest('button');if(b)buy(b.dataset.id)});
 $('raidOk').addEventListener('click',()=>{$('raid').classList.remove('on');paused=false;hud(true)});
 $('keep').addEventListener('click',closeOv);
+/* beta mode */
+let betaCh=0;
+function betaLv(){ // every level of the chosen chapter: the start, then just after each goal
+  const gs=betaCh?GOALS2:GOALS1;
+  return[{i:0,n:'Start'}].concat(gs.map((g,i)=>({i:i+1,n:'After '+g.s})),[{i:gs.length+1,n:'+1 beyond'},{i:gs.length+3,n:'+3 beyond'}]);
+}
+function renderBeta(){
+  for(const b of $('bCh').children)b.setAttribute('aria-pressed',String(+b.dataset.c===betaCh));
+  $('bLv').innerHTML=betaLv().map(l=>`<button data-i="${l.i}" aria-pressed="${S.ch===betaCh&&S.won===l.i}">${l.n}</button>`).join('');
+  $('bInf').checked=!!S.inf;
+}
+function betaReset(){hist=[];bugs=[];splats=[];VIS=null;COM=null;graf=[];grafQ=[];setCh();layout();saveT=0;hud(true)}
+function betaJump(ch,won){
+  S=Object.assign(fresh(),{ch,won,inf:S.inf,learn:S.learn,tip:1,season:ch?1:0,keep:ch?(S.keep||'radio'):'',cash:S.inf?1e15:Math.max(S.cash,30)});
+  const st=ch?STR2:STR1;S.unl=st.map((x,i)=>i).filter(i=>(st[i].req||0)<=won);
+  betaReset();toast('Beta: '+(ch?'The County':'The Patch')+', '+betaLv().find(l=>l.i===won).n.toLowerCase()+'.');
+}
+function betaEnter(){
+  try{localStorage.setItem('hazeacres1',JSON.stringify(S));localStorage.setItem('hazeacres1_mode','beta')}catch(e){}
+  BETA=true;const keep=JSON.parse(JSON.stringify(S));load();
+  if(!localStorage.getItem('hazeacres1_beta')){S=Object.assign(fresh(),keep,{inf:1});setCh()}
+  betaReset();
+}
+$('pBeta').addEventListener('click',()=>{if(!BETA)betaEnter();betaCh=S.ch;openOv('beta');renderBeta()});
+$('bCh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;betaCh=+b.dataset.c;renderBeta()});
+$('bLv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;betaJump(betaCh,+b.dataset.i);closeOv()});
+$('bInf').addEventListener('change',e=>{S.inf=e.target.checked?1:0;if(S.inf)S.cash=1e15;else S.cash=Math.min(S.cash,1e6);hud(true)});
+$('bMax').addEventListener('click',()=>{for(const k in UP)S.up[k]=UP[k].c.length;layout();hud(true);$('bMax').textContent='All gear maxed'});
+$('bBack').addEventListener('click',closeOv);
+$('bLeave').addEventListener('click',()=>{
+  try{localStorage.setItem('hazeacres1_beta',JSON.stringify(S));localStorage.removeItem('hazeacres1_mode')}catch(e){}
+  BETA=false;S=fresh();load();betaReset();closeOv();toast('Back on your real farm, exactly as you left it.');
+});
 $('keeps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;keepSel=b.dataset.k;saleArm=0;renderSale()});
 $('saleGo').addEventListener('click',()=>{if(!saleArm){saleArm=1;renderSale();return}doSale()});
 $('saleNo').addEventListener('click',()=>{shopTab='deals';openOv('shop')});
