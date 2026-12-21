@@ -294,7 +294,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v37';
+const VER='v38';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -1047,7 +1047,7 @@ const snackCost=()=>S.ch?nice([2e4,8e4,3e5,12e5,5e6,2e7][Math.min(5,S.won)]*Math
 const bribeCost=()=>S.ch?Math.ceil(([3,4,5,6,8,10][Math.min(5,S.won)]+2*Math.max(0,S.won-5))*coon()):[5,8,12,20,30,40][Math.min(5,S.won)]+10*Math.max(0,S.won-5)+5*S.season;
 const pilotCost=()=>nice([4e4,15e4,6e5,25e5,25e5,25e5][Math.min(5,S.won)]*coon());
 // what the man from the county pays: your cash, plus everything you paid for the place
-const offer=()=>{let v=S.cash;for(let i=0;i<S.won;i++)v+=goalAt(i).c;return Math.max(1000,nice(v))};
+const farmVal=()=>{let v=0;for(let i=0;i<S.won;i++)v+=goalAt(i).c;return nice(v)},offer=()=>Math.max(1000,Math.floor(S.cash)+farmVal());
 function shopItems(){
   const out=[],k=S.ch===1;
   for(const key in UP){const u=UP[key],l=S.up[key]||0,cost=u.c[l];
@@ -2321,8 +2321,8 @@ function setCh(){
 /* selling the farm: the old reset, now a move to a different game */
 let keepSel='radio',saleArm=0;
 function renderSale(){
-  $('saleP').innerHTML='A man from the county offers <b>'+short(offer())+'</b> for Hazy Acres, bugs included. You arrive at a run-down farm with the money in a suitcase, and everything you sell pays <b>50% more</b> for good.';
-  $('saleUp').textContent='The offer is your cash plus all you paid for the place. Leave now for the hard road, or stay and it grows.';
+  $('saleP').innerHTML='A man from the county offers <b>'+short(offer())+'</b> for Hazy Acres, <b>including all cash on hand</b>. You arrive at a run-down farm with it all in a suitcase, and everything you sell there pays <b>50% more</b> for good.';
+  $('saleUp').textContent='Leave now for the hard road, or stay longer: more cash and more goals bought mean a bigger suitcase.';
   $('keeps').innerHTML=Object.keys(KEEPS).map(k=>`<button data-k="${k}" aria-pressed="${k===keepSel}">${KEEPS[k].n}</button>`).join('');
   $('keepD').textContent=KEEPS[keepSel].d;
   $('saleGo').textContent=saleArm?'Sure? There is no way back':'Sell and move to the county';
@@ -2335,7 +2335,7 @@ function doSale(){
   for(const p of S.plots)p.rt=1;
   hist=[];bugs=[];splats=[];VIS=null;COM=null;graf=[];grafQ=[];setCh();layout();
   $('winT').textContent='The County';
-  $('winP').textContent='You sold Hazy Acres for '+short(o)+'. The suitcase is heavy and the new place is not much: one barn, one field and a farmhand called Dot. More farms sit along the road with FOR SALE signs. Something small is circling overhead.';
+  $('winP').textContent='You sold Hazy Acres for '+short(o)+', including all cash on hand. The suitcase is heavy and the new place is not much: one barn, one field and a farmhand called Dot. More farms sit along the road with FOR SALE signs. Something small is circling overhead.';
   $('winN').textContent='You kept '+KEEPS[keep].n.replace('The ','the ')+'. '+KEEPS[keep].d;
   openOv('win');[392,523,659,784,1046].forEach((f,i)=>tone(f,.35,'triangle',.12,0,i*.14));saveT=0;hud(true);
 }
