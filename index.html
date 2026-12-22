@@ -183,6 +183,7 @@ body.uv .ov{background:rgba(4,1,12,.82)}body.uv #tHole{box-shadow:0 0 0 9999px r
 body.uv h1,body.uv h2{text-shadow:2px 2px 0 #7a3cff}body.uv .how b{background:linear-gradient(transparent 55%,rgba(122,60,255,.7) 55%)}
 body.uv .card::before{background:rgba(122,60,255,.6)}body.uv #sellAmt i{-webkit-text-stroke:1.5px #12072a}
 body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,40,120,.5) 100%)}
+#stop .card{box-shadow:6px 7px 0 var(--blue)}#stop h2{color:var(--red);text-shadow:2px 2px 0 var(--ink)}#stop .big:disabled{opacity:.45;border-style:dashed;box-shadow:none}#stop .tip{margin-top:8px!important}
 </style>
 </head>
 <body>
@@ -281,7 +282,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
 <div class="ov" id="beta"><div class="card">
   <h2>Beta mode</h2>
   <p>A test farm with its own save. Your real farm is put away untouched until you leave.</p>
-  <div class="row"><span class="lab">Chapter</span><div class="chips" id="bCh"><button data-c="0">1. The Patch</button><button data-c="1">2. The County</button><button data-c="2">2b. The Midway</button><button data-c="3">3. The Works</button><button data-c="4">3b. The Blacklight Tent</button></div></div>
+  <div class="row"><span class="lab">Chapter</span><div class="chips" id="bCh"><button data-c="0">1. The Patch</button><button data-c="1">2. The County</button><button data-c="2">2b. The Midway</button><button data-c="3">3. The Works</button><button data-c="4">3b. The Blacklight Tent</button><button data-c="5">4. The Route</button></div></div>
   <div class="row"><span class="lab">Jump to a level</span><div class="chips" id="bLv"></div></div>
   <div class="row"><label class="chk" for="bInf"><input type="checkbox" id="bInf">Unlimited cash</label></div>
   <button class="big alt" id="bMax">Max out all gear</button>
@@ -305,6 +306,15 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
   <button class="big alt" id="velNo">Not yet, Velma</button>
 </div></div>
 
+<div class="ov" id="stop"><div class="card">
+  <h2 id="stopT">CHECKPOINT</h2>
+  <p id="stopP"></p>
+  <button class="big" id="stopB">Bribe</button>
+  <button class="big alt" id="stopD">Detour</button>
+  <button class="big alt" id="stopR">Run it</button>
+  <p class="tip" id="stopN"></p>
+</div></div>
+
 <div class="ov" id="raid"><div class="card">
   <h2 id="raidT">KNOCK KNOCK</h2>
   <p id="raidP">Someone is at the door.</p>
@@ -321,7 +331,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v50';
+const VER='v51';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -459,7 +469,7 @@ const GOALS4=[
   {n:'Buy the label press',s:'the label press',c:2e12,d:'Tap it to print a fancy label: your next sale pays double.',t:'Read the label',
    w:'The label press is yours. Tap it and it prints a batch of very convincing labels. Your next sale pays double, whatever the jar says is inside. Then the press needs about a minute to cool. The raccoons want their faces on one.',nx:'There are rails behind the works. They go somewhere. A boxcar has been sitting there with its door open.'},
   {n:'Buy the railway siding',s:'the railway siding',c:1e13,d:'Double sales. Tap the boxcar with 20 jars or more to ship the lot at triple price.',t:'All aboard',
-   w:'The siding is yours, boxcar and all. Everything you sell now pays double. Tap the boxcar with 20 jars or more and the whole stash ships out at triple price. Where the rails go is the next page of the almanac, and that page is still being inked.',nx:'There is always something bigger.'}
+   w:'The siding is yours, boxcar and all. Everything you sell now pays double. Tap the boxcar with 20 jars or more and the whole stash ships out at triple price. The rails end at a truck depot with its gates open. It is in the Shed, under Deals.',nx:'There is always something bigger.'}
 ];
 const UP4={
   plots:{n:'Another room',d:'The next drying room along the wall',c:[1e9,4e9,16e9,6e10,24e10]},
@@ -928,8 +938,15 @@ function makePaper(){
     for(let i=0;i<W*H/5000;i++){g.fillStyle=pick(['rgba(190,220,255,.9)','rgba(255,255,255,.8)','rgba(182,255,60,.7)','rgba(255,90,208,.7)']);g.beginPath();g.arc(R(0,W),R(0,H),R(.5,1.3),0,TAU);g.fill()}
     for(let i=0;i<W*H/50000;i++){g.strokeStyle='rgba(200,220,255,.6)';g.lineWidth=.8;const px=R(0,W),py=R(0,H);g.beginPath();g.moveTo(px,py);g.quadraticCurveTo(px+R(-8,8),py+R(-8,8),px+R(-12,12),py+R(-12,12));g.stroke()}
   }
+  if(ch===5){ // a road map: pale, gridded, folded too many times, with a compass rose and a scale nobody trusts
+    g.fillStyle='rgba(206,222,196,.32)';g.fillRect(0,0,W,H);
+    g.strokeStyle='rgba(44,75,156,.13)';g.lineWidth=1;const sq=Math.max(60,Math.min(W,H)/7);for(let px=sq*.5;px<W;px+=sq){g.beginPath();g.moveTo(px,0);g.lineTo(px,H);g.stroke()}for(let py=sq*.3;py<H;py+=sq){g.beginPath();g.moveTo(0,py);g.lineTo(W,py);g.stroke()}
+    for(let i=0;i<W*H/70000;i++){const px=R(0,W),py=R(0,H),a=R(0,TAU);g.strokeStyle='rgba(150,110,60,.2)';g.lineWidth=1;for(let r=1;r<=4;r++){g.beginPath();g.ellipse(px,py,r*R(16,22),r*R(10,14),a,0,TAU);g.stroke()}}
+    for(const fr of [.33,.66]){g.strokeStyle='rgba(95,70,35,.2)';g.lineWidth=1;g.beginPath();g.moveTo(W*fr,0);g.lineTo(W*fr+3,H);g.stroke();g.strokeStyle='rgba(255,252,235,.4)';g.beginPath();g.moveTo(W*fr+1.5,0);g.lineTo(W*fr+4.5,H);g.stroke()}
+    {const cx=W*.9,cy=H*.6,r=Math.min(W,H)*.06;g.strokeStyle='rgba(28,38,24,.4)';g.lineWidth=1.2;g.beginPath();g.arc(cx,cy,r,0,TAU);g.stroke();g.fillStyle='rgba(210,59,37,.55)';for(let k=0;k<4;k++){const a=k*Math.PI/2-Math.PI/2;g.beginPath();g.moveTo(cx+Math.cos(a)*r*1.4,cy+Math.sin(a)*r*1.4);g.lineTo(cx+Math.cos(a+1.3)*r*.3,cy+Math.sin(a+1.3)*r*.3);g.lineTo(cx+Math.cos(a-1.3)*r*.3,cy+Math.sin(a-1.3)*r*.3);g.fill()}g.fillStyle='rgba(28,38,24,.6)';g.font=`${Math.round(r*.6)}px ${HAND}`;g.textAlign='center';g.fillText('N?',cx,cy-r*1.55)}
+  }
   // printed grass, seeds and flowers: thick on the farms, a few weeds on the lot, next to none in the yard
-  const gk=ch===4?0:ch===3?.12:ch===2?.35:1;
+  const gk=ch===4?0:ch===5?.25:ch===3?.12:ch===2?.35:1;
   for(let i=0;i<W*H/4200*gk;i++){const px=R(0,W),py=R(0,H),l=R(5,10);g.strokeStyle=`rgba(46,138,74,${R(.35,.6)})`;g.lineWidth=1.3;g.lineCap='round';g.beginPath();for(let k=-1;k<=1;k++){g.moveTo(px,py);g.lineTo(px+k*l*.45+R(-1,1),py-l*(k?0.8:1))}g.stroke()}
   for(let i=0;i<W*H/22000*(ch>1?0:1);i++){const px=R(0,W),py=R(0,H),col=pick(['rgba(210,59,37,.6)','rgba(238,170,18,.75)','rgba(44,75,156,.5)']);g.fillStyle=col;for(let k=0;k<5;k++){const a=k/5*TAU;g.beginPath();g.arc(px+Math.cos(a)*2.6+1,py+Math.sin(a)*2.6+1,1.7,0,TAU);g.fill()}g.strokeStyle='rgba(28,38,24,.6)';g.lineWidth=.8;g.beginPath();g.arc(px,py,1.2,0,TAU);g.stroke()}
   // printer's registration marks and colour bar
@@ -1209,6 +1226,11 @@ function sell(){
 function sample(){
   if(S.nugs<=0){toast('No '+UN()+' in your stash to sample. Harvest some first.','w');return}
   if(S.haze>75){toast('You are as high as you can get. Let it wear off a little. The '+UN(1)+' stays in the stash.','h');return}
+  if(S.ch===5){ // the route does road food: it lands at once, and no two are the same
+    const f=pick([{n:'burrito',h:26,p:-4,q:['A gas-station burrito. It has been under that lamp since spring. Whoa.','The burrito is looking back at you. Down it goes.']},{n:'pie',h:20,p:-8,q:['A slice of pie from Lou\'s place. Everything is fine. Everything is pie.','Pie. The road has gone soft at the edges.']},{n:'jerky',h:32,p:2,q:['Jerky of no known animal. The map is breathing.','You chew the jerky. The jerky chews back.']},{n:'slushie',h:24,p:-2,q:['A blue slushie. Your brain freezes, then thaws somewhere else.','The slushie is a colour the map does not have a key for.']}]);
+    eatT=1.4;S.val-=S.val/S.nugs;S.nugs--;S.haze=Math.min(100,S.haze+f.h);S.para=cl(S.para+f.p,0,100);tone(240,1,'sine',.12,360);
+    if(!teach('r_eat','Road food, from the EATS stand by the yard. It lands at once, and you never know what you will get: pie settles the nerves, jerky hits harder. Tap the stand itself or Sample.','h'))toast(pick(f.q),'h');
+    return}
   if(S.ch===4){ // the tent does mushroom tea: the colours move along, and one thing in the tent lies to you for a while
     teaT=1.6;S.val-=S.val/S.nugs;S.nugs--;S.haze=Math.min(100,S.haze+22);S.para=Math.max(0,S.para-2);S.pal=((S.pal|0)+1)%6;tone(330,1.4,'sine',.12,220);
     {const grow=[];for(let i=0;i<NP();i++)if(S.plots[i].s===1&&!S.plots[i].nd&&S.plots[i].g<.8)grow.push(i);const b=darkBox();
@@ -1277,7 +1299,7 @@ function shopItems(){
   if(S.ch===1&&cwon(3)&&S.exp!==0)out.push({tab:'deals',id:'fair',n:'Run off with the fair',d:'Velma offers you the whole show. A branch with no road back. Offer '+short(offer(2)),cost:0,lab:'See offer'});
   if(S.ch===1&&S.exp>0)out.push({tab:'deals',id:'cannery',n:'Buy the old cannery',d:'Get out ahead of the twister and into The Works, at full price. Offer '+short(offer(3)),cost:0,lab:'See offer'});
   if(S.ch===2&&mwon(3))out.push({tab:'deals',id:'tent',n:'Step into the blacklight tent',d:'There is a flap at the back of Velma\'s tent. Mushrooms, in the dark. A branch with no road back. Offer '+short(offer(4)),cost:0,lab:'See offer'});
-  if(S.ch===3&&S.won>=GOALS.length)out.push({tab:'deals',id:'page',n:'The next page',d:'Chapter 4, The Route, is still being inked. The ink is not dry',cost:0,max:1,lab:'Soon'});
+  if(S.ch===3&&wwon(5))out.push({tab:'deals',id:'route',n:'Take the route',d:'The rails end at a truck depot. Sell the cannery and run the roads: troopers, tolls and trucks. Offer '+short(offer(5)),cost:0,lab:'See offer'});
   if(S.ch>=4&&S.won>=GOALS.length)out.push({tab:'deals',id:'page',n:'The last page',d:'Chapter 5, The Eye, is still being inked. Somebody is watching the ink dry',cost:0,max:1,lab:'Soon'});
   return out;
 }
@@ -1353,7 +1375,7 @@ addEventListener('pointerdown',e=>{
   if(paused)return;
   if(visTap(e.clientX,e.clientY)){audio();lastSq=performance.now();e.stopPropagation();e.preventDefault();return}
   if(S.ch===4&&e.target===fc)lampTo(e.clientX,e.clientY);
-  if(S.ch===4?tentTap(e.clientX,e.clientY):S.ch===3?worksTap(e.clientX,e.clientY):S.ch===2?midTap(e.clientX,e.clientY):S.ch&&(duTap(e.clientX,e.clientY)||townTap(e.clientX,e.clientY))){audio();lastSq=performance.now();e.stopPropagation();e.preventDefault();return}
+  if(S.ch===5?routeTap(e.clientX,e.clientY):S.ch===4?tentTap(e.clientX,e.clientY):S.ch===3?worksTap(e.clientX,e.clientY):S.ch===2?midTap(e.clientX,e.clientY):S.ch&&(duTap(e.clientX,e.clientY)||townTap(e.clientX,e.clientY))){audio();lastSq=performance.now();e.stopPropagation();e.preventDefault();return}
   let best=null,bd=1e9,ghost=null;
   for(const b of bugs){if(b.dead)continue;let d=Math.hypot(b.x-e.clientX,b.y-e.clientY);if(b.type==='n'||b.type==='c')for(const q of b.trail)d=Math.min(d,Math.hypot(q.x-e.clientX,q.y-e.clientY)+b.r*.3);if(d<b.r+22){if(b.type==='g'){ghost=b;continue}if(d<bd){bd=d;best=b}}}
   if(best){audio();squish(best);e.stopPropagation();e.preventDefault();return}
@@ -1395,6 +1417,7 @@ function buyFarm(){
 function harvestFarm(i,auto){
   if(S.ch===3)return payRoom(i,auto);
   if(S.ch===4)return payBed(i,auto);
+  if(S.ch===5)return payRun(i,auto);
   if(S.ch===2)return payStand(i,auto);
   const p=S.plots[i],g=G[i],st=STR[p.k]||STR[0],y=st.y*(cwon(3)?2:1);
   S.nugs+=y;S.val+=y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
@@ -1411,6 +1434,7 @@ function actFarm(i){
   const g=G[i],p=S.plots[i],n=NP(),top=g.y-g.s*.5-6,hd=hnd(i);
   if(i>n){toast(S.ch===5?'Runs open in order. The next one is the road with a price on its sign.':S.ch===4?'Trays are uncovered in order. The next one is the dust sheet with a price on it.':S.ch===3?'Rooms open in order. The next one is the boarded-up door with a price on it.':(S.ch===2?'Lots':'Farms')+' sell in order. The next one has the FOR SALE sign.');return}
   if(i===n){buyFarm();return}
+  if(S.ch===5&&p.s===1&&p.rb){stopTap(i);return}
   if(p.s===3){Object.assign(p,{s:0,g:0,w:0,hp:1,nd:0,rt:1.5});float(g.x,g.y,S.ch===5?'towed out':S.ch===4?'scraped out':S.ch===3?'swept out':S.ch===2?'patched up':'ploughed under',INK);burst(g.x,g.y,'#777',8,60);sfx.bad()}
   else if(p.s===2)harvestFarm(i);
   else if(p.s===1&&p.nd){const sharp=(p.na||0)<5;if(sharp){p.bo=12;tone(784,.12,'triangle',.1,0,.05);teach('c_sharp','Sharp! Sort out a slip-up within five seconds and '+hd.n+' is so startled that the place runs at double speed for twelve seconds. It works every time, on every '+['plot','farm','stand','room','bed','run'][S.ch]+'.')}p.nd=0;p.na=0;p.nt=R(35,70);float(g.x,top,sharp?'SHARP! 2x speed':'sorted',sharp?RED:PINK);burst(g.x,g.y-g.s*.3,PINK,10,120);sfx.plant();if(!S.learn['c_ok'+i]){S.learn['c_ok'+i]=1;toast(hd.done)}}
@@ -3147,6 +3171,466 @@ function wallTent(){
     c.strokeStyle=`rgba(122,60,255,${.5*fl})`;c.lineWidth=9;c.beginPath();c.moveTo(a,ty);c.lineTo(b,ty);c.stroke();c.strokeStyle=`rgba(233,222,255,${fl})`;c.lineWidth=2.6;c.beginPath();c.moveTo(a,ty);c.lineTo(b,ty);c.stroke();
     c.fillStyle='#3b2a66';c.fillRect(a-4,ty-3.5,4,7);c.fillRect(b,ty-3.5,4,7)}
 }
+/* ---------- chapter 4: the route. The works made it, now it has to get there. Six roads, and somebody on every one with a hand out ---------- */
+const RUNS=['Route 9','The Levee Road','Old 66 and a Half','The Toll Bridge','Canyon Cut','The Interstate'];
+const TOWNS6=['Pruitt','Sump','Dry Fork','Halfway','Gulch','Big City'];
+const HANDS6=[
+  {n:'Lou',f:'has stopped for pie',fix:'honk the horn',ic:'pie',pose:'chat',q:'He stops for pie. Every pie.',done:'Lou gets back in the cab with a slice for the road. And one for the truck.'},
+  {n:'Trixie',f:'is sampling the load',fix:'radio her',ic:'@_@',pose:'argue',q:'She tests the load for quality. Constantly.',done:'Trixie puts it down. She is driving very carefully now, at nine miles an hour.'},
+  {n:'Hank',f:'is hiding in a truck wash',fix:'coax him out',ic:'eek',pose:'hide',q:'He saw a police car once.',done:'Hank rolls out of the truck wash. The truck has never been cleaner.'},
+  {n:'Rosa',f:'took a wrong turn on purpose',fix:'radio her',ic:'?',pose:'gone',q:'She likes the scenic way.',done:'Rosa is back on the road. She saw a very big ball of string and regrets nothing.'},
+  {n:'Deke',f:'is chatting to a trooper on the CB',fix:'cut him off',ic:'bla',pose:'chat',q:'He will talk to anybody on the radio.',done:'Deke signs off. The trooper says "ten-four, good buddy" and means it.'},
+  {n:'Big Mo',f:'is arguing with a toll booth',fix:'break it up',ic:'#!',pose:'argue',q:'She does not pay tolls on principle.',done:'Big Mo lets the toll booth off with a warning.'}
+];
+const KEEPS6={
+  radio:{n:'The barn radio',d:'The drivers drive to the beat. Every truck is 25% faster.'},
+  goat:{n:'The goat',d:'The goat rides shotgun and eats a bug every few seconds, all by itself.'},
+  dennis:{n:'Dennis',d:'Dennis drives a second run from day one, on his tractor. Nobody ever stops a tractor. He never hurries either.'},
+  coon:{n:'The raccoon',d:'It knows a man at every roadblock. Snacks, the scarecrow and every bribe on the road cost half.'}
+};
+// who is in the road, and how they like to be dealt with. own = the disguise that gets waved through
+const STOPS=[null,
+  {t:'CHECKPOINT',w:'trooper',lab:'checkpoint',odds:.45,own:1,how:'An ice cream truck. The trooper waves it through and asks for a cone.',
+   p:(d,r)=>'A state trooper has his hand up on '+r+'. He would like to see inside the truck. '+d+' would like him not to.',
+   ok:['The trooper was looking at his sandwich. Straight through.','Flat out past the checkpoint. The trooper spilled his coffee and decided he saw nothing.'],
+   no:['The trooper has the truck, the load and a new favourite story.','Pulled over. The load is now "evidence", which is a kind of gone.']},
+  {t:'GANG TOLL',w:'gang',lab:'gang toll',odds:.55,own:2,how:'A hearse. The Diesel Saints take their hats off and lift the chain.',
+   p:(d,r)=>'The Diesel Saints have a chain across '+r+'. They call it a toll. They are all on very small motorbikes.',
+   ok:['Through the chain. One Saint fell off his very small motorbike.','The Saints scattered. They are not built for impact.'],
+   no:['The Saints took the load and left the truck on bricks.','The chain won. The Saints are having a party with your load.']},
+  {t:'WEIGH STATION',w:'scales',lab:'weigh station',odds:.65,own:3,how:'A church bus. The man at the scales crosses himself and waves it on.',
+   p:(d,r)=>'The weigh station on '+r+' is open, and the truck weighs a good deal more than tomatoes should.',
+   ok:['Straight past the scales. The man inside was asleep on the Tuesday paper.','The barrier was only painted wood. It is in two pieces now.'],
+   no:['Weighed, opened, and found to contain no tomatoes at all.','The man at the scales has seized the load and seems very pleased with himself.']}
+];
+let stopI=-1;
+const tollCost=k=>nice(snackCost()*[0,.9,.6,.4][k]);
+function payRun(i,auto){
+  const p=S.plots[i],g=G[i],st=STR[p.k]||STR[0],hot=p.hot?1.5:1,y=Math.max(1,Math.round(st.y*(rwon(2)?2:1)*hot));
+  S.nugs+=y;S.val+=y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
+  if(g){float(g.x,g.y-g.s*.5-6,'+'+y+' drops'+(p.hot?' HOT RUN':''),p.hot?RED:GREEN);burst(g.x,g.y,st.bud,auto?10:22,180)}
+  if(auto)tone(520,.07,'triangle',.08);else sfx.harvest();
+  Object.assign(p,{s:0,g:0,w:0,hp:1,nd:0,rt:0,rb:0,hot:0});
+  if(!S.tip){S.tip=1;toast('Drops are what you sell. Hold out for 10, 20 or 40 for a bonus, if your nerves can take it.')}
+}
+// a roadblock: tap the run and choose. With the right disguise in the yard there is nothing to choose
+function stopTap(i){
+  const p=S.plots[i],g=G[i],k=p.rb,sp=STOPS[k];if(!sp)return;
+  if(rwon(sp.own)){p.rb=0;p.na=0;p.bo=10;p.bt=R(24,46);if(g){float(g.x,g.y-g.s*.5-6,'WAVED THROUGH',GREEN);burst(g.x,g.y,GOLD,14,160)}sfx.plant();
+    if(!S.learn['r_wave'+k]){S.learn['r_wave'+k]=1;toast(sp.how+' It drives on at double speed for ten seconds.')}return}
+  stopI=i;const hd=hnd(i),c1=tollCost(k);
+  $('stopT').textContent=sp.t;$('stopP').textContent=sp.p(hd.n,RUNS[i]);
+  $('stopB').textContent='Bribe · '+tiny(c1);$('stopB').disabled=S.cash<c1;
+  $('stopD').textContent='Detour · lose a third of the trip';
+  $('stopR').textContent='Run it · '+Math.round(sp.odds*100)+'% · win: hot run';
+  $('stopN').textContent=S.won<sp.own?'A hot run drives double and drops half as much again. Lose and the load is gone. Later, the right disguise gets waved through for nothing.':'A hot run drives double and drops half as much again. Lose and the load is gone.';
+  openOv('stop');
+}
+function stopDo(how){
+  const i=stopI,p=S.plots[i],g=G[i],k=p&&p.rb,sp=STOPS[k];stopI=-1;closeOv();if(!sp)return;
+  const top=g?g.y-g.s*.5-6:0;
+  if(how==='b'){const c1=tollCost(k);if(S.cash<c1)return;S.cash-=c1;p.rb=0;p.na=0;p.bt=R(24,46);S.para=Math.max(0,S.para-6);if(g)float(g.x,top,'-'+tiny(c1),RED);sfx.buy();
+    toast(pick(k===1?['The trooper finds an envelope in your registration. He has no further questions.','The trooper says the road is clear. He says it to the envelope.']:k===2?['The Saints count it twice and lift the chain.','The Saints call it a pleasure doing business. It is not one.']:['The scales now say "tomatoes". They said it very quickly.','The man at the weigh station has gone to lunch, for a week.']))}
+  else if(how==='d'){p.rb=0;p.na=0;p.bt=R(24,46);p.g=Math.max(0,p.g-.33);if(g)float(g.x,top,'detour',BLUE);sfx.water();
+    toast(pick(['The long way round. It goes past a very big ball of string.','A detour through three towns that are all called Springfield.','Back roads. The truck is behind a combine harvester now.']))}
+  else{const win=Math.random()<sp.odds;
+    if(win){p.rb=0;p.na=0;p.bt=R(24,46);p.bo=14;p.hot=1;if(g){float(g.x,top,'HOT RUN!',RED);burst(g.x,g.y,RED,22,220)}tone(784,.12,'triangle',.1,0,.05);sfx.zap();toast(pick(sp.ok)+' Hot run: double speed, and half as many drops again.')}
+    else{Object.assign(p,{s:0,g:0,w:0,hp:1,nd:0,rt:0,rb:0,hot:0});S.para=Math.min(100,S.para+18);if(g){float(g.x,top,'LOAD LOST',RED);burst(g.x,g.y,'#777',18,160)}sfx.bad();shake();toast(pick(sp.no),'w')}}
+  hud(true);
+}
+const sedCost=()=>nice(snackCost()*1.5);
+function routeTick(dt){
+  const cd=cds();for(const k of ['jing','jingFx','proc','sun','sunFx','law','conv'])if(cd[k]>0)cd[k]=Math.max(0,cd[k]-dt);
+  // roadblocks: every so often a truck on the road meets somebody
+  for(let i=0;i<NP();i++){const p=S.plots[i],hd=hnd(i);
+    if(p.s!==1){p.rb=0;continue}
+    if(p.rb){p.na=(p.na||0)+dt;
+      if(p.rb===1)S.para=Math.min(100,S.para+dt*.8*(.6+.4*DF()));else if(p.rb===2)p.hp-=dt*.012*DF();
+      // the dispatcher talks the truck round the long way, slowly
+      if(S.up.foreman&&p.na>18/S.up.foreman){p.rb=0;p.na=0;p.bt=R(24,46);p.g=Math.max(0,p.g-.33);const g=G[i];if(g)float(g.x,g.y-g.s*.5-6,'dispatcher: detour',BLUE)}
+      continue}
+    if(hd.gary||p.nd||p.g<.12||p.g>.86)continue;
+    if(!(p.bt>0))p.bt=R(14,34);
+    p.bt-=dt*(.7+.3*DF());
+    if(p.bt<=0){p.rb=RI(1,3);p.na=0;p.bt=R(24,46);sfx.creep();
+      teach('r_rb','A roadblock. The truck has stopped, and it stays stopped until you tap the run. Then you choose: bribe, detour, or run it.','w')}
+  }
+  // the grey sedan: two men who are not from round here. The run they park on stops
+  if(AUD){
+    const g=G[AUD.tgt]||G[0];if(!g){AUD=null;return}
+    if(AUD.st===0){const tx=g.x+g.s*.3,ty=g.y+g.s*.47,d=Math.hypot(tx-AUD.x,ty-AUD.y),sp=U*6*dt;if(tx!==AUD.x)AUD.dir=tx>AUD.x?1:-1;
+      if(d<sp+2){AUD.st=1;AUD.t=0;need(AUD.tgt)}else{AUD.x+=(tx-AUD.x)/d*sp;AUD.y+=(ty-AUD.y)/d*sp}}
+    else if(AUD.st===1){AUD.t+=dt;S.para=Math.min(100,S.para+dt*2.2*(1-.3*S.up.curtains)*(rwon(3)?.75:1)*(.6+.4*DF()));
+      if(AUD.t>14){AUD.st=2;toast(pick(['The grey sedan pulls away. The men inside are writing in matching notebooks.','The sedan leaves. It indicates, which is how you know it is the government.','The sedan has gone to get more film.']))}}
+    else{if(!AUD.ex)AUD.ex=edgePt(60);const d=Math.hypot(AUD.ex.x-AUD.x,AUD.ex.y-AUD.y),sp=U*10*dt;AUD.dir=AUD.ex.x>AUD.x?1:-1;
+      if(d<sp+2||AUD.x<-80||AUD.x>W+80||AUD.y<-80||AUD.y>H+80){AUD=null;audT=R(40,70)}else{AUD.x+=(AUD.ex.x-AUD.x)/d*sp;AUD.y+=(AUD.ex.y-AUD.y)/d*sp}}
+  }else if(!(cd.sunFx>0)&&NP()>0&&G.length){
+    audT-=dt*(.6+.4*DF());
+    if(audT<=0){const e=edgePt(40);AUD={x:e.x,y:e.y,tgt:RI(0,NP()-1),st:0,t:0,dir:1};sfx.creep();
+      if(!teach('r_sed','A grey sedan with two men in it. The run it parks on stops, and Paranoia climbs while they watch. Tap the sedan to pass an envelope through the window, or wait them out.','w'))toast(pick(['The grey sedan is back. It has a new aerial.','Two men in a grey sedan are "just parked".','The sedan again. One of them is eating a sandwich and staring.']),'w')}
+  }
+  // the Diesel Saints, off duty: they go run to run with a hose and a jerry can
+  if(RAT){
+    const g=G[RAT.tgt]||G[0];if(!g){RAT=null;return}
+    if(RAT.leave){RAT.x+=U*15*dt*(RAT.x>W/2?1:-1);RAT.y+=U*3*dt;if(RAT.x<-60||RAT.x>W+60)RAT=null}
+    else{const tx=g.x-g.s*.26,ty=g.y+g.s*.44,d=Math.hypot(tx-RAT.x,ty-RAT.y),sp=U*10*dt;
+      if(d>sp+2){RAT.x+=(tx-RAT.x)/d*sp;RAT.y+=(ty-RAT.y)/d*sp;RAT.dir=tx>RAT.x?1:-1}
+      else{RAT.t+=dt;const p=S.plots[RAT.tgt];if(p&&p.s===1)p.w=Math.max(0,p.w-dt*.09*DF());
+        if(RAT.t>7){RAT.t=0;RAT.hops--;if(RAT.hops<=0){RAT.leave=1;toast('The Saints have a full jerry can and go home, slowly, in a line.')}else RAT.tgt=(RAT.tgt+RI(1,Math.max(1,NP()-1)))%NP()}}}
+  }else if(NP()>=2&&S.scare<=0){ratT-=dt*(.6+.4*DF());if(ratT<=0){ratT=R(60,95);const e=edgePt(40);RAT={x:e.x,y:e.y,tgt:RI(0,NP()-1),t:0,hops:3,hp:4,dir:1};sfx.creep();
+    if(!teach('r_saint','The Diesel Saints, on very small motorbikes. They go from run to run siphoning fuel out of your trucks. Tap them four times to chase them off. Somebody pays a bounty for the helmets.','w'))toast('The Diesel Saints are out with a hose. They are heading for a truck.','w')}}
+  goatTick(dt);
+}
+// the disguises and the big purchases stand in the yard: each one is a thing you tap, with its own timing
+const ROUTEACT=[
+  q=>{const cd=cds();if(cd.jing>0){toast('The jingle is rewinding. '+Math.ceil(cd.jing)+' seconds.');return}
+    cd.jing=60;cd.jingFx=20;[659,523,587,392,392,587,659,523].forEach((f,i)=>tone(f,.16,'square',.07,0,i*.17));burst(q.x,q.y-30*q.k,PINK,24,220);
+    if(!teach('r_jing','The jingle. For 20 seconds every truck on the road drives twice as fast, because everything gets out of the way of an ice cream truck. It needs a minute to rewind.'))toast('The jingle plays. Every truck drives double for 20 seconds.')},
+  q=>{const cd=cds();if(cd.proc>0){toast('The hearse is being polished. '+Math.ceil(cd.proc)+' seconds.');return}
+    let n=0;for(let i=0;i<NP();i++){const p=S.plots[i],g=G[i];if(p.s===1&&!p.rb){p.g=Math.min(.999,p.g+.45);n++;if(g)burst(g.x,g.y,'#3a3a36',12,150)}}
+    if(!n){toast('No truck is moving. A procession needs something to proceed.');return}
+    cd.proc=50;tone(196,.5,'sine',.12,-40);burst(q.x,q.y-30*q.k,'#3a3a36',24,200);
+    if(!teach('r_proc','A procession. Every truck that is moving jumps most of the way to town, with its lights on, and nobody overtakes. The hearse needs most of a minute before the next one.'))toast('A procession: '+n+(n===1?' truck jumps':' trucks jump')+' ahead. Hats off.')},
+  q=>{const cd=cds();if(cd.sun>0){toast('The congregation is still filing out. '+Math.ceil(cd.sun)+' seconds.');return}
+    cd.sun=85;cd.sunFx=25;S.para=Math.max(0,S.para-30);if(AUD)AUD.st=2;[523,659,784].forEach((f,i)=>tone(f,.6,'sine',.08,0,i*.02));burst(q.x,q.y-30*q.k,GOLD,26,200);
+    if(!teach('r_sun','SUNDAY SERVICE. For 25 seconds Paranoia cannot rise, and the grey sedan goes home to think about what it has done.'))toast('Sunday service. Nobody is looking at you for 25 seconds.')},
+  q=>{const cd=cds();if(cd.armed){toast('The law is already passed. Your next sale pays double.');return}
+    if(cd.law>0){toast('The senator is remembering what he stands for. '+Math.ceil(cd.law)+' seconds.');return}
+    cd.armed=1;cd.law=70;tone(180,.2,'square',.1,-60);burst(q.x,q.y-34*q.k,GOLD,22,200);
+    if(!teach('r_law','The senator passed a law: "'+pick(LAWS)+'". Your next sale pays double, however many drops it is. So fill the stash first, then sell.'))toast('New law: "'+pick(LAWS)+'". Your next sale pays double.')},
+  q=>{const cd=cds();if(cd.conv>0){toast('The next convoy is forming up. '+Math.ceil(cd.conv)+' seconds.');return}
+    if(S.nugs<20){toast('A convoy wants 20 drops or more. You have '+S.nugs+'.','w');return}
+    cd.conv=90;sellMul=3;sellTo='convoy';sell();sellMul=1;sellTo='';burst(q.x,q.y-30*q.k,GREEN,30,240);float(q.x,q.y-66*q.k,'CONVOY',GREEN);
+    teach('r_conv','The convoy took the lot at triple price. It needs 20 drops or more, and the next one takes a minute and a half to form up.')}
+];
+const LAWS=['The Agricultural Deliveries (No Questions) Act','An Act to Make Tuesdays Tax-Free','The Unmarked Truck Protection Bill','A Bill Concerning Nothing In Particular','The Friends of the Senator Relief Act','The Definition of Tomatoes (Amendment) Act'];
+function routeLabel(i){
+  const cd=cds();
+  if(i===0)return cd.jingFx>0?['jingle '+Math.ceil(cd.jingFx)+'s',0,PINK]:cd.jing>0?[Math.ceil(cd.jing)+'s',0,INK]:['play jingle',1,PINK];
+  if(i===1)return cd.proc>0?[Math.ceil(cd.proc)+'s',0,INK]:['procession',S.plots.slice(0,NP()).some(p=>p.s===1&&!p.rb),INK];
+  if(i===2)return cd.sunFx>0?['service '+Math.ceil(cd.sunFx)+'s',0,BLUE]:cd.sun>0?[Math.ceil(cd.sun)+'s',0,INK]:['sunday service',1,BLUE];
+  if(i===3)return cd.armed?['next sale 2x',0,RED]:cd.law>0?[Math.ceil(cd.law)+'s',0,INK]:['pass a law',S.nugs>0,RED];
+  return cd.conv>0?[Math.ceil(cd.conv)+'s',0,INK]:['convoy 20+ drops',S.nugs>=20,GREEN];
+}
+function routeTap(px,py){
+  // the hitchhiker: one favour each time he walks the yard
+  if(Math.hypot(px-DEN.x,py-(DEN.y-22*DEN.k))<Math.max(34,36*DEN.k)){
+    if(DEN.used===DEN.lap){toast('The hitchhiker has said all he is going to say this trip.');return true}
+    DEN.used=DEN.lap;const r=Math.random();tone(392,.12,'triangle',.12);
+    if(r<.4){S.mk=Math.min(9,S.mk+2.5);toast('The hitchhiker says three towns back they are paying anything. The price goes up.')}
+    else if(r<.7){const st=STR[S.sel];S.nugs+=3;S.val+=3*st.m;float(DEN.x,DEN.y-50*DEN.k,'+3 drops',GREEN);toast('The hitchhiker hands you three drops that "fell off a truck". It was your truck.')}
+    else{S.para=Math.max(0,S.para-25);toast('The hitchhiker says the grey sedan has a flat, two counties over. Your shoulders drop.')}
+    teach('r_hitch','That was the hitchhiker. His sign says ANYWHERE and he has been everywhere. Tap him each time he walks through.');
+    return true}
+  {const v=eatsAt();if(Math.hypot(px-v.x,py-(v.y-24*v.k))<Math.max(30,30*v.k)&&!(RAT&&!RAT.leave&&Math.hypot(px-RAT.x,py-RAT.y)<40)){sample();hud(true);return true}}
+  if(RAT&&!RAT.leave&&Math.hypot(px-RAT.x,py-(RAT.y-8))<Math.max(40,U*3.4)){
+    RAT.hp--;lastSq=performance.now();burst(RAT.x,RAT.y-8,INK,10,200);sfx.squish();
+    if(RAT.hp<=0){const v=nice(snackCost()*1.5);S.cash+=v;float(RAT.x,RAT.y-36,'+'+tiny(v),GREEN);RAT.leave=1;toast('The Saints wobble off. Somebody pays you '+short(v)+' for the helmets. You do not ask.')}
+    else float(RAT.x,RAT.y-36,pick(['shoo!','again!',RAT.hp+' more']),RED);
+    return true}
+  if(AUD&&AUD.st<2){const k=AUD.k||1;if(Math.hypot(px-AUD.x,py-(AUD.y-12*k))<Math.max(40,36*k)){
+    const cst=sedCost();
+    if(S.cash<cst){toast('The men in the sedan could be somewhere else for '+short(cst)+'. You do not have it.','w');sfx.bad();return true}
+    S.cash-=cst;float(AUD.x,AUD.y-44*k,'-'+tiny(cst),RED);S.para=Math.max(0,S.para-25);AUD.st=2;const p=S.plots[AUD.tgt];if(p&&p.nd){p.nd=0;p.na=0;p.nt=R(35,70)}sfx.buy();
+    toast(pick(['The window comes down one inch. The envelope goes in. The window goes up.','The men in the sedan were never here. They would like that understood.','The sedan drives off. Its notebook now says "nothing to report" forty times.']));
+    return true}}
+  for(let i=0;i<RTE.length&&i<S.won;i++){const q=townSlot(i);if(Math.hypot(px-q.x,py-(q.y-26*q.k))<Math.max(33,38*q.k)){ROUTEACT[i](q);hud(true);return true}}
+  return false;
+}
+/* drawing the route */
+// every run has its own road across its square of the map, from the depot to a town
+function roadPts(i,g){
+  const s=g.s,x0=g.x-s*.46,y0=g.y-s*.44,w=s*.92,h=s*.88,a=((i*37)%7-3)*.018,b=((i*53)%5-2)*.022;
+  return[[.13,.74],[.33,.7+a],[.43,.52+b],[.6,.5-a],[.67,.31+b],[.86,.27]].map(([u,v])=>[x0+u*w,y0+v*h]);
+}
+function roadAt(pts,t){const n=pts.length-1,f=cl(t,0,1)*n,k=Math.min(n-1,Math.floor(f)),u=f-k,a=pts[k],b=pts[k+1];return{x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u,dx:b[0]>=a[0]?1:-1,an:Math.atan2(b[1]-a[1],b[0]-a[0])}}
+const TRUCKC=['#d98a48','#5b7fa8','#6a8f4e','#a84a3a','#8a6fb0','#c9b458'];
+function lorry(col,sd,hot,tint,big){ // a box truck facing right, wheels on the ground at y=0
+  const bob=RM?0:Math.sin(T*16+sd)*.4;c.save();c.translate(0,bob);
+  blk([[-14,-3],[-14,-15],[4,-15],[4,-3]],col,sd,.3,1.4);
+  blk([[4,-3],[4,-12],[9,-12],[12.5,-7.5],[12.5,-3]],'#e9dfc4',sd+1,.25,1.3);
+  blk([[5.4,-11],[8.6,-11],[10.8,-7.8],[5.4,-7.8]],tint?'#2a2a26':'#cfe3ea',sd+2,.1,.8);
+  ln([[-9,-15],[-9,-3]],sd+3,.6,'rgba(28,38,24,.35)',.1);ln([[-3,-15],[-3,-3]],sd+4,.6,'rgba(28,38,24,.35)',.1);
+  if(big)for(let k=0;k<big;k++){ln([[2.4-k*2.2,-15],[2.4-k*2.2,-20]],sd+5+k,1.4,'#5b5b56',.05);if(!RM){const t=(T*1.4+k*.3)%1;c.fillStyle=`rgba(90,90,86,${.5*(1-t)})`;c.beginPath();c.arc(2.4-k*2.2-t*5,-21-t*6,1.5+t*2.5,0,TAU);c.fill()}}
+  if(hot&&!RM)for(let k=0;k<3;k++){const fl=Math.sin(T*18+k*2)*1.5;c.fillStyle=k%2?GOLD:'#ff7a1a';c.beginPath();c.moveTo(-14,-11+k*3);c.lineTo(-20-fl-k,-9.5+k*3);c.lineTo(-14,-8+k*3);c.fill()}
+  c.restore();
+  for(const wx of [-9,7]){ell(wx,-2.6,3,3,'#2a2a26',1);ell(wx,-2.6,1,1,'#c9ccd0',0)}
+}
+function stopArt(k,sd){ // what is standing in the road
+  if(k===1){ // a trooper's car across the lane, light going round
+    blk([[-11,-2],[-11,-7],[-6,-7],[-4,-11],[4,-11],[6,-7],[11,-7],[11,-2]],'#f4f4f0',sd,.3,1.3);blk([[-11,-2],[-11,-5.4],[11,-5.4],[11,-2]],'#1c1c1c',sd+1,.2,.8);
+    for(const wx of [-7,7])ell(wx,-1.6,2.4,2.4,'#2a2a26',.9);
+    const on=RM||Math.sin(T*12)>0;ell(-1.6,-12.4,1.6,1.4,on?RED:'#7a2a2a',.7);ell(1.6,-12.4,1.6,1.4,on?'#5a6a9a':BLUE,.7);
+    if(!RM){c.save();c.globalAlpha=.25;c.fillStyle=on?RED:BLUE;c.beginPath();c.arc(0,-12,9,0,TAU);c.fill();c.restore()}}
+  else if(k===2){ // a chain, two posts, and a Saint on a very small motorbike
+    ln([[-12,0],[-12,-9]],sd,2,INK,.1);ln([[12,0],[12,-9]],sd+1,2,INK,.1);
+    c.strokeStyle='#5b5b56';c.lineWidth=1.6;c.setLineDash([2.4,2]);c.beginPath();c.moveTo(-12,-8);c.quadraticCurveTo(0,-2,12,-8);c.stroke();c.setLineDash([]);
+    ell(-3,-1.6,2,2,'#2a2a26',.8);ell(4,-1.6,2,2,'#2a2a26',.8);ln([[-3,-2],[1,-5],[4,-2]],sd+2,1.3,RED,.1);
+    ell(.6,-9,3.4,4.2,'#3a3a36',1);ell(.6,-14.6,2.8,2.8,'#2a2a26',1);ln([[-1.4,-14.6],[2.8,-14.6]],sd+3,1,GOLD,.03)}
+  else{ // a striped barrier, and a hut with scales on its sign
+    blk([[-13,-4],[-13,-7],[6,-9],[6,-6]],'#f4f4f0',sd,.2,1);for(let j=0;j<4;j++)blk([[-11+j*4.6,-4.4-j*.5],[-9+j*4.6,-7.4-j*.5],[-7+j*4.6,-7.6-j*.5],[-9+j*4.6,-4.6-j*.5]],RED,sd+1+j,.05,0);
+    ln([[6,0],[6,-10]],sd+6,1.8,INK,.1);
+    blk([[8,0],[8,-12],[16,-12],[16,0]],'#d3ccba',sd+7,.3,1.2);blk([[7,-12],[12,-16],[17,-12]],'#6b7f8a',sd+8,.2,1);
+    ln([[9.6,-7],[14.4,-7]],sd+9,.9,INK,.03);ln([[12,-7],[12,-4]],sd+10,.9,INK,.03);ell(10,-5.6,1.2,.6,null,.7);ell(14,-5.6,1.2,.6,null,.7)}
+}
+function drawRun(i,g,p,wob){
+  const s=g.s,cx=g.x,cy=g.y+wob,sd=i*43+11,n=NP(),hd=hnd(i),F=k=>Math.max(15,s*k),k=s/100;
+  const fx0=cx-s*.46,fy0=cy-s*.44,fw=s*.92,fh=s*.88,pts=rectPts(fx0,fy0,fw,fh,4),rp=roadPts(i,{x:cx,y:cy,s});
+  if(i>=n){ // a road still closed
+    const nx=i===n,cst=UP.plots.c[S.up.plots],ok=nx&&S.cash>=cst;
+    c.save();c.setLineDash([8,7]);c.strokeStyle=nx?INK:'rgba(28,38,24,.32)';c.lineWidth=2;wpath(c,pts,sd,1.2,1);c.stroke();c.restore();
+    if(!nx){hand(c,'?',cx,cy,s*.3,'rgba(28,38,24,.32)');return}
+    if(ok&&!RM){const pr=(T*1.2)%1;c.strokeStyle=`rgba(232,180,40,${1-pr})`;c.lineWidth=4;wpath(c,rectPts(fx0-pr*8,fy0-pr*8,fw+pr*16,fh+pr*16,4),sd,1.2,1);c.stroke()}
+    c.save();c.globalAlpha=.35;c.strokeStyle='#8a8478';c.lineWidth=s*.07;wpath(c,rp,sd+2,.6);c.stroke();c.restore();
+    // a barrier across it
+    c.save();c.translate(cx,cy-s*.06);c.rotate(-.04);const bw=s*.7,bh=s*.13;
+    for(const lx of [-bw*.4,bw*.4])ln([[lx,0],[lx,s*.2]],sd+3+lx,2.4,INK,.2);
+    c.fillStyle=ok?GOLD:'#f4f4f0';wpath(c,rectPts(-bw/2,-bh/2,bw,bh,3),sd+5,1,1);c.fill();c.save();wpath(c,rectPts(-bw/2,-bh/2,bw,bh,3),sd+5,1,1);c.clip();c.fillStyle=RED;for(let j=-1;j<8;j++){c.beginPath();c.moveTo(-bw/2+j*bw/7,bh/2);c.lineTo(-bw/2+(j+.5)*bw/7,bh/2);c.lineTo(-bw/2+(j+1)*bw/7,-bh/2);c.lineTo(-bw/2+(j+.5)*bw/7,-bh/2);c.fill()}c.restore();
+    c.lineWidth=2.2;c.strokeStyle=INK;wpath(c,rectPts(-bw/2,-bh/2,bw,bh,3),sd+5,1,1);c.stroke();c.restore();
+    hand(c,'ROAD CLOSED',cx,cy-s*.3,F(.125),RED,-.04);hand(c,tiny(cst),cx,cy+s*.17,F(.17),INK,-.04);
+    hand(c,ok?'tap to open':RUNS[i],cx,cy+s*.36,F(.125),ok?GREEN:INK,-.03);
+    return;
+  }
+  const live=p.s===1||p.s===2,dead=p.s===3,nd=p.s===1&&p.nd,rb=p.s===1?p.rb|0:0,st=STR[p.k]||STR[0];
+  // the square of map
+  if(dots){c.save();c.translate(5,6);wpath(c,pts,sd,1.2,1);c.fillStyle=dots;c.fill();c.restore()}
+  c.save();c.translate(MX*1.4,MY*1.4);wpath(c,pts,sd,1.2,1);c.fillStyle=['#d9e2b4','#e6dcae','#d3dcc0','#e9d9b0','#e2cfa0','#d6dfc4'][i%6];c.fill();c.restore();
+  c.save();wpath(c,pts,sd,1.2,1);c.clip();
+  // contour lines, and a river on some
+  c.strokeStyle='rgba(150,110,60,.3)';c.lineWidth=1;for(let j=0;j<3;j++){const ox=fx0+fw*(.25+((i*31+j*47)%50)/100),oy=fy0+fh*(.3+((i*17+j*29)%50)/100);for(let r=1;r<=3;r++){c.beginPath();c.ellipse(ox,oy,s*.05*r*(1+j*.3),s*.035*r,(i+j)*.6,0,TAU);c.stroke()}}
+  if(i%2){c.strokeStyle='rgba(44,75,156,.4)';c.lineWidth=s*.035;c.beginPath();c.moveTo(fx0,fy0+fh*.2);c.bezierCurveTo(fx0+fw*.3,fy0+fh*.5,fx0+fw*.5,fy0+fh*.1,fx0+fw*.62,fy0+fh*.62);c.bezierCurveTo(fx0+fw*.7,fy0+fh*.9,fx0+fw*.9,fy0+fh*.8,fx0+fw,fy0+fh*.95);c.stroke()}
+  for(let j=0;j<4;j++){const tx=fx0+fw*(.08+((i*23+j*41)%84)/100),ty=fy0+fh*(.4+((i*13+j*37)%50)/100);if(Math.abs(tx-cx)<s*.1)continue;c.fillStyle='rgba(46,138,74,.55)';c.beginPath();c.moveTo(tx,ty-s*.05);c.lineTo(tx+s*.022,ty);c.lineTo(tx-s*.022,ty);c.fill()}
+  c.restore();
+  c.strokeStyle=INK;c.lineWidth=2.2;wpath(c,pts,sd,1.2,1);c.stroke();
+  // the road
+  c.strokeStyle=INK;c.lineWidth=s*.085+2.4;wpath(c,rp,sd+2,.6);c.stroke();c.strokeStyle=dead?'#8a8478':'#a8a294';c.lineWidth=s*.085;wpath(c,rp,sd+2,.6);c.stroke();
+  c.save();c.setLineDash([s*.04,s*.045]);c.lineDashOffset=live&&p.s===1&&!nd&&!rb&&!RM?-T*14:0;c.strokeStyle='#f4eedc';c.lineWidth=1.4;wpath(c,rp,sd+2,.6);c.stroke();c.restore();
+  // the depot, bottom left: a tin shed with a pump
+  {const dx=rp[0][0]-s*.02,dy=rp[0][1]+s*.02;c.save();c.translate(dx,dy);c.scale(k,k);
+    blk([[-11,0],[-11,-11],[-4,-16],[7,-16],[7,0]],'#8a8f96',sd+20,.4,1.5);blk([[-7,0],[-7,-8],[2,-8],[2,0]],'#3a3a36',sd+21,.3,1.1);
+    if(S.up.sprinkler){blk([[9,0],[9,-9],[13,-9],[13,0]],RED,sd+22,.2,1.1);ln([[13,-7],[16,-7],[16,-2]],sd+23,1,INK,.05);for(let j=1;j<S.up.sprinkler;j++)ell(11,-11-j*2.4+2,1.3,1.3,GOLD,.6)}
+    c.restore();
+    if(i===0&&S.keep&&S.keep!=='dennis'&&S.keep!=='goat')drawKeep(dx-s*.02,dy-s*.17,s/115);
+    if(i===0&&S.keep==='goat'){c.save();c.translate(dx+s*.16,dy+s*.06);c.scale(s/160,s/160);goatArt(0);c.restore()}}
+  // the town, top right
+  {const e=rp[rp.length-1],tx=e[0]+s*.01,ty=e[1]-s*.02;c.save();c.translate(tx,ty);c.scale(k,k);
+    const cols=[RED,'#f4eedc',BLUE,GOLD];for(let j=0;j<3;j++){const bx=-9+j*7,bh=7+((i*3+j*5)%6);blk([[bx,0],[bx,-bh],[bx+6,-bh],[bx+6,0]],cols[(i+j)%4],sd+30+j,.3,1.1);c.fillStyle=INK;c.fillRect(bx+1.6,-bh+2,1.4,1.6);c.fillRect(bx+3.6,-bh+2,1.4,1.6)}
+    if(i===5)for(let j=0;j<2;j++)blk([[-14-j*5,0],[-14-j*5,-15-j*4],[-10-j*5,-15-j*4],[-10-j*5,0]],'#8a8f96',sd+34+j,.3,1.1);
+    c.restore();hand(c,TOWNS6[i],fx0+fw*.8,fy0+fh*.43,F(.1),BLUE,-.03)}
+  hand(c,RUNS[i],fx0+fw*.34,fy0+fh*.06,F(.115),INK,-.03);
+  // the truck
+  const tp=p.s===2?roadAt(rp,1):p.s===1?roadAt(rp,p.g):roadAt(rp,0),tk=k*1.25;
+  if(dead){const q=roadAt(rp,.5);c.save();c.translate(q.x+s*.05,q.y+s*.06);c.rotate(.5);c.scale(tk,tk);lorry('#8a8478',sd+40,0,0,0);c.restore()}
+  else{
+    if(rb){const q=roadAt(rp,Math.min(1,p.g+.13));c.save();c.translate(q.x,q.y+s*.035);c.scale(tk,tk);stopArt(rb,sd+60);c.restore()}
+    if(hd.gary&&S.keep==='dennis'&&i===1){c.save();c.translate(tp.x,tp.y+s*.04);c.scale(tk*.42*tp.dx,tk*.42);tractorArt();c.restore()}
+    else{c.save();c.translate(tp.x,tp.y+s*.04);c.scale(tk*tp.dx,tk);lorry(TRUCKC[i],sd+40,p.hot||p.bo>0,S.up.curtains,p.s===1?S.up.lamp:0);c.restore()}
+    if(p.s===0)hand(c,S.cash>=STR[S.sel].cost?'loading...':'no money for a load',cx,fy0+fh*.87,F(.12),S.cash>=STR[S.sel].cost?INK:RED,-.04);
+  }
+  if(p.s===2){c.save();c.setLineDash([9,7]);c.lineDashOffset=RM?0:-T*22;c.strokeStyle=GOLD;c.lineWidth=4;wpath(c,rectPts(cx-s*.5,cy-s*.5,s,s,4),sd+50,1.2,1);c.stroke();c.restore();
+    for(let j=0;j<3;j++){const bx=tp.x-s*.2+j*s*.06,by=tp.y+s*.1;blk([[bx,by],[bx,by-s*.05],[bx+s*.05,by-s*.05],[bx+s*.05,by]],st.bud,sd+52+j,.2,1)}
+    hand(c,'DROP MADE! tap',cx,fy0+fh*.87,F(.14),RED,-.05)}
+  const ty=fy0+fh*.87;
+  if(rb){const br=F(.12),bxx=cx+s*.24,byy=cy+s*.2+(RM?0:Math.sin(T*5+i)*3),pr=RM?0:(T*1.4+i*.3)%1;
+    c.strokeStyle=`rgba(210,59,37,${1-pr})`;c.lineWidth=3;c.beginPath();c.arc(bxx,byy,br+pr*12,0,TAU);c.stroke();
+    c.fillStyle=RED;c.beginPath();c.moveTo(bxx+br,byy);for(let j=1;j<8;j++)c.lineTo(bxx+Math.cos(j*TAU/8)*br,byy+Math.sin(j*TAU/8)*br);c.closePath();c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();
+    hand(c,'STOP',bxx,byy+1,br*.72,'#fff',-.04);
+    hand(c,'tap: '+STOPS[rb].lab,cx,ty,F(.125),RED,-.04)}
+  else if(nd){
+    const br=F(.12),bxx=cx+s*.24,byy=cy+s*.2+(RM?0:Math.sin(T*5+i)*3),pr=RM?0:(T*1.4+i*.3)%1;
+    c.strokeStyle=`rgba(210,59,37,${1-pr})`;c.lineWidth=3;c.beginPath();c.arc(bxx,byy,br+pr*12,0,TAU);c.stroke();
+    c.fillStyle=GOLD;c.beginPath();c.arc(bxx,byy,br,0,TAU);c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();
+    hand(c,hd.ic,bxx,byy+1,br*(hd.ic.length>2?.78:1.1),RED,-.08);
+    hand(c,'tap: '+hd.fix,cx,ty,F(.125),RED,-.04)}
+  if(dead)hand(c,'in a ditch. tap',cx,ty,F(.13),RED,-.04);
+  if(live){
+    const bw2=fw*.74,bx2=cx-bw2/2,by2=fy0+fh-13;
+    c.fillStyle='rgba(244,233,200,.9)';c.fillRect(bx2,by2,bw2,4.5);c.fillRect(bx2,by2+6.5,bw2,4.5);
+    c.fillStyle=p.s===2?GOLD:GREEN;c.fillRect(bx2,by2,bw2*Math.min(1,p.g),4.5);
+    c.fillStyle=RED;c.fillRect(bx2,by2+6.5,bw2*p.w,4.5);
+    c.strokeStyle=INK;c.lineWidth=1.2;c.strokeRect(bx2,by2,bw2,4.5);c.strokeRect(bx2,by2+6.5,bw2,4.5);
+    if(p.s===1&&p.w<.3){const dy=RM?0:Math.sin(T*6)*2,qx=tp.x,qy=tp.y-s*.2+dy,r=Math.max(7,s*.055);
+      blk([[qx-r,qy+r],[qx-r,qy-r*.6],[qx-r*.3,qy-r],[qx+r,qy-r],[qx+r,qy+r]],RED,sd+70,.2,1.4);ln([[qx-r*.5,qy-r*.2],[qx+r*.5,qy+r*.5]],sd+71,1.2,'#fff',.05);ln([[qx+r*.5,qy-r*.2],[qx-r*.5,qy+r*.5]],sd+72,1.2,'#fff',.05);
+      if(!nd&&!rb)hand(c,'on fumes. tap',cx,ty,F(.125),RED,-.04)}
+    if(p.hp<.6)hand(c,'!',fx0+fw*.08,fy0+fh*.3,Math.max(22,s*.22),RED,.1);
+  }
+}
+function drawRouteMap(){
+  if(!GR)return;const{ox,oy,s,cols,rows,x0,x1}=GR,rw=Math.max(9,s*.085);
+  // the main roads between the squares: two lanes and a centre line
+  const path=(pts,sd)=>{c.strokeStyle='#6f6a5e';c.lineWidth=rw+2;wpath(c,pts,sd,1.1);c.stroke();c.strokeStyle='#8f897a';c.lineWidth=rw;wpath(c,pts,sd,1.1);c.stroke();c.save();c.strokeStyle='rgba(244,238,220,.85)';c.lineWidth=1.6;c.setLineDash([10,9]);wpath(c,pts,sd,1.1);c.stroke();c.restore()};
+  for(let q=1;q<cols;q++){const xx=ox+q*s,pts=[];for(let k=0;k<=6;k++)pts.push([xx+Math.sin(k*1.3+q)*2,oy+rows*s*k/6]);path(pts,740+q*9)}
+  for(let r=1;r<rows;r++){const y=oy+r*s,pts=[];for(let k=0;k<=8;k++)pts.push([x0+(x1-x0)*k/8,y+Math.sin(k*1.7+r)*2]);path(pts,700+r*9)}
+  // the dispatcher's hut where the roads cross: a mast, a window, and a voice
+  if(S.up.foreman&&cols>1){const k=s/115,px=ox+s,py=oy+s*Math.min(rows,1)+s*.04;c.save();c.translate(px,py);c.scale(k,k);
+    blk([[-9,0],[-9,-13],[9,-13],[9,0]],'#e9dfc4',77,.3,1.4);blk([[-11,-13],[11,-13],[9,-17],[-9,-17]],RED,78,.2,1.2);blk([[-5,-4],[-5,-10],[5,-10],[5,-4]],'#cfe3ea',79,.2,1);ell(0,-6.6,2.2,2.4,'#c98e5e',.8);
+    ln([[7,-17],[7,-34]],80,1.4,INK,.1);ln([[3,-30],[11,-30]],81,1,INK,.05);ln([[4.4,-26],[9.6,-26]],82,1,INK,.05);
+    if(!RM){const t=(T*.9)%1;c.strokeStyle=`rgba(210,59,37,${1-t})`;c.lineWidth=1.2;c.beginPath();c.arc(7,-34,3+t*9,-2.4,-.7);c.stroke()}c.restore()}
+}
+/* the yard along the bottom: the disguises and the big purchases, next goal shown as a ghost */
+function iceArt(){
+  const sd=3000,on=S.cd&&S.cd.jingFx>0,bob=on&&!RM?Math.sin(T*14)*.8:0;ell(2,1,34,3,TSH,0);
+  c.save();c.translate(0,bob);
+  blk([[-26,-5],[-26,-30],[12,-30],[12,-5]],'#f4f0e6',sd,.4,1.6);blk([[12,-5],[12,-24],[20,-24],[27,-14],[27,-5]],'#f6a5c6',sd+1,.3,1.5);
+  blk([[14,-22],[19.4,-22],[24,-14.4],[14,-14.4]],'#cfe3ea',sd+2,.15,1);
+  blk([[-27,-30],[13,-30],[11,-34],[-25,-34]],PINK,sd+3,.3,1.3);
+  blk([[-21,-12],[-21,-25],[-3,-25],[-3,-12]],'#cfe3ea',sd+4,.2,1.1);for(let k=0;k<4;k++)blk([[-22+k*5,-25],[-17+k*5,-25],[-18+k*5,-21],[-23+k*5,-21]],k%2?'#f4f0e6':PINK,sd+5+k,.1,.7);
+  // the cone on the roof
+  blk([[-9,-34],[-5,-34],[-7,-41]],'#d9b27a',sd+10,.1,1);ell(-7,-43.4,3.6,3.4,'#f4eedc',1.1);ell(-7,-47,2.6,2.4,PINK,1);ell(-6.4,-49.6,.9,.9,RED,.5);
+  lbl('ICES',5,-17.6,6.4,PINK,-.03);
+  c.restore();
+  for(const wx of [-16,18]){ell(wx,-4,5,5,'#2a2a26',1.3);ell(wx,-4,1.8,1.8,'#f4f0e6',.6)}
+  if(on&&!RM)for(let k=0;k<3;k++){const t=(T*1.2+k/3)%1;lbl('♪',22+t*14,-38-t*16+Math.sin(T*5+k)*2,9,k%2?PINK:BLUE)}
+}
+function hearseArt(){
+  const sd=3040;ell(0,1,38,3,TSH,0);
+  blk([[-34,-4],[-34,-17],[-24,-26],[10,-26],[16,-17],[33,-15],[35,-4]],'#1c1c1c',sd,.4,1.6);
+  blk([[-22,-15],[-22,-23],[8,-23],[12,-15]],'#cfe3ea',sd+1,.2,1);
+  // lace curtains and a wreath
+  c.fillStyle='#f4eedc';for(const wx of [-22,3]){c.beginPath();c.moveTo(wx,-23);c.quadraticCurveTo(wx+4,-19,wx+1,-15);c.lineTo(wx,-15);c.fill();c.beginPath();c.moveTo(wx+8,-23);c.quadraticCurveTo(wx+4,-19,wx+8,-15);c.lineTo(wx+9,-15);c.lineTo(wx+9,-23);c.fill()}
+  ell(-7,-19,3.2,3.2,null,1.6);c.strokeStyle=GREEN;c.lineWidth=2;c.beginPath();c.arc(-7,-19,3.2,0,TAU);c.stroke();ell(-7,-22.2,1,1,RED,0);
+  ln([[-34,-11],[34,-10]],sd+3,1,'#c9ccd0',.2);ln([[-26,-26],[-26,-30],[8,-30],[8,-26]],sd+4,1.2,'#c9ccd0',.1);
+  ell(30,-9.6,1.6,1.3,GOLD,.6);
+  for(const wx of [-21,22]){ell(wx,-4,5.2,5.2,'#2a2a26',1.3);ell(wx,-4,2.2,2.2,'#c9ccd0',.6)}
+}
+function busArt(){
+  const sd=3080,on=S.cd&&S.cd.sunFx>0;ell(0,1,38,3,TSH,0);
+  blk([[-34,-4],[-34,-27],[-30,-31],[26,-31],[33,-22],[35,-4]],'#f4f0e6',sd,.4,1.6);
+  blk([[-34,-10],[35,-10],[35,-13],[-34,-13]],BLUE,sd+1,.2,.8);
+  for(let k=0;k<5;k++)blk([[-30+k*10.5,-17],[-30+k*10.5,-26],[-22+k*10.5,-26],[-22+k*10.5,-17]],on?'#f7dc8a':'#cfe3ea',sd+2+k,.15,1);
+  blk([[24,-17],[24,-27],[28,-27],[32,-21],[32,-17]],'#cfe3ea',sd+8,.15,1);
+  ln([[-4,-31],[-4,-43]],sd+9,2.2,'#8a5a34',.05);ln([[-8.4,-39],[.4,-39]],sd+10,2.2,'#8a5a34',.05);
+  if(on&&!RM){c.save();c.globalAlpha=.3+.2*Math.sin(T*3);c.fillStyle=GOLD;c.beginPath();c.arc(-4,-39,9,0,TAU);c.fill();c.restore()}
+  for(const wx of [-22,22]){ell(wx,-4,5.2,5.2,'#2a2a26',1.3);ell(wx,-4,2,2,'#c9ccd0',.6)}
+  lbl('FIRST CHURCH OF THE OPEN ROAD',0,-7,3.5,INK);
+}
+function senatorArt(){
+  const sd=3120,armed=S.cd&&S.cd.armed,wv=RM?0:Math.sin(T*5)*3,skin='#e6b98f',suit='#2c3550';ell(2,1,26,2.6,TSH,0);
+  // the smaller senator, who carries the podium
+  ell(18,-12.6,2.6,2.8,skin,1);blk([[15,-1],[15.6,-10],[20.4,-10],[21,-1]],suit,sd,.2,1.1);ln([[18,-10],[18,-5]],sd+1,1,RED,.03);
+  // the senator
+  blk([[-9,-1],[-8,-18],[-4,-18],[-4.6,-1]],suit,sd+2,.3,1.1);blk([[-4,-1],[-4,-18],[0,-18],[1,-1]],suit,sd+3,.3,1.1);
+  ell(-6.6,-.8,3.4,1.5,'#1c1c1c',.8);ell(-1.6,-.8,3.4,1.5,'#1c1c1c',.8);
+  blk([[-11,-17],[-11.6,-36],[-7,-39],[-1,-39],[3.6,-36],[3,-17]],suit,sd+4,.3,1.3);blk([[-6,-39],[-4,-32],[-2,-39]],'#f4eedc',sd+5,.1,.7);ln([[-4,-36.6],[-4,-25]],sd+6,1.8,RED,.05);
+  ln([[-11,-35],[-16,-27],[-13,-22]],sd+7,2.4,suit,.2);ln([[3,-35],[9,-41+wv*.4],[12,-47+wv]],sd+8,2.4,suit,.2);ell(12.4,-48.6+wv,2.2,2.2,skin,.9);
+  ell(-4,-44.6,5.4,5.8,skin,1.2);blk([[-9.6,-46],[-8,-51.4],[-1,-52.4],[2,-48],[-3,-49.4]],'#d8d8d2',sd+9,.2,1);
+  ell(-6,-45.4,.7,.7,INK,0);ell(-2,-45.4,.7,.7,INK,0);c.beginPath();c.arc(-4,-43.4,3,.15*Math.PI,.85*Math.PI);c.lineWidth=1;c.strokeStyle=INK;c.stroke();c.fillStyle='#fff';c.fill();
+  ell(-9,-33,1.8,1.8,armed?GOLD:RED,.7);
+  // the podium
+  blk([[5,0],[6.4,-22],[19.6,-22],[21,0]],'#8a5a34',sd+10,.3,1.4);blk([[4.4,-22],[21.6,-22],[20.6,-25],[5.4,-25]],'#6a4526',sd+11,.2,1.1);ell(13,-12,4.4,4.4,GOLD,1);star(13,-12,1.3);
+}
+function signArt(){
+  const sd=3160;ell(0,1,30,2.6,TSH,0);
+  for(const lx of [-22,22])ln([[lx,0],[lx,-22]],sd+lx,2.4,'#5b5b56',.1);
+  blk([[-31,-20],[-31,-48],[31,-48],[31,-20]],'#2e7a4a',sd+2,.4,1.6);
+  c.strokeStyle='#f4f4f0';c.lineWidth=1.2;wpath(c,rectPts(-28.6,-45.6,57.2,23.2,3),sd+3,.3,1);c.stroke();
+  // the shield
+  blk([[-24,-42],[-10,-42],[-10,-33],[-17,-27],[-24,-33]],BLUE,sd+4,.2,1.1);blk([[-24,-42],[-10,-42],[-10,-39],[-24,-39]],RED,sd+5,.1,0);lbl('1',-17,-34.4,7,'#fff');
+  lbl('ANYWHERE',10,-39.6,5.6,'#fff');lbl('ALL LANES',10,-33,5,'#fff');lbl('NO STOPS',10,-26.6,5,GOLD);
+  c.fillStyle='#fff';c.beginPath();c.moveTo(27,-40);c.lineTo(27,-36.6);c.lineTo(24.6,-38.2);c.fill();
+}
+const RTE=[iceArt,hearseArt,busArt,senatorArt,signArt];
+function drawRouteTown(){
+  TLAB=[];
+  for(let i=0;i<RTE.length;i++){
+    const own=S.won>i;if(!own&&i!==S.won)continue;
+    const q=townSlot(i);c.save();c.translate(q.x,q.y);c.scale(q.k,q.k);
+    if(!own){c.globalAlpha=.3;RTE[i]();c.globalAlpha=1}else RTE[i]();
+    c.restore();
+    if(own){const [tx,rdy,col]=routeLabel(i);if(rdy&&!RM){const pr=(T*1.2+i*.2)%1;c.strokeStyle=`rgba(232,180,40,${1-pr})`;c.lineWidth=3;c.beginPath();c.ellipse(q.x,q.y-26*q.k,(34+pr*8)*q.k,(34+pr*8)*q.k,0,0,TAU);c.stroke()}
+      TLAB.push([tx,cl(q.x,50,W-50),LS?q.y+5:q.y+12,col])}
+    if(!own)hand(c,'next: '+tiny(GOALS6[i].c),cl(q.x,60,W-60),q.y-(LS?30:58)*q.k-9,15,RED,-.04);
+  }
+}
+/* the cast of the route: the grey sedan, the Diesel Saints, and the hitchhiker */
+function sedanArt(){
+  const sd=3200;ell(0,1,24,2.4,TSH,0);
+  blk([[-22,-3],[-22,-10],[-13,-11],[-9,-18],[8,-18],[13,-11],[22,-9],[22,-3]],'#8a8f96',sd,.4,1.5);
+  blk([[-8,-11],[-6,-16.4],[-.6,-16.4],[-.6,-11]],'#2a2a26',sd+1,.15,.9);blk([[1,-11],[1,-16.4],[6.6,-16.4],[10,-11]],'#2a2a26',sd+2,.15,.9);
+  // two men, sunglasses
+  for(const hx of [-4.4,5]){ell(hx,-13.2,1.9,2.1,'#e6c9a8',.6);ln([[hx-1.6,-13.6],[hx+1.6,-13.6]],sd+3+hx,1.1,INK,.02)}
+  ln([[-12,-18],[-15,-29]],sd+6,1,INK,.1);ln([[-10,-18],[-9,-26]],sd+7,1,INK,.1);
+  ell(20.6,-7,1.4,1.2,GOLD,.5);ln([[-22,-6],[22,-5.6]],sd+8,.7,'rgba(28,38,24,.4)',.1);
+  for(const wx of [-13,13]){ell(wx,-3,4,4,'#2a2a26',1.2);ell(wx,-3,1.5,1.5,'#c9ccd0',.5)}
+  if(!RM&&Math.sin(T*1.7)>.8){c.fillStyle='rgba(255,255,255,.8)';star(6,-15,1.6)}
+}
+function saintsArt(){
+  const sd=3240;
+  for(let k=0;k<3;k++){const ox=(k-1)*14,oy=k===1?-3:0,sc=RM?0:Math.sin(T*16+k*2)*.6;
+    ell(ox-4,oy-2.4,2.6,2.6,'#2a2a26',.9);ell(ox+5,oy-2.4,2.6,2.6,'#2a2a26',.9);ln([[ox-4,oy-3],[ox,oy-7],[ox+5,oy-3]],sd+k,1.5,RED,.1);ln([[ox+3,oy-7],[ox+6,oy-10+sc]],sd+3+k,1.1,INK,.05);
+    ell(ox-.4,oy-11,3.6,4.6,'#3a3a36',1.1);ln([[ox+1,oy-12],[ox+5,oy-9.4+sc]],sd+6+k,1.4,'#3a3a36',.05);
+    ell(ox,oy-17.6,3.2,3.2,k===1?GOLD:'#2a2a26',1.1);ln([[ox-.6,oy-17.6],[ox+3.2,oy-17.6]],sd+9+k,1.2,'#cfe3ea',.03);
+    if(k===1)blk([[ox-9,oy-4],[ox-9,oy-10],[ox-5,oy-10],[ox-5,oy-4]],RED,sd+12,.1,1)}
+}
+function hitchArt(){
+  const sd=3280,st=RM?0:Math.sin(T*7)*1.6,skin='#c98e5e';ell(0,1,10,2,TSH,0);
+  ln([[-2.4,0+Math.max(0,st)*.5],[-1.6,-13]],sd,2.4,'#3b5a8a',.1);ln([[2.4,0+Math.max(0,-st)*.5],[1.6,-13]],sd+1,2.4,'#3b5a8a',.1);
+  blk([[-5.4,-12],[-6,-27],[6,-27],[5.4,-12]],'#6a8f4e',sd+2,.3,1.3);
+  blk([[-11,-13],[-11,-27],[-5,-28],[-5,-14]],'#8a5a34',sd+3,.3,1.2);ell(-8,-29.4,3.2,2,'#c9b458',.9);
+  ln([[5.4,-25],[11,-22],[13,-27]],sd+4,2.2,skin,.1);ln([[13,-27],[13.6,-30]],sd+5,1.6,skin,.03);
+  ln([[-5,-24],[-2,-17]],sd+6,2.2,skin,.1);blk([[-9,-10],[-9,-18],[6,-19],[6,-11]],'#f4eedc',sd+7,.2,1);lbl('ANYWHERE',-1.6,-14.6,3.1,INK,-.05);
+  ell(0,-32,4.4,4.8,skin,1.2);blk([[-5.6,-33.4],[-4,-38],[4,-38],[5.6,-33.4]],'#c9a66b',sd+8,.2,1);ln([[-7.6,-33.4],[7.6,-33.4]],sd+9,1.6,INK,.1);
+  ell(-1.6,-31.6,.6,.6,INK,0);ell(1.8,-31.6,.6,.6,INK,0);ln([[-1.6,-29.4],[0,-28.8],[1.8,-29.6]],sd+10,.7,INK,.03);
+}
+// road food: a stand by the yard with one burrito that has been under the lamp since spring
+let eatT=0;
+const eatsAt=()=>LS||W>700||!GR||GR.rows<2?volAt():{x:GR.ox+GR.cols*GR.s-GR.s*.07,y:GR.oy+GR.s+GR.s*.1,k:.9};
+function eatsArt(){
+  const hot=eatT>0;
+  blk([[-17,0],[-17,-15],[17,-15],[17,0]],'#e9dfc4',3501,.3,1.5);for(let k=0;k<6;k++)blk([[-18+k*6,-15],[-12+k*6,-15],[-13+k*6,-20],[-19+k*6,-20]],k%2?'#f4eedc':RED,3502+k,.15,.8);
+  blk([[-13,-4],[-13,-12],[13,-12],[13,-4]],'#6a4526',3510,.2,1.1);
+  // the burrito, under its lamp
+  c.save();c.translate(0,-8+(hot&&!RM?Math.sin(T*20)*.6:0));c.rotate(-.12);ell(0,0,7,2.9,'#e6cf9a',1.1);ln([[-3,-2.2],[-2,2.2]],3511,.7,'rgba(28,38,24,.4)',.03);ell(6,0,1.6,2.2,'#6a8f4e',.6);c.restore();
+  ln([[-12,-20],[-12,-33]],3512,1.4,INK,.1);ln([[12,-20],[12,-33]],3513,1.4,INK,.1);blk([[-15,-41],[15,-41],[15,-32],[-15,-32]],GOLD,3514,.3,1.4);lbl('EATS',0,-36.3,6.6,RED);
+  if(!RM&&(hot||S.haze>2))for(let k=0;k<3;k++){const t=(T*.45+k/3)%1;c.fillStyle=`rgba(255,255,255,${.5*(1-t)})`;c.beginPath();c.arc(-4+k*4+Math.sin(T+k*2)*2,-13-t*12,1.3+t*2.2,0,TAU);c.fill()}
+}
+function drawRouteGear(){
+  for(const [tx,lx,ly,col] of TLAB)hand(c,tx,lx,ly,15,col,-.03);
+  if(ROAD&&!LS){const k=PK()*.9,span=W+200*k,px=(T*6)%span-100*k;DEN.x=px;DEN.y=GY+3;DEN.k=k;DEN.lap=Math.floor(T*6/span);if(DEN.used!==DEN.lap&&!RM){const pr=(T*1.2)%1;c.strokeStyle=`rgba(232,180,40,${1-pr})`;c.lineWidth=3;c.beginPath();c.arc(px,GY-20*k,26*k+pr*10,0,TAU);c.stroke()}
+    c.save();c.translate(px,GY+3);c.scale(k,k);hitchArt();c.restore()}
+  if(eatT>0)eatT=Math.max(0,eatT-1/60);
+  {const v=eatsAt();c.save();c.translate(v.x,v.y);c.scale(v.k*.92,v.k*.92);eatsArt();c.restore();
+    if(S.nugs>0&&S.haze<3&&!RM&&!S.learn.r_eat){const pr=(T*1.2)%1;c.strokeStyle=`rgba(232,180,40,${1-pr})`;c.lineWidth=3;c.beginPath();c.arc(v.x,v.y-22*v.k,(26+pr*8)*v.k,0,TAU);c.stroke()}}
+  const k=G[0]?cl(G[0].s/135,.75,1.5):1;
+  if(RAT){c.save();c.translate(RAT.x,RAT.y);c.scale(k*1.1*(RAT.dir<0?-1:1),k*1.1);saintsArt();c.restore();
+    if(!RAT.leave){const pr=RM?0:(T*1.4)%1;c.strokeStyle=`rgba(232,180,40,${1-pr})`;c.lineWidth=3;c.beginPath();c.arc(RAT.x,RAT.y-9*k,28*k+pr*10,0,TAU);c.stroke();hand(c,'TAP x'+RAT.hp,RAT.x,RAT.y-38*k,16,RED,-.06)}}
+  if(AUD){AUD.k=k;c.save();c.translate(AUD.x,AUD.y);c.scale(k*(AUD.dir<0?-1:1),k);sedanArt();c.restore();
+    if(AUD.st<2){const pr=RM?0:(T*1.2)%1;c.strokeStyle=`rgba(232,180,40,${1-pr})`;c.lineWidth=3;c.beginPath();c.arc(AUD.x,AUD.y-12*k,30*k+pr*10,0,TAU);c.stroke();
+      hand(c,'bribe '+tiny(sedCost()),cl(AUD.x,50,W-50),AUD.y-40*k,15,RED,-.04)}}
+  if(TRK&&S.up.truck){ // the bagman: brown suit, brown hat, brown bag
+    const kk=Math.max(1,GR?GR.s/150:1),st=TRK.tgt>=0&&!RM?Math.sin(T*12)*2:0;c.save();c.translate(TRK.x,TRK.y);c.scale(kk*TRK.dir,kk);
+    ln([[-2,0+Math.max(0,st)*.4],[-1.4,-9]],505,2.2,'#6a4526',.1);ln([[2,0+Math.max(0,-st)*.4],[1.4,-9]],506,2.2,'#6a4526',.1);
+    blk([[-4.6,-8],[-5,-20],[5,-20],[4.6,-8]],'#8a5a34',507,.3,1.3);ln([[4.6,-18],[8,-11]],508,2,'#8a5a34',.1);blk([[5,-6],[5,-12],[13,-12],[13,-6]],'#6a4526',509,.2,1.2);ln([[7.6,-12],[7.6,-13.6],[10.4,-13.6],[10.4,-12]],510,.9,INK,.03);
+    ell(0,-24,3.8,4,'#e6b98f',1.1);blk([[-4.6,-25.4],[-3.4,-30],[3.4,-30],[4.6,-25.4]],'#6a4526',511,.2,1);ln([[-6.6,-25.4],[6.6,-25.4]],512,1.6,INK,.1);
+    c.restore();
+  }
+  if(S.up.zapper){ // toads on the payroll, on a milestone
+    const kk=W>700?1.5:1.05,pf=RM?0:Math.max(0,Math.sin(T*1.7))*1.6;c.save();c.translate(ZX,ZY);c.scale(kk,kk);
+    blk([[-8,22],[-8,6],[-4,2],[4,2],[8,6],[8,22]],'#d3ccba',330,.3,1.3);lbl('9',0,14,8,INK);
+    for(let j=0;j<Math.min(3,S.up.zapper);j++){const tx=-5+j*5,ty=1-(j%2)*1.4;ell(tx,ty-2.6,3.2+pf*(j===1?.3:0),2.6,'#6a8f4e',1);ell(tx-1.4,ty-5,1,1,GOLD,.5);ell(tx+1.4,ty-5,1,1,GOLD,.5);if(j===1)ell(tx,ty-1,2+pf,1.4,'#b9d66a',.6)}
+    c.restore();
+  }
+}
+// the horizon: mesas, a billboard, telephone poles, and something with a blue light a long way off
+function wallRoute(){
+  const x0=FX,x1=FX+FW,y1=FT+FH,k=FH/64;
+  const mesa=(u,w,h,col,sd)=>{const px=x0+FW*u,bw=FH*w;blk([[px-bw,y1],[px-bw*.82,y1-FH*h],[px-bw*.5,y1-FH*h*1.06],[px+bw*.6,y1-FH*h],[px+bw*.8,y1-FH*h*.6],[px+bw*1.1,y1]],col,sd,.6,1.4)};
+  mesa(.12,1.1,.62,'#d9a078',3600);mesa(.46,1.5,.48,'#e2b48c',3601);mesa(.86,1,.7,'#cf9068',3602);
+  c.strokeStyle='rgba(28,38,24,.25)';c.lineWidth=1;c.beginPath();for(const u of [.12,.46,.86])for(let j=-2;j<=2;j++){const px=x0+FW*u+j*FH*.24;c.moveTo(px,y1-FH*.42);c.lineTo(px+2,y1-FH*.12)}c.stroke();
+  // the far road, with one car on it that might be anybody
+  blk([[x0,y1],[x0,y1-FH*.16],[x1,y1-FH*.2],[x1,y1]],'#c9bfa0',3610,.5,1.2);
+  c.save();c.setLineDash([9,8]);c.strokeStyle='rgba(244,238,220,.9)';c.lineWidth=1.4;c.beginPath();c.moveTo(x0,y1-FH*.085);c.lineTo(x1,y1-FH*.1);c.stroke();c.restore();
+  {const span=FW+60,px=x0+((T*9)%span)-30,py=y1-FH*.12;blk([[px-7*k,py],[px-7*k,py-3*k],[px-3*k,py-5.4*k],[px+3*k,py-5.4*k],[px+7*k,py-3*k],[px+7*k,py]],'#8a8f96',3611,.2,1);if(S.para>50&&(RM||Math.sin(T*10)>0))ell(px,py-6.4*k,1.4*k,1.2*k,BLUE,.5)}
+  // a billboard
+  {const bx=x0+FW*.3,by=y1-FH*.2;ln([[bx-12*k,by],[bx-12*k,by-12*k]],3620,1.6,'#6b4a2a',.1);ln([[bx+12*k,by],[bx+12*k,by-12*k]],3621,1.6,'#6b4a2a',.1);
+    blk([[bx-20*k,by-11*k],[bx-20*k,by-27*k],[bx+20*k,by-27*k],[bx+20*k,by-11*k]],'#f4eedc',3622,.4,1.4);lbl('PICKETT\'S',bx,by-22.6*k,5.4*k,GREEN);lbl('PICKLES',bx,by-16.6*k,6.4*k,RED);
+    peep(bx+14*k,by-14*k,3,1.4*k)}
+  // poles
+  const np=Math.max(3,Math.round(FW/190)),pw=FW/np,ty=FT+FH*.2;
+  for(let i=0;i<=np;i++){const px=x0+i*pw;if(i<np){c.strokeStyle=INK;c.lineWidth=1;c.beginPath();c.moveTo(px,ty);c.quadraticCurveTo(px+pw/2,ty+FH*.16,px+pw,ty);c.stroke()}
+    ln([[px,y1-FH*.16],[px,FT+4]],3630+i,2,'#6b4a2a',.2);ln([[px-6,ty],[px+6,ty]],3650+i,1.8,'#6b4a2a',.1)}
+  ln([[x0,y1],[x1,y1]],3603,1.8,INK,.5);
+}
 /* Velma, who runs the county fair. She has an offer, and she is patient */
 function velmaFig(){
   const sd=2040,skin='#c98e5e',sw=RM?0:Math.sin(T*1.6)*.8;
@@ -3173,7 +3657,7 @@ function update(dt){
     const p=S.plots[i];if(S.ch)farmTick(i,p,dt);if(p.s!==1&&p.s!==2)continue;growing++;
     if(p.s===1){
       p.w=Math.max(0,p.w-dt/(S.ch?45:20)*(.7+.3*DF()));
-      p.g+=dt/STR[p.k].time*(p.w>0?1:.15)*lamp*hz*(won(6)?1.3:1)*(won(9)||cwon(4)?2:1)*(S.ch&&S.cd&&S.cd.rainFx>0?3:1)*(!S.ch&&i>=16?2:1)*(S.ch&&p.nd?0:1)*(S.ch&&S.keep==='radio'?1.25:1)*(S.ch&&p.bo>0?2:1)*(S.ch===4?(lit(i)?2:1)*(p.fl?1.6:1):1);if(p.bo>0)p.bo=Math.max(0,p.bo-dt);
+      p.g+=dt/STR[p.k].time*(p.w>0?1:.15)*lamp*hz*(won(6)?1.3:1)*(won(9)||cwon(4)?2:1)*(S.ch&&S.cd&&S.cd.rainFx>0?3:1)*(!S.ch&&i>=16?2:1)*(S.ch&&p.nd?0:1)*(S.ch&&S.keep==='radio'?1.25:1)*(S.ch&&p.bo>0?2:1)*(S.ch===4?(lit(i)?2:1)*(p.fl?1.6:1):1)*(S.ch===5?(p.rb?0:1)*(S.cd&&S.cd.jingFx>0?2:1):1);if(p.bo>0)p.bo=Math.max(0,p.bo-dt);
       if(p.w<=0)p.hp-=dt*(S.ch?.01:.02);
       if(S.up.lamp&&Math.random()<dt*.14*S.up.lamp){const g=G[i];if(g)parts.push({x:g.x+R(-g.s*.42,g.s*.42),y:g.y-g.s*.36,vx:R(-4,4),vy:-22,life:.7,col:GOLD,r:R(1.6,2.4),rot:R(0,TAU),vr:R(-4,4)})}
       if(S.up.sprinkler&&p.w<.3&&Math.random()<dt*.3*S.up.sprinkler){p.w=1;const g=G[i];if(g)burst(g.x,g.y,BLUE,10,100)}
@@ -3230,7 +3714,8 @@ function update(dt){
   if(S.up.zapper){zapT-=dt;if(zapT<=0){zapT=8/S.up.zapper;const real=bugs.filter(b=>b.type!=='g'&&b.x>0&&b.x<W&&b.y>0&&b.y<H);if(real.length){const b=pick(real);{const o=zapAt();zaps.push(S.ch?{x1:ZX,y1:ZY-14,x2:b.x,y2:b.y,life:.3}:{x1:o.x-11*o.m*o.k,y1:o.y-13.5*o.k,x2:b.x,y2:b.y,life:.3})};squish(b);sfx.zap();lastSq=0}}}
   // events
   visTick(dt);cowTick(dt);
-  if(S.ch===4){truckTick(dt);tentTick(dt)}
+  if(S.ch===5){truckTick(dt);routeTick(dt)}
+  else if(S.ch===4){truckTick(dt);tentTick(dt)}
   else if(S.ch===3){truckTick(dt);worksTick(dt)}
   else if(S.ch===2){truckTick(dt);midTick(dt)}
   else if(S.ch){truckTick(dt);dusterTick(dt);townTick(dt);if(S.sky>0)S.sky-=dt}
@@ -3258,6 +3743,7 @@ MSG.works=["Bandit washed a whole bale. It is drying again. He is washing it aga
 MSG.velma=["Velma, from her tent: 'Sell it all, sugar. Dirt never loved anybody back.'","Velma says a fair is a farm that got up and walked.","Velma: 'Six stands, a new town every year, and nobody ever taxed a goldfish.'","Velma dealt you a card. It says RUN OFF WITH THE FAIR in gold.","Velma: 'Tickets out the front, bags out the back. I did not say that.'","Velma is packing a trunk very slowly, where you can see.","Velma: 'No twister ever caught a fair. We are gone by Tuesday, every Tuesday.'","Velma left the keys to the Ferris wheel on your fence post. Then took them back. Then winked."];
 MSG.midway=["Spud won a goldfish at his own stand. He is not allowed to play.","The duck pond has more ducks than yesterday. Nobody bought ducks.","Velma says it will rain. It is raining. She charged for that.","A kid threw a ring on a bottle. The whole midway went quiet.","Roxy has eaten a funnel cake the size of a hubcap. Twice.","The Strongman bell rang by itself at three in the morning.","Big Sal's show is two towns over. You can hear his calliope from here.","The haunted house is haunted now. Nobody is charging extra.","The corn dogs are watching you. That is just how corn dogs look.","Marge has a waiting list of people she wants to fight.","Someone left a giant teddy bear by the gate. It is not a teddy bear.","Lou says the Tilt-a-Whirl talks to her at the top.","The sawdust smells like money and popcorn and something else.","Duke told a deputy the bags are pillows. The deputy wants a pillow.","Popcorn Pete has never once sold popcorn.","The town band played your bassline. Badly. On purpose.","Your old farm sent a postcard. The county misses you. The goat does not.","The road is long and every town has the same sheriff hat."];
 MSG.tent=["Your teeth are glowing. So are everybody else's. Nobody is smiling.","There is lint on everything. Under these tubes the lint is stars.","Wick says the mushrooms are listening. The mushrooms have not denied it.","Something outside the lamp just blinked. One eye at a time.","The goat walked through. In this light it wears its skeleton on the outside.","A stain on the canvas glows in the shape of the county. You miss the county.","It is 3 A.M. It was 3 A.M. an hour ago.","Velma, through the canvas: 'Do not look straight at the tubes, sugar.'","Your white shirt is the brightest thing in here. You are not wearing a white shirt.","Luma has painted a door on the tent wall. Pip will not go near it.","Somebody dropped a tonic water. It is the best lamp in the tent.","Opal's shadow left early. Opal is still here."];
+MSG.route=["Lou has rated every pie on Route 9. They are all a nine.","A billboard says YOU ARE BEING WATCHED. Smaller print: by billboards.","The CB radio is all static, and the static knows your name.","Trixie is doing nine miles an hour. She says the road is doing the rest.","A tumbleweed overtook the truck. It indicated first.","The map has a town on it called Here. You have never managed to arrive.","Somebody wrote WASH ME on the hearse. Nobody will own up.","The weigh station weighed itself and has closed for the day.","Big Mo has started a feud with a toll booth two states over. It is going well.","A trooper waved. The truck waved back. Nobody is sure how.","The grey sedan sent a postcard: 'thinking of you'.","Hank reports a police car. It was a cow. Hank is not convinced."];
 const said={};function fresh1(k){const all=MSG[k];let left=all.filter(m=>!said[m]);if(!left.length){for(const m of all)delete said[m];left=all}const m=pick(left);said[m]=1;return m}
 function weird(night){
   if(night>.6&&Math.random()<.3&&S.scare<=0){for(let i=0;i<8;i++)spawnBug();toast('THE SWARM IS HERE. Squish fast.','w');sfx.creep();return}
@@ -3734,7 +4220,7 @@ function scareArt(){
 }
 
 /* each chapter has its own skyline along the top, where the patch has its fence */
-function drawSkyline(){S.ch===4?wallTent():S.ch===3?wallWorks():S.ch===2?wallMidway():S.ch===1?wallCounty():drawFence()}
+function drawSkyline(){S.ch===5?wallRoute():S.ch===4?wallTent():S.ch===3?wallWorks():S.ch===2?wallMidway():S.ch===1?wallCounty():drawFence()}
 // two eyes in a dark hole: the same joke as the fence's knot holes
 function peep(px,py,i,r=1.8){if(S.para>50&&Math.sin(T*.9+i)<.93){c.fillStyle=GOLD;for(const d of [-r*1.5,r*1.5]){c.beginPath();c.arc(px+d+Math.sin(T*.6+i)*1.1,py,r,0,TAU);c.fill()}}}
 // the county: low hills in crop rows, a far barn, a windmill, and crows on the telephone wire
@@ -3838,7 +4324,7 @@ function drawField(){
   }
   if(ROAD)drawRoad();
   if(!SIDE)drawSkyline();
-  if(S.ch===4){drawTent();drawTentTown()}else if(S.ch===3){drawWorks();drawWorksTown()}else if(S.ch===2){drawMidway();drawMidTown()}else if(S.ch){drawRoads();drawTown();drawVelma()}
+  if(S.ch===5){drawRouteMap();drawRouteTown()}else if(S.ch===4){drawTent();drawTentTown()}else if(S.ch===3){drawWorks();drawWorksTown()}else if(S.ch===2){drawMidway();drawMidTown()}else if(S.ch){drawRoads();drawTown();drawVelma()}
   drawStakes();
   if(won(3))drawVan(1);else if(S.para>55&&S.ch!==4)drawVan(Math.min(1,(S.para-55)/25));
   if(won(2))drawGary();
@@ -3847,7 +4333,7 @@ function drawField(){
   for(let i=0;i<n;i++){
     const g=G[i],p=S.plots[i];if(!g)continue;
     const wob=h>30&&!RM?Math.sin(T*2+i)*h*.04:0;
-    S.ch===4?drawBed(i,g,p,wob):S.ch===3?drawRoom(i,g,p,wob):S.ch===2?drawStand(i,g,p,wob):S.ch?drawFarm(i,g,p,wob):drawPlot(i,g,p,wob);
+    S.ch===5?drawRun(i,g,p,wob):S.ch===4?drawBed(i,g,p,wob):S.ch===3?drawRoom(i,g,p,wob):S.ch===2?drawStand(i,g,p,wob):S.ch?drawFarm(i,g,p,wob):drawPlot(i,g,p,wob);
     if(S.ch&&p.bo>0&&p.s===1&&!p.nd)hand(c,'2x speed '+Math.ceil(p.bo)+'s',g.x,g.y+wob+g.s*.26,Math.max(15,g.s*.13),RED,-.04);
   }
   // haze: the plates slip and the page prints twice
@@ -3856,7 +4342,7 @@ function drawField(){
     c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation=UV?'lighter':'multiply';c.globalAlpha=Math.min(.38,(h-25)/130)*(UV?.6:1);
     c.drawImage(fc,Math.cos(T*.7)*o*DPR,Math.sin(T*.9)*o*DPR);c.restore();
   }
-  const gear=S.ch===4?drawTentGear:S.ch===3?drawWorksGear:S.ch===2?drawMidGear:S.ch?drawCountyGear:drawGear;
+  const gear=S.ch===5?drawRouteGear:S.ch===4?drawTentGear:S.ch===3?drawWorksGear:S.ch===2?drawMidGear:S.ch?drawCountyGear:drawGear;
   if(night<=0){drawCow();gear();if(S.ch===4)tentDark();drawVisitors();drawGraf()}
   if(night>0){
     c.save();c.globalCompositeOperation='multiply';c.fillStyle=`rgba(118,130,196,${night*.55})`;c.fillRect(0,0,W,H);c.restore();
@@ -4103,7 +4589,7 @@ function loop(now){
 function load(d){
   let src=d&&d.S?d.S:null;
   if(!src){try{src=JSON.parse(localStorage.getItem(SAVEK())||'null')}catch(e){}}
-  if(src&&typeof src==='object'){const f=fresh();S=Object.assign(f,src);S.up=Object.assign(f.up,src.up||{});if(!Array.isArray(S.plots))S.plots=f.plots;while(S.plots.length<18)S.plots.push({s:0,k:0,g:0,w:0,hp:1});S.won=cl(S.won|0,0,9999);S.ch=[1,2,3,4].includes(S.ch)?S.ch:0;if(S.ch===1&&!WORKS_READY)delete S.exp;S.town=(S.town|0)%6;if(!(S.f2>=0))S.f2=0;if(!Array.isArray(S.gum))S.gum=[];cds();if(S.nugs>0)S.tip=1}
+  if(src&&typeof src==='object'){const f=fresh();S=Object.assign(f,src);S.up=Object.assign(f.up,src.up||{});if(!Array.isArray(S.plots))S.plots=f.plots;while(S.plots.length<18)S.plots.push({s:0,k:0,g:0,w:0,hp:1});S.won=cl(S.won|0,0,9999);S.ch=[1,2,3,4,5].includes(S.ch)?S.ch:0;if(S.ch===1&&!WORKS_READY)delete S.exp;S.town=(S.town|0)%6;if(!(S.f2>=0))S.f2=0;if(!Array.isArray(S.gum))S.gum=[];cds();if(S.nugs>0)S.tip=1}
   setCh();
 }
 function start(d){
@@ -4119,7 +4605,7 @@ addEventListener('resize',resize);
 window.visualViewport?.addEventListener('resize',()=>{if(innerWidth!==W||innerHeight!==H)resize()});
 screen.orientation?.addEventListener?.('change',()=>setTimeout(resize,60));
 /* ---------- menus ---------- */
-const OVS=['start','shop','pause','settings','win','lesson','sale','beta','silo','velma'];
+const OVS=['start','shop','pause','settings','win','lesson','sale','beta','silo','velma','stop'];
 // teach to enjoy: every button explains itself the first time, and the top bar explains itself whenever it is tapped
 const LESSON={
   seeds:{t:'Seeds',p:'This picks what you plant next. Each tap moves on to the next kind you own, and shows its price. Dearer seeds take longer to grow but give more nugs, worth more. Unlock new kinds in the Shed.',ok:'Got it'},
@@ -4162,6 +4648,13 @@ const LESSON5={
   stash:{t:'Stash',p:'Caps you have picked and not yet sold. The small print counts down to the next bulk bonus. The bigger the stash, the faster Paranoia climbs.',ok:'Got it'},
   day:{t:'3 A.M.',p:'It is always 3 A.M. in here. There is no winter and no summer, only the tubes. The nights are still counted, so you know how long you have been inside.',ok:'Got it'},
   para:{t:'Paranoia',p:'Rises while you hold caps, when you are hazy, and fast while the fire marshal shines his torch on a bed. If it fills, he comes back with the big torch and your caps are gone. Selling, Snacks, an envelope and Blackout drapes bring it down.',ok:'Got it'}
+};
+const LESSON6={
+  seeds:{t:'Loads',p:'This picks what goes on every truck next. Each tap moves on to the next kind you own and shows what one load costs. Dearer loads take a longer road and make drops worth far more. Unlock new kinds in the Shed.',ok:'Got it'},
+  sample:{t:'Road food',p:'Something from the EATS stand by the yard. It lands at once and you never know what you will get: pie settles the nerves, jerky hits harder. Good: trucks drive up to twice as fast. Bad: the map melts and the numbers lie. Snacks in the Shed clear it.',ok:'Eat something',no:'Not now'},
+  shed:{t:'The Shed',p:'Spend your suitcase here. Gear makes the route run itself, Seeds unlocks better loads, and Deals holds your next disguise. Time stops while you shop.',ok:'Open the Shed'},
+  stash:{t:'Stash',p:'Drops your trucks have made and you have not yet sold. The small print counts down to the next bulk bonus. The bigger the stash, the faster Paranoia climbs.',ok:'Got it'},
+  para:{t:'Paranoia',p:'Rises while you hold drops, in winter, when you are hazy, while a truck sits at a trooper checkpoint, and fast while the grey sedan watches a run. If it fills, the feds knock and your drops are gone. Selling, Snacks, envelopes and Tinted windows bring it down.',ok:'Got it'}
 };
 let lesGo=null;
 function lesson(k,go){
@@ -4243,6 +4736,15 @@ const TOUR5=[
   {el:'bShop',t:'The Shed',p:'More beds, bigger tubes for your lamp, better spawn, and the big machines.'},
   {el:'hud',t:'Being watched',p:'Lookers come to beds in the dark: swing the lamp onto them. The fire marshal comes with a white torch: tap him to slip him an envelope.'}
 ];
+const TOUR6=[
+  {el:'field',t:'The Route',p:'Six roads on one map. One is open. Tap a ROAD CLOSED barrier to open the next with your suitcase money.'},
+  {el:'farm0',t:'Your driver',p:'Lou loads up and drives to town by himself. Tap the run when the truck is on fumes, when Lou slips up, and when the drop is made.'},
+  {el:'farm0',t:'Roadblocks',p:'Sooner or later a truck meets a trooper, a gang or a weigh station, and stops. Tap the run and choose: bribe, detour, or run it.'},
+  {el:'bSeed',t:'Loads',p:'Picks what goes on the trucks. Each load comes out of your cash.'},
+  {el:'bSample',t:'Road food',p:'Sampling is road food here. It lands at once, and no two are the same.'},
+  {el:'bShop',t:'The Shed',p:'More roads, a dispatcher, bigger engines, better loads, and the disguises that get waved through.'},
+  {el:'hud',t:'Being watched',p:'A grey sedan parks on a run and watches it: tap it to pass an envelope in. The Diesel Saints siphon your fuel: tap them four times.'}
+];
 let TOUR=TOUR1;
 const HOW0=['howA','howS','howL','howF'].map(id=>$(id).innerHTML);
 const HOW2=['You sold the farm. The county is six farms on one road, and somebody is watching all of them.','"buy the next one." &nbsp;Unc.',
@@ -4257,23 +4759,30 @@ const HOW4=['The twister took the fields. What is left is an old cannery, six dr
 const HOW5=['You stepped through the flap at the back of Velma\'s tent. Six trays, one purple lamp, and it is always 3 A.M.','"keep it in the dark." &nbsp;Velma',
   '<li><b>Tap anywhere</b> to swing your <b>lamp</b>. Beds in its light grow <b>twice as fast</b>.</li><li>The crew grows by itself. <b>Tap a bed</b> to mist it, to sort out its grower, and to <b>pick</b> when the caps glow.</li><li>One load of spawn gives <b>three flushes</b>. Only the first costs money.</li><li><b>Sell caps</b> for cash. 10, 20 or 40 at once pays extra.</li><li><b>Lookers</b> come to dark beds: light them up. Tap the <b>fire marshal</b> to bribe him.</li><li><b>Sample</b> is mushroom tea. Save <b>$4 trillion</b> for the UV cannon.</li>',
   'The <b>top bar</b> shows cash, caps, the night, Haze, Paranoia and your goal. Messages get sprayed on the tent wall. Tap one to wipe it off.'];
-function howFill(){$('howT').textContent=['Hazy Acres','The County','The Midway','The Works','The Blacklight Tent','The Route'][S.ch];['howA','howS','howL','howF'].forEach((id,i)=>$(id).innerHTML=[HOW0,HOW2,HOW3,HOW4,HOW5][S.ch][i])}
+const HOW6=['The rails ended at a truck depot. Six roads, a yard of trucks, and somebody on every road with a hand out.','"keep it under the limit." &nbsp;Lou',
+  '<li>Drivers <b>load and drive</b> by themselves. Each load is paid from your cash.</li><li><b>Tap a run</b> to fill up a truck, to sort out its driver, and to bring in the <b>drops</b> when it reaches town.</li><li>At a <b>roadblock</b> the truck stops. Tap and choose: <b>bribe</b>, <b>detour</b>, or <b>run it</b> for a hot run.</li><li><b>Sell drops</b> for cash. 10, 20 or 40 at once pays extra.</li><li>Tap the <b>grey sedan</b> to bribe it. Tap the <b>Diesel Saints</b> to chase them off.</li><li><b>Sample</b> is road food. Save <b>$80 trillion</b> for the ice cream truck.</li>',
+  'The <b>top bar</b> shows cash, drops, the week, Haze, Paranoia and your goal. Messages get sprayed along the horizon. Tap one to wipe it off.'];
+function howFill(){$('howT').textContent=['Hazy Acres','The County','The Midway','The Works','The Blacklight Tent','The Route'][S.ch];['howA','howS','howL','howF'].forEach((id,i)=>$(id).innerHTML=[HOW0,HOW2,HOW3,HOW4,HOW5,HOW6][S.ch][i])}
 // swap the tables when the chapter changes: seeds, goals, gear, the tour and a few labels
 function setCh(){
-  const k=S.ch;STR=[STR1,STR2,STR3,STR4,STR5,STR6][k];GOALS=[GOALS1,GOALS2,GOALS3,GOALS4,GOALS5,GOALS6][k];UP=[UP1,UP2,UP3,UP4,UP5,UP6][k];TOUR=[TOUR1,TOUR2,TOUR3,TOUR4,TOUR5][k];
+  const k=S.ch;STR=[STR1,STR2,STR3,STR4,STR5,STR6][k];GOALS=[GOALS1,GOALS2,GOALS3,GOALS4,GOALS5,GOALS6][k];UP=[UP1,UP2,UP3,UP4,UP5,UP6][k];TOUR=[TOUR1,TOUR2,TOUR3,TOUR4,TOUR5,TOUR6][k];
   if(S.sel>=STR.length)S.sel=0;S.unl=S.unl.filter(i=>i<STR.length);if(!S.unl.length)S.unl=[0];
   for(const id of ['closeShop','pResume'])$(id).textContent=BACK();
-  fc.setAttribute('aria-label',k===4?'The blacklight tent. Tap anywhere to move your lamp. Tap a bed to mist it, sort out its grower, or pick its caps.':k===3?'The works. Tap a room to stoke it, sort out its raccoon, or jar its batch.':k===2?'The midway. Tap a stand to restock it, sort out its carny, or collect its takings.':k?'The county map. Tap a farm to water it, sort out its farmhand, or load its crates.':'Your farm. Tap a plot to plant, water or harvest.');
+  fc.setAttribute('aria-label',k===5?'The route map. Tap a run to fill up its truck, sort out its driver, deal with a roadblock, or bring in its drops.':k===4?'The blacklight tent. Tap anywhere to move your lamp. Tap a bed to mist it, sort out its grower, or pick its caps.':k===3?'The works. Tap a room to stoke it, sort out its raccoon, or jar its batch.':k===2?'The midway. Tap a stand to restock it, sort out its carny, or collect its takings.':k?'The county map. Tap a farm to water it, sort out its farmhand, or load its crates.':'Your farm. Tap a plot to plant, water or harvest.');
   if(W&&paperCh!==k)makePaper();
   TRK=null;DU=null;duT=40;barK='';LOC=null;locT=60;FAIR={t:55,open:0};INSP=null;SHF=null;shfT=40;RIV=null;rivT=70;AUD=null;audT=45;RAT=null;ratT=75;VEL=null;LOOK=[];lookT=26;LIE=null;LAMP.on=0;
   UV=k===4;PEN=UV?'#b9a2ff':INK;document.body.classList.toggle('uv',UV);
 }
 /* selling the farm: the old reset, now a move to a different game */
 let keepSel='radio',saleArm=0,saleTo=1;
-const KP=()=>saleTo===4?KEEPS5:saleTo===3?KEEPS4:saleTo===2?KEEPS3:KEEPS;
+const KP=()=>saleTo===5?KEEPS6:saleTo===4?KEEPS5:saleTo===3?KEEPS4:saleTo===2?KEEPS3:KEEPS;
 function renderSale(){
   const B=bill(),forced=B.forced,wk=S.exp>0?Math.ceil(S.exp/DAY*52):0,more='';
-  if(saleTo===4){
+  if(saleTo===5){
+    $('saleH').textContent='Take the route';
+    $('saleP').innerHTML='The rails end at a truck depot: six roads, a yard of trucks, and drivers who do not ask what is in the back. The works made it. Now it has to get there. Sell the cannery and run the roads. There is a trooper, a gang or a weigh station on every one.';
+    $('saleUp').textContent='Leave when you like. The cannery is not going anywhere, and neither is the auditor.';
+  }else if(saleTo===4){
     $('saleH').textContent='Step into the blacklight tent';
     $('saleP').innerHTML='There is a flap at the back of Velma\'s tent that was not there yesterday. Behind it: no rides, no tickets and no daylight. Six trays, one purple lamp, and mushrooms that only show under it. Velma will take the whole fair off your hands for it. She pays extra for bags.';
     $('saleUp').textContent='This is a branch off a branch. Once the flap closes behind you there is no road back.';
@@ -4298,7 +4807,7 @@ function renderSale(){
   if(!KP()[keepSel])keepSel='radio';
   $('keeps').innerHTML=Object.keys(KP()).map(k=>`<button data-k="${k}" aria-pressed="${k===keepSel}">${KP()[k].n}</button>`).join('');
   $('keepD').textContent=KP()[keepSel].d;
-  $('saleGo').textContent=saleArm?'Sure? There is no way back':saleTo===4?'Step through the flap':saleTo===3?(S.exp===0?'Move into the cannery':'Sell and buy the cannery'):saleTo===2?'Run off with the fair':'Sell and move to the county';
+  $('saleGo').textContent=saleArm?'Sure? There is no way back':saleTo===5?'Sell and take the road':saleTo===4?'Step through the flap':saleTo===3?(S.exp===0?'Move into the cannery':'Sell and buy the cannery'):saleTo===2?'Run off with the fair':'Sell and move to the county';
 }
 function openSale(to){saleTo=S.ch===1&&S.exp===0?3:to||1;saleArm=0;openOv('sale');renderSale()}
 function doSale(){
@@ -4307,8 +4816,8 @@ function doSale(){
   if(keep==='gary'||keep==='dennis')S.up.plots=1;
   for(const p of S.plots)p.rt=1;
   hist=[];bugs=[];splats=[];VIS=null;COM=null;graf=[];grafQ=[];setCh();layout();
-  $('winT').textContent=ch===4?'The Blacklight Tent':ch===3?'The Works':ch===2?'The Midway':'The County';
-  $('winP').textContent=ch===4?'You step through the flap with '+short(o)+', including all cash on hand. It is dark, it is 3 A.M., and it is going to stay 3 A.M. One tray of mushrooms glows under one purple lamp, and somebody called Wick is beside it, looking at his hands. Five more trays sit under dust sheets with prices on them. Tap anywhere and the lamp follows your finger. Out past the light, something blinks.':ch===3?'You walk into the old cannery with '+short(o)+', including all cash on hand. One drying room works, and a raccoon called Bandit is already in it, washing something. Five more doors are boarded up with prices on them. Dennis is outside with a trailer of bales. A thin man with a clipboard is writing down your number plate.':ch===2?'You ran off with the fair for '+short(o)+', including all cash on hand. Velma hands you a ring of keys and a lot in Pruitt Junction: one stand, one carny called Spud, five empty lots with FOR SALE signs. A sheriff is leaning on the fence. He is already counting.':'You sold Hazy Acres for '+short(o)+', including all cash on hand. The suitcase is heavy and the new place is not much: one barn, one field and a farmhand called Dot. More farms sit along the road with FOR SALE signs. Something small is circling overhead.';
+  $('winT').textContent=ch===5?'The Route':ch===4?'The Blacklight Tent':ch===3?'The Works':ch===2?'The Midway':'The County';
+  $('winP').textContent=ch===5?'You roll into the depot with '+short(o)+', including all cash on hand. One road is open: Route 9, and a driver called Lou who stops for pie. Five more roads are shut, with prices on the barriers. Every road has somebody on it with a hand out: troopers, the Diesel Saints, the weigh station. A grey sedan is parked across the street with its engine running.':ch===4?'You step through the flap with '+short(o)+', including all cash on hand. It is dark, it is 3 A.M., and it is going to stay 3 A.M. One tray of mushrooms glows under one purple lamp, and somebody called Wick is beside it, looking at his hands. Five more trays sit under dust sheets with prices on them. Tap anywhere and the lamp follows your finger. Out past the light, something blinks.':ch===3?'You walk into the old cannery with '+short(o)+', including all cash on hand. One drying room works, and a raccoon called Bandit is already in it, washing something. Five more doors are boarded up with prices on them. Dennis is outside with a trailer of bales. A thin man with a clipboard is writing down your number plate.':ch===2?'You ran off with the fair for '+short(o)+', including all cash on hand. Velma hands you a ring of keys and a lot in Pruitt Junction: one stand, one carny called Spud, five empty lots with FOR SALE signs. A sheriff is leaning on the fence. He is already counting.':'You sold Hazy Acres for '+short(o)+', including all cash on hand. The suitcase is heavy and the new place is not much: one barn, one field and a farmhand called Dot. More farms sit along the road with FOR SALE signs. Something small is circling overhead.';
   $('winN').textContent='You kept '+KS[keep].n.replace('The ','the ')+'. '+KS[keep].d;
   openOv('win');[392,523,659,784,1046].forEach((f,i)=>tone(f,.35,'triangle',.12,0,i*.14));saveT=0;hud(true);
 }
@@ -4404,6 +4913,7 @@ $('siloUp').addEventListener('click',()=>{siloUp();renderSilo()});
 $('siloDown').addEventListener('click',()=>{siloDown();renderSilo()});
 $('siloBack').addEventListener('click',closeOv);
 $('velGo').addEventListener('click',()=>openSale(2));$('velNo').addEventListener('click',()=>{closeOv();toast(pick(['Velma shrugs. "The offer keeps, sugar. The weather does not."','Velma goes back to her cards. One of them is you.','"Suit yourself," says Velma. "I am here till the fair is not."']))});
+$('stopB').addEventListener('click',()=>stopDo('b'));$('stopD').addEventListener('click',()=>stopDo('d'));$('stopR').addEventListener('click',()=>stopDo('r'));
 /* beta mode */
 let betaCh=0;
 function betaLv(){ // every level of the chosen chapter: the start, then just after each goal
