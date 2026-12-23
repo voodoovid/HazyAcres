@@ -354,7 +354,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v58';
+const VER='v59';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -1444,6 +1444,7 @@ addEventListener('pointerdown',e=>{
   if(paused)return;
   if(visTap(e.clientX,e.clientY)){audio();lastSq=performance.now();e.stopPropagation();e.preventDefault();return}
   if(S.ch===4&&e.target===fc)lampTo(e.clientX,e.clientY);
+  if(nextTap(e.clientX,e.clientY)){audio();lastSq=performance.now();e.stopPropagation();e.preventDefault();return}
   if(S.ch===6?eyeTap(e.clientX,e.clientY):S.ch===5?routeTap(e.clientX,e.clientY):S.ch===4?tentTap(e.clientX,e.clientY):S.ch===3?worksTap(e.clientX,e.clientY):S.ch===2?midTap(e.clientX,e.clientY):S.ch&&(duTap(e.clientX,e.clientY)||townTap(e.clientX,e.clientY))){audio();lastSq=performance.now();e.stopPropagation();e.preventDefault();return}
   let best=null,bd=1e9,ghost=null;
   for(const b of bugs){if(b.dead)continue;let d=Math.hypot(b.x-e.clientX,b.y-e.clientY);if(b.type==='n'||b.type==='c')for(const q of b.trail)d=Math.min(d,Math.hypot(q.x-e.clientX,q.y-e.clientY)+b.r*.3);if(d<b.r+22){if(b.type==='g'){ghost=b;continue}if(d<bd){bd=d;best=b}}}
@@ -1708,6 +1709,22 @@ function drawRoads(){
     for(let k=0;k<nb;k+=S.up.curtains>1?1:2){const bx=ox+r*1.6+k*r*2.6;c.beginPath();c.arc(bx,hy,r,Math.PI,0);c.arc(bx+r*.9,hy,r*.8,Math.PI,0);c.closePath();c.fill();c.stroke()}}
 }
 /* the county town: everything you buy stands along the bottom road, and the locals come out to look */
+// the faint drawing of the next big purchase: its price above, and, once the cash is there, "tap to buy!" right below it
+const canNext=()=>S.ch>0&&S.won<Math.min(5,GOALS.length)&&S.cash>=GOALS[S.won].c;
+function nextLab(i,q,col){
+  hand(c,'next: '+tiny(GOALS[i].c),cl(q.x,60,W-60),q.y-(LS?30:58)*q.k-9,15,col,-.04);
+  if(!canNext())return;
+  const pr=RM?0:(T*1.2)%1,fs=(LS?16:W>700?24:19)*(1+(RM?0:Math.sin(T*6)*.05)),tx=cl(q.x,62,W-62),ty=LS?q.y+7:q.y+14;
+  if(!RM){c.strokeStyle=`rgba(232,180,40,${1-pr})`;c.lineWidth=3;c.beginPath();c.ellipse(q.x,q.y-30*q.k,(30+pr*8)*q.k,(36+pr*8)*q.k,0,0,TAU);c.stroke()}
+  c.font=`${fs}px ${HAND}`;const tw=c.measureText('tap to buy!').width+12;
+  blk([[tx-tw/2,ty-fs*.62],[tx+tw/2,ty-fs*.62],[tx+tw/2,ty+fs*.62],[tx-tw/2,ty+fs*.62]],GOLD,3300+i,.4,1.6);
+  lbl('tap to buy!',tx,ty+1,fs,INK,-.02);
+}
+function nextTap(px,py){
+  if(!canNext())return false;const q=townSlot(S.won);
+  if(Math.hypot(px-q.x,py-(q.y-22*q.k))>Math.max(40,44*q.k))return false;
+  buy('goal');return true;
+}
 function townSlot(i){
   if(LS){const h=(H-Math.max(6,SAFE.b)-FB.y0+8)/6;return{x:(FB.x1+BL)/2+5,y:FB.y0-8+h*(i+1),k:Math.min(.92,h/66)}}
   return{x:W*(i+.5)/5,y:GY-ROAD*.3,k:PK()*(W>700?1.22:1)};
@@ -1859,7 +1876,7 @@ function drawTown(){
     c.restore();
     if(own){const [tx,rdy,col]=townLabel(i);if(rdy&&!RM){const pr=(T*1.2+i*.2)%1;c.strokeStyle=`rgba(232,180,40,${1-pr})`;c.lineWidth=3;c.beginPath();c.ellipse(q.x,q.y-30*q.k,(30+pr*8)*q.k,(36+pr*8)*q.k,0,0,TAU);c.stroke()}
       TLAB.push([tx,cl(q.x,46,W-46),LS?q.y+5:q.y+12,col])}
-    if(!own)hand(c,'next: '+tiny(GOALS2[i].c),cl(q.x,60,W-60),q.y-(LS?30:58)*q.k-9,15,RED,-.04);
+    if(!own)nextLab(i,q,RED);
   }
 }
 /* what the county's purchases do: each one is a thing you tap, with its own timing */
@@ -2085,6 +2102,7 @@ function midTick(dt){
         if(RIV.t>7){RIV.t=0;RIV.hops--;if(RIV.hops<=0){RIV.leave=1;toast('Big Sal\'s boy wanders back to his own show, whistling.')}else RIV.tgt=(RIV.tgt+RI(1,Math.max(1,NP()-1)))%NP()}}}
   }else if(NP()>=2&&S.scare<=0){rivT-=dt*(.6+.4*DF());if(rivT<=0){rivT=R(60,95);const e=edgePt(40);RIV={x:e.x,y:e.y,tgt:RI(0,NP()-1),t:0,hops:3,hp:4};sfx.creep();
     if(!teach('m_riv','One of Big Sal\'s boys from the rival show. He goes stand to stand with a wrench and breaks things. Tap him four times to run him off, and Velma pays a bounty.','w'))toast('Big Sal sent one of his boys over. He has a wrench.','w')}}
+  if(started&&!paused&&S.won<5&&S.learn.m_ripe)teach('m_why','Why billions for a ride? A ride is a laundry. Dirty cash in, clean tickets out. Velma prices the wash, not the paint.');
   // the goat you brought from the county fair
   goatTick(dt);
 }
@@ -2342,7 +2360,7 @@ function drawMidTown(){
     c.restore();
     if(own){const [tx,rdy,col]=midLabel(i);if(rdy&&!RM){const pr=(T*1.2+i*.2)%1;c.strokeStyle=`rgba(232,180,40,${1-pr})`;c.lineWidth=3;c.beginPath();c.ellipse(q.x,q.y-30*q.k,(30+pr*8)*q.k,(36+pr*8)*q.k,0,0,TAU);c.stroke()}
       TLAB.push([tx,cl(q.x,46,W-46),LS?q.y+5:q.y+12,col])}
-    if(!own)hand(c,'next: '+tiny(GOALS3[i].c),cl(q.x,60,W-60),q.y-(LS?30:58)*q.k-9,15,RED,-.04);
+    if(!own)nextLab(i,q,RED);
   }
 }
 /* the midway's cast: the sheriff, Big Sal's boy and Popcorn Pete */
@@ -2758,7 +2776,7 @@ function drawWorksTown(){
     c.restore();
     if(own){const [tx,rdy,col]=worksLabel(i);if(rdy&&!RM){const pr=(T*1.2+i*.2)%1;c.strokeStyle=`rgba(232,180,40,${1-pr})`;c.lineWidth=3;c.beginPath();c.ellipse(q.x,q.y-30*q.k,(30+pr*8)*q.k,(36+pr*8)*q.k,0,0,TAU);c.stroke()}
       TLAB.push([tx,cl(q.x,50,W-50),LS?q.y+5:q.y+12,col])}
-    if(!own)hand(c,'next: '+tiny(GOALS4[i].c),cl(q.x,60,W-60),q.y-(LS?30:58)*q.k-9,15,RED,-.04);
+    if(!own)nextLab(i,q,RED);
   }
 }
 /* the cast of the works: the auditor, the rats, and Dennis on his bale run */
@@ -3143,7 +3161,7 @@ function drawTentTown(){
     c.restore();
     if(own){const [tx,rdy,col]=tentLabel(i);if(rdy&&!RM){const pr=(T*1.2+i*.2)%1;c.strokeStyle=`rgba(242,255,60,${1-pr})`;c.lineWidth=3;c.beginPath();c.ellipse(q.x,q.y-30*q.k,(30+pr*8)*q.k,(36+pr*8)*q.k,0,0,TAU);c.stroke()}
       TLAB.push([tx,cl(q.x,50,W-50),LS?q.y+5:q.y+12,col])}
-    if(!own)hand(c,'next: '+tiny(GOALS5[i].c),cl(q.x,60,W-60),q.y-(LS?30:58)*q.k-9,15,PINK,-.04);
+    if(!own)nextLab(i,q,PINK);
   }
 }
 /* the cast of the tent: the fire marshal, the Lookers, and Doctor Glow with his cart */
@@ -3627,7 +3645,7 @@ function drawRouteTown(){
     c.restore();
     if(own){const [tx,rdy,col]=routeLabel(i);if(rdy&&!RM){const pr=(T*1.2+i*.2)%1;c.strokeStyle=`rgba(232,180,40,${1-pr})`;c.lineWidth=3;c.beginPath();c.ellipse(q.x,q.y-26*q.k,(34+pr*8)*q.k,(34+pr*8)*q.k,0,0,TAU);c.stroke()}
       TLAB.push([tx,cl(q.x,50,W-50),LS?q.y+5:q.y+12,col])}
-    if(!own)hand(c,'next: '+tiny(GOALS6[i].c),cl(q.x,60,W-60),q.y-(LS?30:58)*q.k-9,15,RED,-.04);
+    if(!own)nextLab(i,q,RED);
   }
 }
 /* the cast of the route: the grey sedan, the Diesel Saints, and the hitchhiker */
@@ -4039,7 +4057,7 @@ function drawEyeTown(){
     c.restore();
     if(own){const [tx,rdy,col]=eyeLabel(i);if(rdy&&!RM){const pr=(T*1.2+i*.2)%1;c.strokeStyle=`rgba(232,180,40,${1-pr})`;c.lineWidth=3;c.beginPath();c.ellipse(q.x,q.y-26*q.k,(34+pr*8)*q.k,(34+pr*8)*q.k,0,0,TAU);c.stroke()}
       TLAB.push([tx,cl(q.x,50,W-50),LS?q.y+5:q.y+12,col])}
-    if(!own)hand(c,'next: '+tiny(GOALS7[i].c),cl(q.x,60,W-60),q.y-(LS?30:58)*q.k-9,15,RED,-.04);
+    if(!own)nextLab(i,q,RED);
   }
 }
 /* the cast of the eye: the drone, Mrs. Pruitt, the raccoon, and a vape on a stool */
@@ -4875,6 +4893,7 @@ function drawField(){
   if(night>0){
     c.save();c.globalCompositeOperation='multiply';c.fillStyle=`rgba(118,130,196,${night*.55})`;c.fillRect(0,0,W,H);c.restore();
     if(S.ch===2)midBulbs(night);else if(S.ch<2)drawFireflies(night);
+    drawSign(); // again, over the dark and the bulbs: the sign is always solid and readable
     drawCow();gear();drawVisitors();drawGraf();
     if(won(5))drawMoon(night);
     const ne=Math.floor(eyes.length*cl(.3+S.para/100,0,1));
@@ -5336,7 +5355,7 @@ const STORY=[
   beats:['Every farmer in Plenty stores a harvest with you now, and pays for it.','Nobody in Plenty waters a field or fills a kettle unless your valve is open.','The one day a year this town has fun, it has it on your ticket.','The eye in the sky reports to you now. The folder about you is yours to burn.','The grain, the water, the fair and the sky all answer to you. You run this town.'],
   react:['A farmer tipped his hat at you. His wheat is in your elevator now.','The diner gave you a free coffee. The water in it is yours anyway.','The fair judge asked what YOU thought of the marrows.','The pilot saluted on the way past. All of Plenty saw it.','The sign at the edge of town has been repainted. It has your name on it.']},
  {c:'Chapter 2b',t:'The Midway',sg:'THE SHOW',st:k=>k>=5?'boss: YOU':k?'yours: '+k+' of 5':'boss: the carnies',unit:'pieces of the show are',none:'You own the lots. The show is not yours yet.',full:'All five. You are the Ringmaster.',
-  p:['The fair is your cover. <b>Tickets out front, bags out back.</b>','<b>The plan:</b> buy every ride and <b>the whole show is yours</b>.','<b>In the way:</b> a sheriff in every town, and Big Sal.'],
+  p:['Velma kept most of your money. The fair is your cover: <b>tickets out front, bags out back.</b>','<b>The plan:</b> buy every ride. <b>A ride is a laundry:</b> dirty cash in, clean tickets out. That is why Velma wants billions.','<b>In the way:</b> a sheriff in every town, and Big Sal.'],
   roles:['the new kid on the lot','the wheel boss','the ride boss',"Velma's landlord",'the boss of two shows','the Ringmaster'],
   beats:['From the top car, you see the sheriff before he sees you.','The rides are yours now, and the carnies have started calling you boss.','Even the fortune teller pays you rent. Velma saw that coming, and sold anyway.','Your name rolls into two towns at once. Big Sal has one show. You have two.','Every tent, ride and ticket on this road belongs to you. You are the Ringmaster.'],
   react:['Spud called you "boss" by accident. Then again on purpose.','The carnies saved you a seat in the cook tent. The good one.','Velma dealt you a card: The Landlord. That card is not in the deck.','Big Sal sent flowers. The card says "enjoy it while it lasts".','The band struck up when you walked in. You do not have a band.']},
@@ -5379,9 +5398,9 @@ function storyFill(){
 }
 // a sign in the scene with the name of the place and who runs it, so the takeover is always on screen
 function drawSign(){
-  const st=STORY[S.ch],k=S.won,mine=k>0,big=W>700&&!LS,f1=big?19:SIDE?17:16,f2=big?17:15;
+  const st=STORY[S.ch],k=S.won,mine=k>0,big=W>700&&!LS,f1=big?27:SIDE?19:20,f2=big?22:SIDE?16:17;
   c.save();c.font=`${f1}px ${HAND}`;const w1=c.measureText(st.sg).width;c.font=`${f2}px ${HAND}`;const l2=st.st(k),w2=c.measureText(l2).width;c.restore();
-  const w=Math.max(w1,w2)+18,h=f1+f2+12,x=SIDE?FX+FW/2-w/2:FX+(big?26:8),y=SIDE?FT+10:FT+FH-h-(big?12:7),sd=3100+S.ch;
+  const w=Math.max(w1,w2)+22,h=f1+f2+12,x=SIDE?FX+FW/2-w/2:FX+(big?26:8),y=SIDE?FT+10:FT+FH-h-(big?12:7),sd=3100+S.ch;
   ln([[x+9,y+h-2],[x+9,y+h+(SIDE?12:big?11:6)]],sd,2.4,INK,.2);ln([[x+w-9,y+h-2],[x+w-9,y+h+(SIDE?12:big?11:6)]],sd+1,2.4,INK,.2);
   blk([[x,y],[x+w,y+1],[x+w-1,y+h],[x+1,y+h-1]],UV?'#1b0f3a':'#f4eedc',sd+2,.5,1.8);
   lbl(st.sg,x+w/2,y+7+f1/2,f1,INK,-.01);lbl(l2,x+w/2,y+h-6-f2/2,f2,mine?RED:BLUE,.01);
@@ -5445,6 +5464,9 @@ function doSale(){
   hist=[];bugs=[];splats=[];VIS=null;COM=null;graf=[];grafQ=[];setCh();layout();
   $('winT').textContent=ch===6?'The Eye':ch===5?'The Route':ch===4?'The Blacklight Tent':ch===3?'The Works':ch===2?'The Midway':'The County';
   $('winP').textContent=(ch===6?'You sit down in the chair with ':ch===5?'You roll into the depot with ':ch===4?'You step through the flap with ':ch===3?'You walk into the old cannery with ':ch===2?'You ran off with the fair for ':'You sold Hazy Acres for ')+short(o)+', including all cash on hand. '+(ch===6?'One screen is on: a kid called Sam, watering a plastic flamingo. Five more sets have a price on them.':ch===5?'One road is open, with a driver called Lou. A grey sedan is parked across the street.':ch===4?'One tray glows under one purple lamp. Out past the light, something blinks.':ch===3?'One drying room works, and a raccoon called Bandit is in it. A thin man is writing down your number plate.':ch===2?'One stand, one carny called Spud, five empty lots. A sheriff is already counting.':'One barn, one field, one farmhand called Dot. Something small is circling overhead.');
+  // Velma promises the full offer and pays a quarter of it. Enough for a stand or two, not for the lot
+  if(ch===2){const paid=nice(o*.25);S.cash=paid;$('winT').textContent='Velma counted it twice';
+    $('winP').innerHTML='She promised <b>'+short(o)+'</b>. The suitcase holds <b>'+short(paid)+'</b>.<br>"Fees, sugar. It is all in the small print."<br>You own one stand and a carny called Spud.'}
   $('winN').textContent='You kept '+KS[keep].n.replace('The ','the ')+'. '+KS[keep].d;
   openOv('win');[392,523,659,784,1046].forEach((f,i)=>tone(f,.35,'triangle',.12,0,i*.14));saveT=0;hud(true);
 }
