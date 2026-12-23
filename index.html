@@ -354,7 +354,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v57';
+const VER='v58';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -464,7 +464,7 @@ const GOALS3=[
 ];
 const UP3={
   plots:{n:'Another stand',d:'The next lot on the midway',c:[1e7,25e6,5e7,9e7,15e7]},
-  truck:{n:'Golf cart',d:'Collects ready takings by itself',c:[6e7,5e8,4e9]},
+  truck:{n:'Golf cart',d:'Collects from ready stands by itself',c:[6e7,5e8,4e9]},
   foreman:{n:'Ringmaster',d:'Sorts out carnies by himself',c:[4e7,3e8,24e8]},
   sprinkler:{n:'Supply runner',d:'Restocks stands by himself',c:[24e6,18e7,14e8]},
   lamp:{n:'String lights',d:'Stands run faster',c:[36e6,28e7,2e9]},
@@ -1398,7 +1398,7 @@ function buy(id){
     else if(S.ch===5)toast({truck:'A bagman in a brown suit. He brings in finished drops by himself and never says where he has been.',foreman:'The dispatcher has a radio, a map and no patience. She sorts out drivers, and waits out roadblocks the slow way.',sprinkler:'A fuel tanker. Trucks running on fumes fill themselves up.',lamp:'Bigger engines. Trucks drive '+35*S.up.lamp+'% faster.',zapper:'Toads on the payroll, top right of the map. They take a bug every '+(8/S.up.zapper).toFixed(0)+' seconds.',curtains:'Tinted windows on every truck. Paranoia builds '+30*S.up.curtains+'% slower.'}[k],'',1)
     else if(S.ch===4)toast({truck:'A barrow boy with a lantern on a stick. He picks ready beds by himself.',foreman:'The tent boss stands where the paths cross, in a top hat. She sorts out the crew so you do not have to.',sprinkler:'Fog pipes over every tray. Beds that dry out mist themselves.',lamp:'Bigger tubes. Your lamp reaches further, and beds grow '+35*S.up.lamp+'% faster.',zapper:'A bug lantern, top right of the floor. It fries a bug every '+(8/S.up.zapper).toFixed(0)+' seconds, and it has never been happier.',curtains:'Blackout drapes along the top of the floor. Paranoia builds '+30*S.up.curtains+'% slower.'}[k],'',1)
     else if(S.ch===3)toast({truck:'A forklift. It jars ready batches by itself. It does not always jar them fresh.',foreman:'The shift boss wears the only hard hat. She sorts out the night shift so you do not have to.',sprinkler:'An auto-stoker. Burners that go cold light themselves again.',lamp:'Hotter burners. Rooms dry '+35*S.up.lamp+'% faster.',zapper:'The cannery cat, top right of the works. She takes a bug every '+(8/S.up.zapper).toFixed(0)+' seconds.',curtains:'Carbon filters along the top wall. Paranoia builds '+30*S.up.curtains+'% slower.'}[k],'',1)
-    else if(S.ch===2)toast({truck:'A golf cart with a pink roof. It collects ready takings by itself and runs over toes.',foreman:'The ringmaster stands where the paths cross. He sorts out carnies so you do not have to.',sprinkler:'A supply runner. Stands restock themselves: the crates by each counter are his.',lamp:'String lights on every awning. Stands run '+35*S.up.lamp+'% faster.',zapper:'A clown on the payroll, top right of the midway. He bonks a bug every '+(8/S.up.zapper).toFixed(0)+' seconds.',curtains:'Canvas walls along the top of the midway. Paranoia builds '+30*S.up.curtains+'% slower.'}[k],'',1)
+    else if(S.ch===2)toast({truck:'A golf cart with a pink roof. It collects from ready stands by itself and runs over toes.',foreman:'The ringmaster stands where the paths cross. He sorts out carnies so you do not have to.',sprinkler:'A supply runner. Stands restock themselves: the crates by each counter are his.',lamp:'String lights on every awning. Stands run '+35*S.up.lamp+'% faster.',zapper:'A clown on the payroll, top right of the midway. He bonks a bug every '+(8/S.up.zapper).toFixed(0)+' seconds.',curtains:'Canvas walls along the top of the midway. Paranoia builds '+30*S.up.curtains+'% slower.'}[k],'',1)
     else if(S.ch)toast({truck:'A pickup truck. It collects ripe crates by itself, and it does not believe in roads.',foreman:'The foreman has a whistle. He sorts out farmhands so you do not have to.',sprinkler:'A ditch now runs along the road. Thirsty farms water themselves.',lamp:'A radio in every barn. Farmhands work '+35*S.up.lamp+'% faster.',zapper:'Crows on the payroll, top right of the map. They pick off a bug every '+(8/S.up.zapper).toFixed(0)+' seconds.',curtains:'Tall hedges along the top road. Paranoia builds '+30*S.up.curtains+'% slower.'}[k],'',1)
     else toast({sprinkler:'Sprinkler fitted. Blue splashes mean it just watered a plant.',lamp:'Sun lamp is lit, top left of the dirt. Plants grow '+35*S.up.lamp+'% faster.',zapper:'Bug zapper is humming, top right of the dirt. It fries a bug every '+(8/S.up.zapper).toFixed(0)+' seconds.',curtains:'Curtains up. Paranoia builds '+30*S.up.curtains+'% slower.'}[k],'',1)}
   else if(id.startsWith('s:')){const i=+id.slice(2);S.unl.push(i);S.sel=i;toast(STR[i].n+' unlocked and selected.')}
@@ -2102,7 +2102,7 @@ const MACT=[
     if(!teach('m_vel','Velma read the sheriff his cards. He has left town for 40 seconds to sort his life out, and your nerves settle.'))toast(had?'Velma turns over a card. '+town().sh+' goes pale and leaves.':'Velma turns over a card. The sheriff will not come for 40 seconds.')},
   q=>{if(!(S.f2>0)){toast('The second fair has not banked anything yet. It earns every time your stands pay out.');return}
     const v=Math.round(S.f2);S.cash+=v;S.f2=0;float(q.x,q.y-60*q.k,'+'+tiny(v),GREEN);burst(q.x,q.y-20*q.k,GOLD,26,220);sfx.sell();
-    if(!teach('m_f2','The second fair sent its takings: '+short(v)+'. It banks money every time your own stands pay out. Tap its truck whenever you like.'))toast('The second fair sends '+short(v)+'.')},
+    if(!teach('m_f2','The second fair sent its money: '+short(v)+'. It banks money every time your own stands pay out. Tap its truck whenever you like.'))toast('The second fair sends '+short(v)+'.')},
   q=>{const cd=cds();if(cd.show>0){toast('The ring is being swept. '+Math.ceil(cd.show)+' seconds.');return}
     cd.show=95;cd.showFx=20;S.para=Math.max(0,S.para-20);if(SHF)SHF.st=2;[392,523,659,784].forEach((f,i)=>tone(f,.25,'triangle',.12,0,i*.1));burst(q.x,q.y-40*q.k,RED,30,240);
     if(!teach('m_show','THE SHOW. For 20 seconds every stand pulls triple tickets, and the whole town watches the ring instead of you.'))toast('Ladies and gentlemen... Triple tickets for 20 seconds.')}
@@ -2211,7 +2211,7 @@ function drawStand(i,g,p,wob){
       c.fillStyle=HCOL[(k+i)%6];c.beginPath();c.arc(qx,qy+hr*1.9+bob,hr*1.3,Math.PI,0);c.fill();c.strokeStyle=INK;c.lineWidth=1;c.stroke();
       c.fillStyle=k%2?'#d9a678':'#e6b98f';c.beginPath();c.arc(qx,qy+bob,hr,0,TAU);c.fill();c.stroke()}}
   if(p.s===2){c.save();c.setLineDash([9,7]);c.lineDashOffset=RM?0:-T*22;c.strokeStyle=GOLD;c.lineWidth=4;wpath(c,rectPts(cx-s*.5,cy-s*.5,s,s,4),sd+50,1.2,1);c.stroke();c.restore();
-    // the takings on the counter: a cash bag and the bags
+    // the money and bags on the counter: a cash bag and the bags
     ell(bx+bw*.62,by-s*.055,s*.05,s*.045,GOLD,1.3);lbl('$',bx+bw*.62,by-s*.052,Math.max(9,s*.06),INK);for(const k2 of [0,1])weedBag(bx+bw*(.82+k2*.13),by-s*.12,s*.085,s*.1,k2?st0.bud:st0.leaf,i*13+k2+350)}
   hand(c,STANDS[i],cx,ay-ah-F(.07),F(.12),INK,-.04);
   if(nd){
@@ -2224,7 +2224,7 @@ function drawStand(i,g,p,wob){
   const ty=cy+s*.27;
   if(dead)hand(c,'smashed up. tap',cx,cy-s*.06,F(.13),RED,-.04);
   else if(p.s===0)hand(c,S.cash>=STR[S.sel].cost?'weed coming...':'no money for weed',cx,ty,F(.12),S.cash>=STR[S.sel].cost?INK:RED,-.04);
-  else if(p.s===2)hand(c,'takings ready!',cx,ty,F(.14),RED,-.06);
+  else if(p.s===2)hand(c,'tap to collect!',cx,ty,F(.14),RED,-.06);
   else if(nd)hand(c,'tap: '+hd.fix,cx,ty,F(.13),RED,-.04);
   if(live){
     const bw2=fw*.74,bx2=cx-bw2/2,by2=fy0+fh-13;
@@ -4184,7 +4184,7 @@ function update(dt){
       if(p.w<=0)p.hp-=dt*(S.ch?.01:.02);
       if(S.up.lamp&&Math.random()<dt*.14*S.up.lamp){const g=G[i];if(g)parts.push({x:g.x+R(-g.s*.42,g.s*.42),y:g.y-g.s*.36,vx:R(-4,4),vy:-22,life:.7,col:GOLD,r:R(1.6,2.4),rot:R(0,TAU),vr:R(-4,4)})}
       if(S.up.sprinkler&&p.w<.3&&Math.random()<dt*.3*S.up.sprinkler){p.w=1;const g=G[i];if(g)burst(g.x,g.y,BLUE,10,100)}
-      if(p.g>=1){p.s=2;p.g=1;sfx.ready();S.ch===6?teach('e_ripe','Gold dashes mean the kid has harvested, and your cut is ready. Tap the screen to bring it into your stash.'):S.ch===5?teach('r_ripe','Gold dashes mean the truck has made its drop. Tap the run to bring the drops into your stash.'):S.ch===4?teach('t_ripe','Gold dashes mean the caps are ready. Ripe caps glow by themselves, even in the dark. Tap the bed to pick them.'):S.ch===3?teach('w_ripe','Gold dashes mean the batch is done. Tap the room to jar it. Jar it at once and it fills double: the gold bar is the fresh bonus, and it drains while the batch sits.'):S.ch===2?teach('m_ripe','Gold dashes mean the takings are ready. Tap the stand: tickets go straight to your cash, bags into your stash.'):S.ch?teach('c_ripe','Gold dashes mean the crates are ready. Tap the farm to load them into your stash.'):teach('ripe','Gold dashes mean ripe. Tap the plot to harvest your nugs.')}
+      if(p.g>=1){p.s=2;p.g=1;sfx.ready();S.ch===6?teach('e_ripe','Gold dashes mean the kid has harvested, and your cut is ready. Tap the screen to bring it into your stash.'):S.ch===5?teach('r_ripe','Gold dashes mean the truck has made its drop. Tap the run to bring the drops into your stash.'):S.ch===4?teach('t_ripe','Gold dashes mean the caps are ready. Ripe caps glow by themselves, even in the dark. Tap the bed to pick them.'):S.ch===3?teach('w_ripe','Gold dashes mean the batch is done. Tap the room to jar it. Jar it at once and it fills double: the gold bar is the fresh bonus, and it drains while the batch sits.'):S.ch===2?teach('m_ripe','Gold dashes mean cash and bags are ready. Tap the stand: tickets go straight to your cash, bags into your stash.'):S.ch?teach('c_ripe','Gold dashes mean the crates are ready. Tap the farm to load them into your stash.'):teach('ripe','Gold dashes mean ripe. Tap the plot to harvest your nugs.')}
       if(p.w<.3)S.ch===6?teach('e_dry','Snow on a screen means the signal is going. Tap the screen to tune it back in. If it goes right out the kid is on their own, and the crop dies.'):S.ch===5?teach('r_dry','A red fuel can means the truck is running on fumes. Tap the run to fill it up before it breaks down.'):S.ch===4?teach('t_dry','A blue drop means the bed has dried out. Tap the bed to mist it before it goes mouldy. In the dark all you get is a pink question mark: swing the lamp over to see what is wrong.'):S.ch===3?teach('w_dry','A blue snowflake means the burner has gone cold. Tap the room to stoke it before the batch spoils.'):S.ch===2?teach('m_dry','The crate by the stand means it is out of stock. Tap the stand to restock it before it stalls.'):S.ch?teach('c_dry','A blue drop means the farm is thirsty. Tap the farm to water it before the crop withers.'):teach('dry','A blue drop means thirsty. Tap the plot to water it before it withers.');
       if(p.hp<.6)teach('hurt','A red ! means a plant is hurting. Look for bugs on it, or water it.','w');
     }
@@ -5256,7 +5256,7 @@ const TOUR2=[
 ];
 const TOUR3=[
   {el:'field',t:'The Midway',p:'Six lots on the midway. One stand is yours. Tap a FOR SALE sign to buy the next with your suitcase money.'},
-  {el:'farm0',t:'Your carny',p:'Spud runs the Ring Toss by himself. Tap the stand when it runs out of stock, when Spud slips up, and when the takings are ready.'},
+  {el:'farm0',t:'Your carny',p:'Spud runs the Ring Toss by himself. Tap the stand when it runs out of stock, when Spud slips up, and when it says tap to collect.'},
   {el:'bSeed',t:'Loads',p:'Picks what the stands push under the counter. Each load comes out of your cash.'},
   {el:'bSample',t:'Fried brownies',p:'Sampling is a deep-fried brownie here. It hits at once and settles your nerves a little.'},
   {el:'bShop',t:'The Shed',p:'More stands, a golf cart, a ringmaster, better loads, and the rides.'},
@@ -5306,7 +5306,7 @@ const HOW2=['You sold the farm. Now you are buying a town: Plenty, population 42
   '<li>Farmhands <b>plant and grow</b> by themselves. Each planting is paid from your cash.</li><li><b>Tap a farm</b> to water it, to sort out its farmhand, and to load <b>crates</b> when ripe.</li><li><b>Sell crates</b> for cash. 10, 20 or 40 at once pays extra.</li><li>Tap a <b>FOR SALE</b> sign to buy the next farm. Every farmhand has one flaw.</li><li>The <b>crop duster</b> only watches. Tap it three times, or <b>tip the pilot</b> in the Shed.</li><li><b>Sample</b> is a gummy: slow, then strong. Save <b>$5 million</b> for the grain elevator.</li>',
   'The <b>top bar</b> shows cash, crates, the week, Haze, Paranoia and your goal. Messages get sprayed by the map. Tap one to wipe it off.'];
 const HOW3=['You ran off with the fair. Tickets out the front, bags out the back, and a sheriff in every town. Buy every ride and the whole show is yours.','"the show must go on." &nbsp;Velma',
-  '<li>Carnies <b>stock and run</b> the stands by themselves. Each load is paid from your cash.</li><li><b>Tap a stand</b> to restock it, to sort out its carny, and to collect when the <b>takings</b> are ready.</li><li><b>Tickets</b> are cash at once. <b>Sell bags</b> for more: 10, 20 or 40 at once pays extra.</li><li>Every year the fair <b>moves to a new town</b>. Tap its <b>sheriff</b> to bribe him.</li><li>Big Sal\'s boys break stands. Tap them to run them off.</li><li><b>Sample</b> is a fried brownie. Save <b>$1 billion</b> for the Ferris wheel.</li>',
+  '<li>Carnies <b>stock and run</b> the stands by themselves. Each load is paid from your cash.</li><li><b>Tap a stand</b> to restock it, to sort out its carny, and to <b>collect</b> its cash and bags when they are ready.</li><li><b>Tickets</b> are cash at once. <b>Sell bags</b> for more: 10, 20 or 40 at once pays extra.</li><li>Every year the fair <b>moves to a new town</b>. Tap its <b>sheriff</b> to bribe him.</li><li>Big Sal\'s boys break stands. Tap them to run them off.</li><li><b>Sample</b> is a fried brownie. Save <b>$1 billion</b> for the Ferris wheel.</li>',
   'The <b>top bar</b> shows cash, bags, the week, Haze, Paranoia and your goal. The banner over the midway shows the town and its sheriff.'];
 const HOW4=['The twister took the fields. What is left is an old cannery, a night shift of raccoons, and a valley of farmers with nowhere else to dry a crop.','"low and slow." &nbsp;Mama',
   '<li>You <b>buy the crop in</b> now. The night shift dries each bale by itself, paid from your cash.</li><li><b>Tap a room</b> to stoke a cold burner, to sort out its raccoon, and to <b>jar</b> the batch when done.</li><li><b>Jar it fresh</b>: tap a done batch at once and it fills <b>double</b>. The gold bar drains.</li><li><b>Sell jars</b> for cash. 10, 20 or 40 at once pays extra.</li><li>The <b>auditor</b> counts and <b>rats</b> chew. Tap him to bribe him, tap them to chase them.</li><li><b>Sample</b> is a bag off the Volcano. Save <b>$20 billion</b> for the big drum.</li>',
@@ -5391,7 +5391,7 @@ function setCh(){
   const k=S.ch;STR=[STR1,STR2,STR3,STR4,STR5,STR6,STR7][k];GOALS=[GOALS1,GOALS2,GOALS3,GOALS4,GOALS5,GOALS6,GOALS7][k];UP=[UP1,UP2,UP3,UP4,UP5,UP6,UP7][k];TOUR=[TOUR1,TOUR2,TOUR3,TOUR4,TOUR5,TOUR6,TOUR7][k];
   if(S.sel>=STR.length)S.sel=0;S.unl=S.unl.filter(i=>i<STR.length);if(!S.unl.length)S.unl=[0];
   for(const id of ['closeShop','pResume'])$(id).textContent=BACK();
-  fc.setAttribute('aria-label',k===6?'Six screens. Tap a screen to watch that kid, tune the picture, sort the kid out, or bring in your cut. Tap it again to look away.':k===5?'The route map. Tap a run to fill up its truck, sort out its driver, deal with a roadblock, or bring in its drops.':k===4?'The blacklight tent. Tap anywhere to move your lamp. Tap a bed to mist it, sort out its grower, or pick its caps.':k===3?'The works. Tap a room to stoke it, sort out its raccoon, or jar its batch.':k===2?'The midway. Tap a stand to restock it, sort out its carny, or collect its takings.':k?'The county map. Tap a farm to water it, sort out its farmhand, or load its crates.':'Your farm. Tap a plot to plant, water or harvest.');
+  fc.setAttribute('aria-label',k===6?'Six screens. Tap a screen to watch that kid, tune the picture, sort the kid out, or bring in your cut. Tap it again to look away.':k===5?'The route map. Tap a run to fill up its truck, sort out its driver, deal with a roadblock, or bring in its drops.':k===4?'The blacklight tent. Tap anywhere to move your lamp. Tap a bed to mist it, sort out its grower, or pick its caps.':k===3?'The works. Tap a room to stoke it, sort out its raccoon, or jar its batch.':k===2?'The midway. Tap a stand to restock it, sort out its carny, or collect its cash and bags.':k?'The county map. Tap a farm to water it, sort out its farmhand, or load its crates.':'Your farm. Tap a plot to plant, water or harvest.');
   if(W&&paperCh!==k)makePaper();
   TRK=null;DU=null;duT=40;barK='';LOC=null;locT=60;FAIR={t:55,open:0};INSP=null;SHF=null;shfT=40;RIV=null;rivT=70;AUD=null;audT=45;RAT=null;ratT=75;VEL=null;LOOK=[];lookT=26;LIE=null;LAMP.on=0;EYE.i=-1;
   UV=k===4;PEN=UV?'#b9a2ff':INK;document.body.classList.toggle('uv',UV);
