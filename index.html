@@ -132,6 +132,8 @@ h2{font-size:28px;text-shadow:2px 2px 0 var(--gold)}
 #story .tip{font-size:1.2em}#story .big{font-size:1.25em;min-height:max(44px,2.6em);margin-top:.45em}
 .role{font-family:var(--hand);font-size:20px;line-height:1.15;color:var(--blue);margin:-4px 0 9px!important;padding-bottom:7px;border-bottom:1.5px dashed rgba(28,38,24,.35)}.role b{color:var(--red);font-weight:400;font-size:1.15em}.role i{font-style:normal;letter-spacing:3px;color:var(--gold);-webkit-text-stroke:1px var(--ink);white-space:nowrap}.role:empty{display:none}
 #win .card,#lesson .card,#velma .card,#silo .card{font-size:calc(16px*var(--s,1));max-height:100%}#win .card,#lesson .card,#velma .card,#silo .card{width:min(100%,calc(400px*var(--s,1)))}#win h2,#lesson h2,#velma h2,#silo h2{font-size:1.8em;margin-bottom:.35em}#win .card p,#lesson .card p,#velma .card p,#silo .card p{margin-bottom:.6em;line-height:1.3}#win .sig{font-size:1.4em}#win .role{font-size:1.3em}#velma .tip{font-size:1.15em}#win .big,#lesson .big,#velma .big,#silo .big{font-size:1.2em;min-height:max(46px,2.7em)}
+#bar #bRent,#bar #bHome{display:none}body.trip #bar button{display:none}body.trip #bar #bRent,body.trip #bar #bHome{display:block}body.trip #bar{grid-template-columns:repeat(2,minmax(0,1fr))}#bar #bRent{background:var(--gold,#eeaa12)}#bar #bRent small{font-family:var(--disp);font-size:clamp(17px,4.6vw,26px)}
+@media(orientation:landscape) and (max-height:500px){body.trip #bar{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}}
 #stop .card{font-size:calc(16px*var(--s,1));max-height:100%;width:min(100%,calc(400px*var(--s,1)))}#stop h2{font-size:1.8em;margin-bottom:.35em}#stop .card p{margin-bottom:.6em;line-height:1.3}#stop .big{font-size:1.15em;min-height:max(46px,2.7em)}#stop .tip{font-size:1.15em}
 @media(min-height:701px) and (max-width:600px){#sale #saleP{font-size:16.5px;line-height:1.28}#bill{font-size:15.5px}#bill .tot td{font-size:17px}#bill small{font-size:13px}#bill .cap td{font-size:14.5px}#sale .tip{font-size:19px}#sale .big{font-size:20px}}
 body.uv .own li.got{color:#12072a}body.uv #story #stP b{background:linear-gradient(transparent 55%,rgba(122,60,255,.7) 55%)}
@@ -189,7 +191,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 /* the blacklight tent: the page goes dark and every ink turns fluorescent */
 body.uv{--paper:#0b0616;--card:#1a0d36;--ink:#dccbff;--red:#ff4d8d;--gold:#f2ff3c;--green:#5dff7a;--blue:#6fd0ff;--pink:#ff5ad0;background:#0b0616}
 body.uv #bar button,body.uv .big,body.uv .item button,body.uv .tabs button[aria-pressed=true],body.uv .chips button[aria-pressed=true],body.uv #bMenu{color:#12072a}
-body.uv #bar #bSeed,body.uv .big.alt,body.uv .big.ghost,body.uv .item button:disabled{color:var(--ink)}
+body.uv #bar #bSeed,body.uv #bar #bHome,body.uv .big.alt,body.uv .big.ghost,body.uv .item button:disabled{color:var(--ink)}
 body.uv #bar button,body.uv .big,body.uv .item button,body.uv #bMenu{box-shadow:3px 4px 0 #7a3cff}
 body.uv #bSample{background:#ff8ad8!important}body.uv #bShop{background:#8dff9c!important}
 body.uv .ov{background:rgba(4,1,12,.82)}body.uv #tHole{box-shadow:0 0 0 9999px rgba(4,1,12,.8)}
@@ -219,6 +221,8 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
   <button id="bSell">Sell<small id="sellAmt">$0</small></button>
   <button id="bSample">Sample<small id="onNugs">try 1 nug</small></button>
   <button id="bShop">Shed<small>gear &amp; seeds</small></button>
+  <button id="bRent">Collect rent<small id="rentAmt">$0</small></button>
+  <button id="bHome">Go back<small id="homeTo">home</small></button>
 </div>
 <canvas id="fx"></canvas>
 <div id="probe"></div>
@@ -355,7 +359,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v61';
+const VER='v62';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -566,7 +570,7 @@ const UP6={
   curtains:{n:'Tinted windows',d:'Paranoia builds slower',c:[4e6,4e7]}
 };
 
-function fresh(){return{cash:30,day:1,t:8,nugs:0,val:0,haze:0,para:0,sel:0,unl:[0],up:{plots:0,sprinkler:0,lamp:0,zapper:0,curtains:0,truck:0,foreman:0},plots:Array.from({length:18},()=>({s:0,k:0,g:0,w:0,hp:1})),mk:4,won:0,sq:0,scare:0,tip:0,learn:{},season:0,ch:0,keep:'',sky:0,gum:[],cd:{},silo:{n:0,val:0,t:0},town:0,f2:0,stk:0,pr:2}}
+function fresh(){return{cash:30,day:1,t:8,nugs:0,val:0,haze:0,para:0,sel:0,unl:[0],up:{plots:0,sprinkler:0,lamp:0,zapper:0,curtains:0,truck:0,foreman:0},plots:Array.from({length:18},()=>({s:0,k:0,g:0,w:0,hp:1})),mk:4,won:0,sq:0,scare:0,tip:0,learn:{},season:0,ch:0,keep:'',sky:0,gum:[],cd:{},silo:{n:0,val:0,t:0},town:0,f2:0,stk:0,pr:2,old:[]}}
 // S.ch is the chapter: 0 = the patch, 1 = the county, 2 = the midway (a branch off the county fair), 3 = the works. Each chapter's purchases only count in that chapter
 // chapter 5: the eye. You do not grow anything any more. You watch six kids who do. Priced like the route
 const STR7=[
@@ -1364,6 +1368,7 @@ function shopItems(){
   if(S.ch===1&&!cwon(4))out.push({tab:'deals',id:'pilot',n:'Tip the pilot',d:S.sky>0?'Paid. The sky is empty for now':'An envelope of cash. The crop duster stays away for a year',cost:pilotCost(),max:S.sky>0,lab:'Paid'});
   const gl=goalAt(S.won);
   out.unshift({tab:'deals',id:'goal',n:gl.n,d:gl.d,cost:gl.c});
+  {const o=(S.old||[]).find(o=>!o.own);if(o)out.push({tab:'deals',id:'back',n:'Buy back '+OLDN[o.ch],d:OLDX[o.ch]+' times what it sold for. It pays you rent, and you can visit.',cost:oldPrice(o)})}
   if(!k&&S.won>=5)out.push({tab:'deals',id:'sale',n:'Sell the farm',d:'Move to the county: new land and a different game. Today\'s offer is '+short(offer(1)),cost:0,lab:'See offer'});
   if(S.ch===1&&cwon(3)&&S.exp!==0)out.push({tab:'deals',id:'fair',n:'Run off with the fair',d:'Velma offers you the whole show. A branch with no road back. Offer '+short(offer(2)),cost:0,lab:'See offer'});
   if(S.ch===1&&S.exp>0)out.push({tab:'deals',id:'cannery',n:'Buy the old cannery',d:'Get out ahead of the twister and into The Works, at full price. Offer '+short(offer(3)),cost:0,lab:'See offer'});
@@ -1386,6 +1391,7 @@ function renderShop(){
 let seasonArm=0;
 function buy(id){
   const it=shopItems().find(i=>i.id===id);if(!it||it.max||!afford(it))return;
+  if(id==='back'){buyBack();return}
   if(id==='sale'){openSale(1);return}
   if(id==='fair'){openSale(2);return}
   if(id==='cannery'){openSale(3);return}
@@ -1444,6 +1450,7 @@ function squish(b){
 }
 addEventListener('pointerdown',e=>{
   if(paused)return;
+  if(mailTap(e.clientX,e.clientY)){audio();lastSq=performance.now();e.stopPropagation();e.preventDefault();return}
   if(visTap(e.clientX,e.clientY)){audio();lastSq=performance.now();e.stopPropagation();e.preventDefault();return}
   if(S.ch===4&&e.target===fc)lampTo(e.clientX,e.clientY);
   if(nextTap(e.clientX,e.clientY)){audio();lastSq=performance.now();e.stopPropagation();e.preventDefault();return}
@@ -4207,7 +4214,8 @@ function velmaFig(){
 /* ---------- update ---------- */
 function update(dt){
   const n=NP(),night=S.ch===4?.35:nightAmt(),nk=S.ch&&S.keep==='lamp'?0:night;
-  if(!S.ch&&S.won>=6||S.ch===1&&S.won>=5&&WORKS_READY)expTick(dt);else if((S.ch===4||S.ch===5)&&S.won>=5)dawnTick(dt);
+  rentTick(dt);
+  if(S.vis){}else if(!S.ch&&S.won>=6||S.ch===1&&S.won>=5&&WORKS_READY)expTick(dt);else if((S.ch===4||S.ch===5)&&S.won>=5)dawnTick(dt);
   S.t+=dt*24/DAY;if(S.t>=24){S.t-=24;S.day++;if(S.ch===2)moveTown();else toast(S.ch===6?'Year '+S.day+'. The tapes from last year have been wiped. They were all of Sam.':S.ch===5?'Year '+S.day+'. Every odometer in the yard rolled over at once. Nobody saw.':S.ch===4?'Night '+S.day+'. It is 3 A.M. It was 3 A.M. last night as well.':S.ch===3?'Year '+S.day+'. The night shift does not know what a year is. They clock in anyway.':'Year '+S.day+'. Another lap round the sun. The rooster has given up.')}
   if(night>.6&&Math.random()<dt*.01)sfx.creep();
   mkT-=dt;if(mkT<=0){mkT=1;S.mk=cl(S.mk+R(-.45,.45)+(4.5-S.mk)*.04,1.5,9);hist.push(S.mk);if(hist.length>40)hist.shift()}
@@ -5138,6 +5146,7 @@ function hud(force){
     if(can&&!paused){const it=its.sort((a,b)=>a.cost-b.cost)[0];teach('shedCan','You can afford '+it.n+'. Tap Shed. Gear makes the farm run itself.');if(early&&S.cash>=260)teach('shedCan2','Cash is piling up. Spend it in the Shed: more dirt, a sprinkler, a sun lamp.','w')}
   }
   $('bSeed').firstChild.textContent=S.ch===2||S.ch===3||S.ch===5?'Weed':wl('Seeds');$('bSample').firstChild.textContent=wl('Sample');$('bShop').firstChild.textContent=wl('Shed');
+  if(HOME)tripHud();
   $('vig').style.opacity=S.para>40?((S.para-40)/60*(0.6+Math.sin(T*3)*.4)).toFixed(2):0;
 }
 
@@ -5149,7 +5158,7 @@ function loop(now){
   if(!paused)update(dt);
   musicTick();grafTick(dt);
   drawField();drawFx();trip();hud();
-  saveT-=dt;if(saveT<=0){saveT=3;try{localStorage.setItem(SAVEK(),JSON.stringify(S))}catch(e){}}
+  saveT-=dt;if(saveT<=0){saveT=3;try{localStorage.setItem(SAVEK(),JSON.stringify(LIVE()))}catch(e){}}
   requestAnimationFrame(loop);
 }
 let REFUND=0;
@@ -5160,7 +5169,9 @@ function load(d){
     // v5.6 cut the midway's stand prices: a save from before gets back what it overpaid for the stands it owns
     if(!src.pr&&S.ch===2){let back=0;for(let i=S.keep==='dennis'?1:0;i<Math.min(5,S.up.plots);i++)back+=[5e7,2e8,8e8,3e9,12e9][i]-UP3.plots.c[i];if(back>0){S.cash+=back;REFUND=back}}// v6.1 repriced the works, the tent, the route and the eye (smaller, believable numbers): a save from before has its money scaled the same way
     if((src.pr|0)<2&&S.ch>=3){const d=[1,1,1,1e3,4e4,4e5,1e9][S.ch];S.cash=Math.round(S.cash/d);S.val=(+S.val||0)/d;S.f2=Math.round((+S.f2||0)/d);if(S.silo)S.silo.val=(+S.silo.val||0)/d}
-    S.pr=2}
+    S.pr=2;
+    // places sold before v6.2 kept no record: rebuild the list from the road that leads to this chapter
+    S.old=Array.isArray(src.old)?src.old.filter(o=>o&&o.ch>=0&&o.ch<=5&&o.p>0&&o.ch!==S.ch).map(o=>({ch:o.ch|0,p:+o.p,won:o.won|0,keep:typeof o.keep==='string'?o.keep:'',own:o.own?1:0,pot:Math.max(0,+o.pot||0)})):oldPath(S.ch)}
   setCh();
 }
 function start(d){
@@ -5254,7 +5265,7 @@ async function checkUpdate(){
     const r=await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const m=/const VER='(v\d+)'/.exec(await r.text());if(!m||m[1]===VER||+m[1].slice(1)<+VER.slice(1))return;
     if(sessionStorage.getItem('hz_upd')===m[1])return;sessionStorage.setItem('hz_upd',m[1]);
-    if(started)try{localStorage.setItem(SAVEK(),JSON.stringify(S))}catch(e){}
+    if(started)try{localStorage.setItem(SAVEK(),JSON.stringify(LIVE()))}catch(e){}
     location.replace(location.pathname+'?v='+m[1].slice(1));
   }catch(e){}
 }
@@ -5264,7 +5275,9 @@ function fitCard(id){const o=$(id),cd=o.querySelector('.card');if(!o.classList.c
 function fitStory(){for(const id of FITS)fitCard(id)}
 function fitStart(){const o=$('start'),cd=o.querySelector('.card');if(!o.classList.contains('on'))return;for(let k=1.35;k>=.78;k-=.04){cd.style.setProperty('--s',k.toFixed(2));if(cd.scrollHeight<=cd.clientHeight+1&&cd.offsetHeight<=o.clientHeight-16)break}}
 let ovAt=0;
-function openOv(id){ovAt=performance.now();
+function openOv(id){
+  if(HOME){if(id==='pause'||id==='settings')tripEnd();else return} // nothing opens over a visit: the menu takes you home first
+  ovAt=performance.now();
   for(const o of OVS)$(o).classList.toggle('on',o===id);paused=true;
   if(id==='shop'){seasonArm=0;renderShop()}
   if(id==='pause'){$('pBeta').textContent=BETA?'Beta mode: on':'Beta mode';resetArm=0;$('pReset').textContent='Start over';$('ver').textContent='Hazy Acres version '+SHOW+['',' · chapter 2, the county',' · chapter 2b, the midway',' · chapter 3, the works',' · chapter 3b, the blacklight tent',' · chapter 4, the route',' · chapter 5, the eye'][S.ch];$('pRadio').textContent='Radio: '+(cfg.radio?'on':'off')}
@@ -5425,6 +5438,7 @@ function drawSign(){
   ln([[x+9,y+h-2],[x+9,y+h+(SIDE?12:big?11:6)]],sd,2.4,INK,.2);ln([[x+w-9,y+h-2],[x+w-9,y+h+(SIDE?12:big?11:6)]],sd+1,2.4,INK,.2);
   blk([[x,y],[x+w,y+1],[x+w-1,y+h],[x+1,y+h-1]],UV?'#1b0f3a':'#f4eedc',sd+2,.5,1.8);
   lbl(st.sg,x+w/2,y+7+f1/2,f1,INK,-.01);lbl(l2,x+w/2,y+h-6-f2/2,f2,mine?RED:BLUE,.01);
+  SG={x,y,w,h,big};drawMail();
 }
 // swap the tables when the chapter changes: seeds, goals, gear, the tour and a few labels
 function setCh(){
@@ -5479,7 +5493,8 @@ function renderSale(){
 function openSale(to){saleTo=S.ch===1&&S.exp===0?3:to||1;saleArm=0;openOv('sale');renderSale()}
 function doSale(){
   const o=offer(),keep=keepSel,ch=saleTo,KS=KP();
-  S=Object.assign(fresh(),{ch,season:S.season+1,sq:S.sq,tip:0,cash:o,keep,learn:S.learn});
+  const old=(S.old||[]).filter(x=>x.ch!==S.ch).concat([{ch:S.ch,p:o,won:S.won,keep:S.keep||'',own:0,pot:0}]);
+  S=Object.assign(fresh(),{ch,season:S.season+1,sq:S.sq,tip:0,cash:o,keep,learn:S.learn,old});
   if(keep==='gary'||keep==='dennis')S.up.plots=1;
   for(const p of S.plots)p.rt=1;
   hist=[];bugs=[];splats=[];VIS=null;COM=null;graf=[];grafQ=[];setCh();layout();
@@ -5491,6 +5506,76 @@ function doSale(){
   $('winN').textContent='You kept '+KS[keep].n.replace('The ','the ')+'. '+KS[keep].d;
   openOv('win');[392,523,659,784,1046].forEach((f,i)=>tone(f,.35,'triangle',.12,0,i*.14));saveT=0;hud(true);
 }
+
+/* going back: every place you sold can be bought back, at a multiple of what it sold for (3 times for the patch, more for later places).
+   A place you own again pays a trickle of rent into the mailbox by the sign. Tap the mailbox to visit: the old place, running itself, and the rent to collect.
+   While you visit, S is a stand-in for the old place and HOME holds the real game. Only LIVE() is ever saved */
+const OLDN=['Hazy Acres','Plenty','The Show',"Pickett's Pickles",'The Night Show','Route 9 Depot'],OLDX=[3,5,8,8,12,12],
+  OLDWHO=['Gary runs it now. He is still never there.','The goat is mayor now. Nobody has complained.','Spud is Ringmaster now. The hat is too big.','Bandit runs both shifts. Both are the night shift.','Wick keeps the lamp on. It is still 3 A.M.','Lou drives all six roads now. At once, somehow.'];
+let HOME=null,SG=null,MAILR=null,tripN=0,patchT=0,tripK='';
+const LIVE=()=>HOME||S,olds=()=>LIVE().old||[];
+const oldPrice=o=>nice(o.p*OLDX[o.ch]),oldRent=o=>oldPrice(o)*.01/60,oldCap=o=>oldPrice(o)*.2; // 1% of the price a minute, and the mailbox holds twenty minutes of it
+const potAll=()=>olds().reduce((a,o)=>a+(o.own?o.pot||0:0),0),capAll=()=>olds().reduce((a,o)=>a+(o.own?oldCap(o):0),0);
+// the places on the road to chapter ch, for saves and beta jumps that have no record. The price is the most that sale could have paid
+function oldPath(ch){const path={1:[0],2:[0,1],3:[0,1],4:[0,1,2],5:[0,1,3],6:[0,1,3,5]}[ch]||[];
+  return path.map((c,j)=>({ch:c,p:SCAP(j+1<path.length?path[j+1]:ch),won:c?5:6,keep:'',own:0,pot:0}))}
+function buyBack(){
+  const o=(S.old||[]).find(o=>!o.own);if(!o||HOME)return;const cst=oldPrice(o);if(S.cash<cst)return;
+  S.cash-=cst;o.own=1;o.pot=0;sfx.buy();winRole='';winSay='';
+  $('winT').textContent=OLDN[o.ch]+' is yours again';$('winP').textContent='You paid '+short(cst)+', '+OLDX[o.ch]+' times what it sold for. '+OLDWHO[o.ch];
+  $('winN').textContent='Rent lands in the mailbox by the sign. Tap the mailbox to visit and collect.';
+  openOv('win');[392,494,587,784].forEach((f,i)=>tone(f,.3,'triangle',.11,0,i*.13));saveT=0;hud(true);
+}
+function rentTick(dt){
+  for(const o of olds())if(o.own)o.pot=Math.min(oldCap(o),(o.pot||0)+oldRent(o)*dt);
+  if(!S.vis)return;
+  // a visit: the place runs itself, the tenants sell what it makes, and nobody is nervous
+  S.cash=1e30;S.para=0;S.haze=0;S.scare=9;if(S.ch!==4&&(S.t<8||S.t>15))S.t=8;if(S.nugs>0){S.nugs=0;S.val=0} // summer, and the scarecrow keeps the bugs off
+  if(!S.ch){patchT-=dt;if(patchT<=0){patchT=.5;const n=NP(),i=Math.floor(Math.random()*n),p=S.plots[i],g=G[i];
+    if(p.s===0)Object.assign(p,{s:1,k:Math.floor(Math.random()*STR.length),g:0,w:1,hp:1});
+    else if(p.s===2&&Math.random()<.5){if(g)burst(g.x,g.y-g.s*.2,STR[p.k].bud,14,150);Object.assign(p,{s:0,g:0,w:0,hp:1})}
+    else if(p.s===3)Object.assign(p,{s:0,g:0,w:0,hp:1});else if(p.s===1&&p.w<.5)p.w=1}}
+}
+function tripReset(){tripK='';hist=[];bugs=[];splats=[];VIS=null;COM=null;graf=[];grafQ=[];document.body.classList.toggle('trip',!!HOME);setCh();layout();barK='';hud(true)}
+function tripGo(){
+  const own=olds().filter(o=>o.own);if(HOME||!own.length)return;const o=own[tripN++%own.length],ch=o.ch,tb=[UP1,UP2,UP3,UP4,UP5,UP6][ch],st=[STR1,STR2,STR3,STR4,STR5,STR6][ch],f=fresh();
+  for(const k in tb)f.up[k]=tb[k].c.length; // everything bought, so it looks after itself
+  HOME=S;S=Object.assign(f,{ch,won:Math.max(o.won|0,ch?5:6),keep:o.keep||(ch?'radio':''),cash:1e30,season:1,tip:1,vis:1,t:9,day:HOME.day,sel:Math.floor(Math.random()*st.length),unl:st.map((x,i)=>i),learn:new Proxy({},{get:()=>1,set:()=>true})});
+  for(const p of S.plots)p.rt=Math.random()*2;
+  tripReset();sfx.plant();toast('Your old place: '+OLDN[ch]+'. '+OLDWHO[ch],'',1);
+}
+function tripEnd(){if(!HOME)return;S=HOME;HOME=null;tripReset();saveT=0}
+function tripHud(){
+  const pot=potAll(),cap=capAll();
+  $('lCash').textContent='Rent waiting';$('cash').textContent=short(Math.floor(pot));$('lNugs').textContent='Visiting';$('nugs').textContent=['Hazy Acres','Plenty','The Show','The Works','The Tent','Route 9'][S.ch];
+  $('lGoal').textContent=LS?'Rent to collect':pot>=cap*.999?'The mailbox is full':'Rent piles up while you play';$('gl').querySelector('i').style.width=(cap?cl(pot/cap,0,1)*100:0)+'%';
+  $('rentAmt').textContent=tiny(Math.floor(pot));fitHud();{const k2=$('rentAmt').textContent.length+W+'x'+H;if(k2!==tripK){tripK=k2;fitBar()}}$('homeTo').textContent=['to the dirt','to the county','to the midway','to the works','to the tent','to the road','to the screens'][HOME.ch];
+}
+function rentTake(){
+  if(!HOME)return;const v=Math.floor(potAll());if(v<1){toast('The mailbox is empty. Rent comes in while you play.');return}
+  for(const o of olds())o.pot=0;HOME.cash+=v;sfx.sell();float(W/2,H*.5,'+'+tiny(v)+' rent',GREEN);burst(W/2,H*.52,GOLD,30,240);toast('Rent collected: '+short(v)+'. It is in your pocket back home.','',1);saveT=0;hud(true);
+}
+// the mailbox: a board beside the place sign with the rent on it and a mailbox on top. The flag goes up when the rent is worth a trip
+function drawMail(){
+  MAILR=null;if(HOME||!SG)return;const own=olds().filter(o=>o.own);if(!own.length)return;
+  const pot=potAll(),cap=capAll(),full=pot>=cap*.25,big=SG.big,f1=big?25:SIDE?18:19,f2=big?20:SIDE?15:16,t1='rent '+tiny(Math.floor(pot)),t2=full?'tap to collect':'tap to visit',sd=3200;
+  c.save();c.font=`${f1}px ${HAND}`;const w1=c.measureText(t1).width;c.font=`${f2}px ${HAND}`;const w2=c.measureText(t2).width;c.restore();
+  const w=Math.max(w1,w2)+20,h=f1+f2+10,side=SIDE||SG.x+SG.w+12+w>FX+FW-4,x=side?cl(SG.x+SG.w/2-w/2,FX+2,FX+FW-w-2):SG.x+SG.w+12,y=side?SG.y+SG.h+(big?40:32):SG.y+SG.h-h,foot=SIDE?12:big?11:6;
+  if(!side){ln([[x+9,y+h-2],[x+9,y+h+foot]],sd,2.4,INK,.2);ln([[x+w-9,y+h-2],[x+w-9,y+h+foot]],sd+1,2.4,INK,.2)}
+  if(full&&!RM){const pr=(T*1.1)%1;c.strokeStyle=`rgba(232,180,40,${1-pr})`;c.lineWidth=4;c.strokeRect(x-pr*7,y-pr*7,w+pr*14,h+pr*14)}
+  blk([[x,y],[x+w,y+1],[x+w-1,y+h],[x+1,y+h-1]],UV?'#1b0f3a':full?'#fbe7a8':'#f4eedc',sd+2,.5,1.8);
+  lbl(t1,x+w/2,y+6+f1/2,f1,full?GREEN:INK,-.01);lbl(t2,x+w/2,y+h-5-f2/2,f2,full?RED:BLUE,.01);
+  // the mailbox itself, bolted to the top edge of the board
+  const k=big?1.25:1,bw=26*k,bh=17*k,mx=x+w-bw-10*k,my=y-bh+1;
+  blk([[mx,my+bh],[mx,my+bh*.45],[mx+bw*.14,my+bh*.1],[mx+bw*.36,my],[mx+bw*.64,my],[mx+bw*.86,my+bh*.1],[mx+bw,my+bh*.45],[mx+bw,my+bh]],full?'#3f6fb8':'#7f8fa6',sd+5,.4,1.8);
+  blk([[mx+bw*.2,my+bh*.5],[mx+bw*.8,my+bh*.5],[mx+bw*.8,my+bh*.64],[mx+bw*.2,my+bh*.64]],'#1c2618',sd+6,.2,0);
+  if(full){const bob=RM?0:Math.sin(T*5)*1.2;ln([[mx-2,my+bh*.8],[mx-2,my-bh*.45+bob]],sd+7,2,INK,.05);blk([[mx-2,my-bh*.45+bob],[mx-2-10*k,my-bh*.3+bob],[mx-2,my-bh*.1+bob]],RED,sd+8,.2,1.2)}
+  else{ln([[mx-2,my+bh*.75],[mx-2-9*k,my+bh*.75]],sd+7,2,INK,.05);blk([[mx-2-9*k,my+bh*.75],[mx-2-2*k,my+bh*.55],[mx-2-2*k,my+bh*.95]],'#a8433a',sd+8,.2,1)}
+  MAILR={x:x-8,y:y-bh-6,w:w+16,h:h+bh+foot+10};
+}
+function mailTap(px,py){const r=MAILR;if(HOME||!r||px<r.x||px>r.x+r.w||py<r.y||py>r.y+r.h)return false;tripGo();return true}
+$('bRent').addEventListener('click',()=>{audio();rentTake()});
+$('bHome').addEventListener('click',()=>{audio();tripEnd()});
 let tourI=-1;
 function tourRect(el){
   if(el==='farm0'&&G[0]){const g=G[0];return{left:g.x-g.s/2,top:g.y-g.s/2,right:g.x+g.s/2,bottom:g.y+g.s/2}}
@@ -5599,12 +5684,12 @@ function renderBeta(){
 }
 function betaReset(){hist=[];bugs=[];splats=[];VIS=null;COM=null;graf=[];grafQ=[];setCh();layout();saveT=0;hud(true)}
 function betaJump(ch,won){
-  S=Object.assign(fresh(),{ch,won,inf:S.inf,learn:S.learn,tip:1,season:ch?1:0,keep:ch?(S.keep||'radio'):'',cash:S.inf?1e24:Math.max(S.cash,30)});
+  S=Object.assign(fresh(),{ch,won,inf:S.inf,learn:S.learn,tip:1,season:ch?1:0,keep:ch?(S.keep||'radio'):'',cash:S.inf?1e24:Math.max(S.cash,30),old:oldPath(ch)});
   const st=[STR1,STR2,STR3,STR4,STR5,STR6,STR7][ch];S.unl=st.map((x,i)=>i).filter(i=>(st[i].req||0)<=won);
   betaReset();toast('Beta: '+['The Patch','The County','The Midway','The Works','The Blacklight Tent','The Route','The Eye'][ch]+', '+betaLv().find(l=>l.i===won).n.toLowerCase()+'.');
 }
 function betaEnter(){
-  try{localStorage.setItem('hazeacres1',JSON.stringify(S));localStorage.setItem('hazeacres1_mode','beta')}catch(e){}
+  if(HOME)tripEnd();try{localStorage.setItem('hazeacres1',JSON.stringify(S));localStorage.setItem('hazeacres1_mode','beta')}catch(e){}
   BETA=true;const keep=JSON.parse(JSON.stringify(S));load();
   if(!localStorage.getItem('hazeacres1_beta')){S=Object.assign(fresh(),keep,{inf:1});setCh()}
   betaReset();
