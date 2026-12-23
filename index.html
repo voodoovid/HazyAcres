@@ -131,6 +131,8 @@ h2{font-size:28px;text-shadow:2px 2px 0 var(--gold)}
 .own li.got{background:var(--gold);border-style:solid;border-color:var(--ink);opacity:1}.own li.nxt{border-color:var(--red);color:var(--red);opacity:1}
 #story .tip{font-size:1.2em}#story .big{font-size:1.25em;min-height:max(44px,2.6em);margin-top:.45em}
 .role{font-family:var(--hand);font-size:20px;line-height:1.15;color:var(--blue);margin:-4px 0 9px!important;padding-bottom:7px;border-bottom:1.5px dashed rgba(28,38,24,.35)}.role b{color:var(--red);font-weight:400;font-size:1.15em}.role i{font-style:normal;letter-spacing:3px;color:var(--gold);-webkit-text-stroke:1px var(--ink);white-space:nowrap}.role:empty{display:none}
+#win .card,#lesson .card,#velma .card,#silo .card{font-size:calc(16px*var(--s,1));max-height:100%}#win .card,#lesson .card,#velma .card,#silo .card{width:min(100%,calc(400px*var(--s,1)))}#win h2,#lesson h2,#velma h2,#silo h2{font-size:1.8em;margin-bottom:.35em}#win .card p,#lesson .card p,#velma .card p,#silo .card p{margin-bottom:.6em;line-height:1.3}#win .sig{font-size:1.4em}#win .role{font-size:1.3em}#velma .tip{font-size:1.15em}#win .big,#lesson .big,#velma .big,#silo .big{font-size:1.2em;min-height:max(46px,2.7em)}
+@media(min-height:701px) and (max-width:600px){#sale #saleP{font-size:16.5px;line-height:1.28}#bill{font-size:15.5px}#bill .tot td{font-size:17px}#bill small{font-size:13px}#bill .cap td{font-size:14.5px}#sale .tip{font-size:19px}#sale .big{font-size:20px}}
 body.uv .own li.got{color:#12072a}body.uv #story #stP b{background:linear-gradient(transparent 55%,rgba(122,60,255,.7) 55%)}
 .row{display:grid;gap:5px;padding:10px 0;border-bottom:1.5px dashed rgba(28,38,24,.35)}
 .row label,.row .lab{font-family:var(--disp);font-size:15px}
@@ -175,7 +177,7 @@ h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-siz
 #items{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;clear:both}.tabs{clear:both;margin-bottom:3px}.tabs button{min-height:34px!important}
 #tCard{width:min(calc(100% - 20px),340px);font-size:18px;padding:10px 12px 8px}#tCard .big{min-height:42px}
 #beta .card{display:grid;grid-template-columns:1.7fr 1fr;grid-auto-flow:row dense;gap:0 14px;width:min(100%,800px)}#beta h2,#beta p{grid-column:1/-1}#beta .row:nth-of-type(2){grid-column:1;grid-row:3/span 5;align-content:start}#beta .row:nth-of-type(1),#beta .row:nth-of-type(3),#beta .big{grid-column:2}#bLv button{min-height:32px;padding:2px 7px;font-size:12.5px}#beta .big{min-height:40px;margin-top:5px}#beta p{margin-bottom:2px}
-#sale .card{width:min(100%,700px)}#sale .big{display:inline-block;width:calc(50% - 5px);vertical-align:top}#sale #saleNo{margin-left:6px}#sale .tip{font-size:16px}
+#win .card,#lesson .card,#velma .card,#silo .card{width:min(100%,640px)}#sale .card{width:min(100%,700px)}#sale .big{display:inline-block;width:calc(50% - 5px);vertical-align:top}#sale #saleNo{margin-left:6px}#sale .tip{font-size:16px}
 }
 @media(orientation:landscape) and (max-height:500px) and (max-width:700px){#hud{gap:5px}#hud .pill{font-size:18px;padding:3px 6px 1px;min-width:0}#hud .m{font-size:12px;padding:1px 5px;gap:4px}#bMenu{width:58px}}
 #bMenu::before{content:"";position:absolute;inset:-8px}
@@ -352,7 +354,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v55';
+const VER='v56';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -387,7 +389,7 @@ const STR2=[
 let STR=STR1;
 // what comes after the land: each purchase changes the rules
 const GOALS1=[
-  {n:'Buy the land',s:'the land',c:5000,d:'Own Hazy Acres outright. Opens the back forty and new seeds.',t:'You own it',
+  {n:'Buy the land',s:'the land',c:5000,d:'Own Hazy Acres outright. Opens the back forty and new seeds in the Shed.',t:'You own it',
    w:'Hazy Acres is yours. The bugs line up and bow. The scarecrow sheds a single tear. There is a back forty you never noticed, and the Shed has new seeds.',nx:'Gary next door has put up a For Sale sign. Gary does not live next door.'},
   {n:"Buy Gary's place",s:"Gary's place",c:20000,d:'Every harvest gives double nugs. Gary comes with it.',t:'Hello, neighbor',
    w:'You bought the house next door from a man who was never there. The soil over the fence is twice as rich, so every harvest now gives double. Gary stands at the edge of your field. He is being supportive.',nx:'The van across the road has a price written in the dust on its window.'},
@@ -453,11 +455,11 @@ const GOALS3=[
    w:'The Ferris wheel is yours. From the top car you can see the whole town, the sheriff\'s office and the road out. Tap the wheel for a ride: for 20 seconds every stand pulls double tickets, and the sheriff cannot sneak up on you. New loads in the Shed.',nx:'The Tilt-a-Whirl is making a noise. It sounds like a price.'},
   {n:'Buy the Tilt-a-Whirl',s:'the Tilt-a-Whirl',c:5e9,d:'Every load fills double bags. Tap it to spin your stash: bags worth 50% more.',t:'Spin cycle',
    w:'The Tilt-a-Whirl is yours. Every load now fills twice the bags. Tap it with 5 bags or more and it spins your stash: the bags come off cured and worth half as much again. Nobody has ever got off it walking straight.',nx:'A purple tent has appeared where there was no tent. Velma is inside. She knew you would come.'},
-  {n:"Buy Velma's tent",s:"Velma's tent",c:24e9,d:'Paranoia builds slower. Tap Velma: she reads the sheriff his fortune and he leaves town.',t:'She saw you coming',
+  {n:"Buy Velma's tent",s:"Velma's tent",x:'There is a flap at the back she will not talk about. It is in the Shed, under Deals.',c:24e9,d:'Paranoia builds slower. Tap Velma: she reads the sheriff his fortune and he leaves town.',t:'She saw you coming',
    w:'Velma\'s tent is yours, and Velma comes with it. Paranoia builds a quarter slower. Tap the tent and she reads the sheriff his cards: he leaves town for 40 seconds and your nerves settle. She will not read yours. She says you would not like it. There is a flap at the back of the tent that she will not talk about. It is in the Shed, under Deals.',nx:'There is another fair three towns over. It has your name on the side. Nearly.'},
   {n:'Buy a second fair',s:'a second fair',c:1e11,d:'A second show runs its own route and banks money every time your stands pay out. Tap its truck to cash in.',t:'Two shows',
    w:'You own two fairs now. The second one runs its own road, three towns behind, and banks money every time your stands pay out. Tap its truck to cash in. Its sheriffs are not your problem. Yet.',nx:'The big top. The biggest tent there is. It is for sale, and it is already looking at you.'},
-  {n:'Buy the big top',s:'the big top',c:5e11,d:'Double sales. Tap it for The Show: triple tickets for 20 seconds, and nobody watches you.',t:'Ladies and gentlemen',
+  {n:'Buy the big top',s:'the big top',x:'The only place left is behind the flap in Velma\'s tent: Shed, Deals.',c:5e11,d:'Double sales. Tap it for The Show: triple tickets for 20 seconds, and nobody watches you.',t:'Ladies and gentlemen',
    w:'The big top is yours. Everything you sell now pays double. Tap it to put on The Show: for 20 seconds every stand pulls triple tickets, and the whole town watches the ring instead of you. The only place left is the one behind the flap at the back of Velma\'s tent. It is in the Shed, under Deals.',nx:'There is always something bigger.'}
 ];
 const UP3={
@@ -489,7 +491,7 @@ const GOALS4=[
    w:'Pickett\'s Pickles is open again, and it is yours. A real shop out front makes everything behind it look honest, so Paranoia builds a quarter slower. Tap the shop for Pickle Day: for 25 seconds the works smells of vinegar, Paranoia cannot rise and the auditor goes home with a free jar.',nx:'A printing press came with the shop. It prints labels. A label can say anything.'},
   {n:'Buy the label press',s:'the label press',c:2e12,d:'Tap it to print a fancy label: your next sale pays double.',t:'Read the label',
    w:'The label press is yours. Tap it and it prints a batch of very convincing labels. Your next sale pays double, whatever the jar says is inside. Then the press needs about a minute to cool. The raccoons want their faces on one.',nx:'There are rails behind the works. They go somewhere. A boxcar has been sitting there with its door open.'},
-  {n:'Buy the railway siding',s:'the railway siding',c:1e13,d:'Double sales. Tap the boxcar with 20 jars or more to ship the lot at triple price.',t:'All aboard',
+  {n:'Buy the railway siding',s:'the railway siding',x:'The rails end at a truck depot with its gates open: Shed, Deals.',c:1e13,d:'Double sales. Tap the boxcar with 20 jars or more to ship the lot at triple price.',t:'All aboard',
    w:'The siding is yours, boxcar and all. Everything you sell now pays double. Tap the boxcar with 20 jars or more and the whole stash ships out at triple price. The rails end at a truck depot with its gates open. It is in the Shed, under Deals.',nx:'There is always something bigger.'}
 ];
 const UP4={
@@ -585,7 +587,7 @@ const GOALS7=[
    w:'The 3 A.M. station is yours: a shed, a mast and a record that skips. Tap it to go on air, and the whole town hears that prices are up, so your next sale pays double, however many cuts it is. Then the record needs about a minute to be turned over.',nx:'The moon is back on the market. The last owner planted it and never came back for it.'},
   {n:'Buy the moon back',s:'the moon',c:1e20,d:'Double sales. Tap it with 20 cuts or more for a moonlight pick-up: the lot at triple price.',t:'It was a lens',
    w:'The moon is yours again. Up close it is a lens. It always was: somebody has been looking down at that first patch of dirt the whole time. Everything you sell now pays double. Tap the moon with 20 cuts or more and a moonlight pick-up takes the whole stash at triple price. There is one thing left to do, and it costs more than the moon.',nx:'Sam is standing in the yard with a dead plant and no idea why. Somebody should tell that kid something.'},
-  {n:'Write the note',s:'the note',c:5e20,d:'The paper is cheap. Getting it onto that fence post without being seen is not.',t:'Dear kid',
+  {n:'Write the note',s:'the note',keep:1,c:5e20,d:'The paper is cheap. Getting it onto that fence post without being seen is not.',t:'Dear kid',
    w:'You write it on the back of a seed packet and leave it on Sam\'s fence post before it gets light. "Tap the dirt to plant. Water them when they droop. Squish the bugs. Sell before you get nervous. Don\'t trust the bugs." You have read this note before, on your very first day, and you never once asked who wrote it. You sign it the way it was signed then. Unc.',nx:'Sam reads it twice, looks straight up at the moon, and starts digging. The almanac closes here. The screens stay on.'}
 ];
 const UP7={
@@ -1403,7 +1405,7 @@ function buy(id){
   else if(id==='snack'){S.haze=Math.max(0,S.haze-45);S.para=0;toast(pick(['Chips. Everything is fine.','A whole sleeve of cookies. Calm.','Cereal at 3am. Perfect.']))}
   else if(id==='scare'){S.scare=90;for(const b of bugs)if(b.type!=='g'){b.tgt=-1;b.dest={x:R(-50,W+50),y:Math.random()<.5?-80:H+80}}toast('The scarecrow pockets the '+UN()+' and nods. The bugs back off.')}
   else if(id==='pilot'){S.sky=100;duLeave();duT=R(20,40);toast('The pilot takes the envelope without landing. Clear skies for a year.')}
-  else if(id==='goal'){const gl=goalAt(S.won);S.won++;winRole=storyWin(S.won);$('winT').textContent=gl.t;$('winP').textContent=gl.w;$('winN').textContent=gl.nx;if(S.ch)DU=null;openOv('win');[523,659,784,1046,1318,1568].forEach((f,i)=>tone(f,.3,'triangle',.12,0,i*.12));hud(true);return}
+  else if(id==='goal'){const gl=goalAt(S.won);S.won++;winRole=storyWin(S.won);$('winT').textContent=gl.t;$('winP').textContent=gl.keep?gl.w:gl.d+(gl.x?' '+gl.x:'');$('winN').textContent=gl.nx;if(S.ch)DU=null;openOv('win');[523,659,784,1046,1318,1568].forEach((f,i)=>tone(f,.3,'triangle',.12,0,i*.12));hud(true);return}
   renderShop();hud(true);
 }
 
@@ -1932,7 +1934,7 @@ function drawVelma(){
 }
 function openVelma(){
   S.learn.velma=1;openOv('velma');
-  $('velP').innerHTML='Velma shuffles a deck that is mostly jokers. "Sell it all, sugar. Every farm, the elevator, the lot. I am tired, and the fair needs a boss with a suitcase. <b>Six stands, the rides, a new town every year.</b> Tickets out the front, your bags out the back. No fields. No weather. And no twister ever caught a fair."';
+  $('velP').innerHTML='"Sell it all, sugar. The fair needs a boss with a suitcase. <b>Six stands, a new town every year.</b> Tickets out the front, your bags out the back. And no twister ever caught a fair."';
   $('velT').innerHTML='Her offer today: <b>'+short(offer(2))+'</b>, including all cash on hand. It is a branch with no road back.'+(S.exp>0?' The twister hits in '+Math.ceil(S.exp/DAY*52)+' weeks. After that the fair is gone and the wind pays '+short(nice(offer(3)*.6))+'.':'');
 }
 function townTap(px,py){
@@ -2401,7 +2403,7 @@ function drawMidGear(){
 const EXPT=2*DAY;
 function expTick(dt){
   if(S.ch===1)return twisterTick(dt);
-  if(S.exp==null){S.exp=EXPT;$('winT').textContent='NOTICE';$('winP').textContent='By order of the county, Hazy Acres is to be cleared for the HollowCloud Data Center. Thousands of jobs. Hundreds of servers. Zero windows. You have two years to sell on your own terms in the Shed. After that the county takes the land, at the county\'s price.';$('winN').textContent='There is no data center. There has never been a data center. The stakes are already in.';openOv('win');sfx.knock();return}
+  if(S.exp==null){S.exp=EXPT;$('winT').textContent='NOTICE';$('winP').textContent='The county is clearing Hazy Acres for the HollowCloud Data Center. You have two years to sell in the Shed. After that the county takes the land, at the county\'s price.';$('winN').textContent='There is no data center. The stakes are already in.';openOv('win');sfx.knock();return}
   if(S.exp>0){const w0=Math.ceil(S.exp/DAY*52);S.exp=Math.max(0,S.exp-dt);const w1=Math.ceil(S.exp/DAY*52);
     if(w1!==w0&&[78,52,26,13,4].includes(w1))toast(pick(['HollowCloud surveyors are measuring the dirt. ','A man in a hard hat is counting your plants. ','The county sent a reminder, in red. '])+w1+' weeks until the land is taken. Sell in the Shed first for a better price.','w',1);
     if(S.exp===0){toast(S.ch?'The twister is here. Grab what you can.':'Time is up. The county is taking the farm.','w',1);openSale(S.ch?2:1)}}
@@ -2411,7 +2413,7 @@ function expTick(dt){
 // the twister only comes once The Works is built: getting hit sends you there, never to the fair
 const WORKS_READY=true;
 function twisterTick(dt){
-  if(S.exp==null){S.exp=EXPT;$('winT').textContent='TWISTER WATCH';$('winP').textContent='The radio has stopped playing music. There is a twister on the horizon, a big one, and it is coming straight down the county road. It will be here in two years. When it hits, it takes everything: the farms, the elevator, the seat. Sell up in the Shed before it lands, or ride it out in the basement of the old cannery, at a storm price.';$('winN').textContent='Two ways out while there is time, both in the Shed. Velma says no twister ever caught a fair, and she is by her tent if you want to hear it. Or buy the old cannery on the county line yourself, before the wind does it for you.';openOv('win');sfx.creep();return}
+  if(S.exp==null){S.exp=EXPT;$('winT').textContent='TWISTER WATCH';$('winP').textContent='A twister is coming down the county road. It lands in two years and takes everything: the farms, the elevator, the seat.';$('winN').textContent='Two ways out, both in the Shed: run off with Velma\'s fair, or buy the old cannery before the wind does.';openOv('win');sfx.creep();return}
   if(S.exp>0){const w0=Math.ceil(S.exp/DAY*52);S.exp=Math.max(0,S.exp-dt);const w1=Math.ceil(S.exp/DAY*52),near=1-S.exp/EXPT;
     if(near>.5)S.para=Math.min(100,S.para+dt*.6*near);
     if(near>.6&&Math.random()<dt*.05*near&&NP()){const i=RI(0,NP()-1),p=S.plots[i],g=G[i];if(p&&(p.s===1||p.s===2)){p.hp-=.25;if(g){float(g.x,g.y-g.s*.4,'wind damage',RED);burst(g.x,g.y,'#8a8a86',14,200)}}}
@@ -4110,8 +4112,8 @@ function dawnTick(dt){
   const tent=S.ch===4;
   if(S.exp==null){S.exp=EXPT;
     $('winT').textContent=tent?'3:01 A.M.':'OPERATION TOMATO';
-    $('winP').textContent=tent?'The clock in the tent just moved. It has said 3:00 for as long as anyone can remember, and now it says 3:01. Wick has gone very quiet. Morning is coming, and mushrooms like these do not survive being seen in daylight. Neither does a tent like this. You have two years until sunrise.':'The grey sedan has stopped pretending. A federal task force with its own letterhead is working its way up your route, one road at a time, and it has a name for you now. It is not a nice name. In two years they kick in the depot door.';
-    $('winN').textContent=tent?'There is a way out, in the Shed, under Deals: a man with a van has been watching the tent, and he is hiring. Leave before sunrise for full price. Leave at sunrise with whatever you can carry.':'There is a way out, in the Shed, under Deals: somebody with a room full of screens has been watching your trucks, and they would rather hire you than lose you. Go before the raid for full price. Go during it with whatever you can carry.';
+    $('winP').textContent=tent?'The clock just moved. Morning is coming, and mushrooms like these do not survive daylight. You have two years until sunrise.':'The grey sedan has stopped pretending. A federal task force is working up your route, one road at a time. In two years they kick in the depot door.';
+    $('winN').textContent=tent?'A man with a van is hiring: Shed, Deals. Leave before sunrise for full price, or at sunrise with what you can carry.':'Somebody with a room full of screens would rather hire you: Shed, Deals. Go before the raid for full price, or during it with what you can carry.';
     openOv('win');sfx.creep();return}
   if(S.exp>0){const w0=Math.ceil(S.exp/DAY*52);S.exp=Math.max(0,S.exp-dt);const w1=Math.ceil(S.exp/DAY*52),near=1-S.exp/EXPT;
     if(near>.5)S.para=Math.min(100,S.para+dt*.5*near);
@@ -5198,7 +5200,9 @@ async function checkUpdate(){
   }catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});addEventListener('pageshow',checkUpdate);setInterval(()=>{if(paused)checkUpdate()},300000);
-function fitStory(){const o=$('story'),cd=o.querySelector('.card');if(!o.classList.contains('on'))return;for(let k=1.35;k>=.7;k-=.04){cd.style.setProperty('--s',k.toFixed(2));if(cd.scrollHeight<=cd.clientHeight+1&&cd.offsetHeight<=o.clientHeight-16)break}}
+const FITS=['story','win','lesson','velma','silo'];
+function fitCard(id){const o=$(id),cd=o.querySelector('.card');if(!o.classList.contains('on'))return;const top=LS?1.3:W>700?1.5:1.45;for(let k=top;k>=.92;k-=.04){cd.style.setProperty('--s',k.toFixed(2));if(cd.scrollHeight<=cd.clientHeight+1&&cd.offsetHeight<=(o.clientHeight-16)*(LS||id==='story'?1:.8))break}}
+function fitStory(){for(const id of FITS)fitCard(id)}
 function fitStart(){const o=$('start'),cd=o.querySelector('.card');if(!o.classList.contains('on'))return;for(let k=1.35;k>=.78;k-=.04){cd.style.setProperty('--s',k.toFixed(2));if(cd.scrollHeight<=cd.clientHeight+1&&cd.offsetHeight<=o.clientHeight-16)break}}
 let ovAt=0;
 function openOv(id){ovAt=performance.now();
@@ -5208,7 +5212,8 @@ function openOv(id){ovAt=performance.now();
   if(id==='settings')syncCfg();
   if(id==='beta')$('bMax').textContent='Max out all gear';
   if(id==='win'){$('winR').innerHTML=winRole;winRole=''}
-  if(id==='story'){storyFill();fitStory()}
+  if(id==='story')storyFill();
+  if(FITS.includes(id))requestAnimationFrame(()=>fitCard(id));
   if(id==='start'){howFill();$('go').textContent=started?BACK():S.cash!==30||S.day>1||S.nugs?'Keep farming':'Start farming';$('relearn').style.display=started?'block':'none';$('relearn').textContent='Teach me everything again';fitStart()}
 }
 const TK=()=>['tour','tour2','tour3','tour4','tour5','tour6','tour7'][S.ch],BACK=()=>['Back to the dirt','Back to the county','Back to the midway','Back to the works','Back to the tent','Back to the road','Back to the screens'][S.ch];
@@ -5301,40 +5306,40 @@ function howFill(){$('howT').textContent=['Hazy Acres','The County','The Midway'
    It is told four ways: a card on arrival (and in the pause menu), a line on every purchase, a sign in the scene, and a remark from the locals */
 const STORY=[
  {c:'Chapter 1',t:'The Patch',sg:'HAZY ACRES',st:k=>k?'owner: YOU':'owner: the bank',
-  p:['Your uncle died owing the bank <b>$5,000</b> on a patch of dirt called Hazy Acres. He left it to you, with a radio and a note.','<b>The plan:</b> grow, sell, and pay off the bank before it takes the land. Then buy out everything that has been watching you: the neighbour, the van, the radio, the moon.','<b>In the way:</b> bugs, your own nerves, and whoever is in that van.'],
+  p:['Unc left you this dirt. The bank still owns it.','<b>The plan:</b> pay the bank <b>$5,000</b>. Then buy out everything that watches you.','<b>In the way:</b> bugs, nerves, and that van.'],
   tl:k=>k>=6?'Everything down here is yours. Somebody at the county has noticed.':k?'The dirt is yours. Now buy out the watchers.':'The bank still owns the dirt.',
   roles:['the tenant','the landowner',"Gary's landlord",'the one in the van','the voice on the radio','the owner of the moon','the moon farmer','the ring bearer','the comet keeper','the boss of the sun','the owner of the galaxy','the owner of nearly everything'],
   beats:['The bank is paid. Nobody can take Hazy Acres off you now. Nobody at the bank, anyway.','The neighbour who watched you over the fence works for you now.','The van that watched the farm is your delivery van. So who was sitting in it?','The voice that said your name on the radio is your voice now.','Everything that ever watched this farm belongs to you. The moon was the last.','The farm reaches the sky now, and people in offices have started to notice.','You are buying the sky a piece at a time.','The sky has started working for you.','Day and night happen when you say so.','There is nothing left up there that is not yours.'],
   react:['The bank sent a card: "congratulations". It smelled of disappointment.','Gary waved from your side of the fence. It is all your side now.','You looked in the back of the van. Somebody left a chair in there, still warm.','Your first broadcast: eleven seconds of you breathing. The bugs loved it.','The moon dimmed a little, like a shop when the owner walks in.','A man with a clipboard is measuring your fence from the road.','The bugs have started calling you "sir". You did not ask them to.','The comet slows down when it passes the farm now. Out of respect.','You turned the sun down a notch and the whole county blinked.','The raccoon has started writing your name with a capital letter.']},
  {c:'Chapter 2',t:'The County',sg:'PLENTY · Population: 420',st:k=>k>=5?'run by: YOU':k?'you run '+k+' of 5':'run by: the county',unit:'pieces of Plenty are',none:'None of Plenty is yours yet.',full:'All five pieces. You run Plenty.',
-  p:['The farm money bought you one field outside <b>Plenty</b>, population 420. Plenty is broke, and every piece of it is for sale.','<b>The plan:</b> buy the town a piece at a time: the grain, the water, the fair, the sky and the county seat. Own all five and <b>you run Plenty</b>.','<b>In the way:</b> the crop duster overhead. It reports to whoever sits in the seat, and that is not you yet.'],
+  p:['<b>Plenty</b> is a broke town. Every piece of it is for sale.','<b>The plan:</b> buy all five pieces and <b>you run the town</b>.','<b>In the way:</b> the crop duster. It works for whoever holds the seat.'],
   roles:['a stranger with a suitcase','the grain boss','the one who owns the water','the chairman of the fair','the boss of the sky','the one who runs Plenty'],
-  beats:['Every farmer in Plenty stores a harvest with you now, and pays for it.','Nobody in Plenty waters a field or fills a kettle unless your valve is open.','The one day a year this town has fun, it has it on your ticket.','The eye in the sky reports to you now. The folder about you is yours to burn.','The grain, the water, the fair and the sky all answer to this chair, and you are in it. You run this town.'],
+  beats:['Every farmer in Plenty stores a harvest with you now, and pays for it.','Nobody in Plenty waters a field or fills a kettle unless your valve is open.','The one day a year this town has fun, it has it on your ticket.','The eye in the sky reports to you now. The folder about you is yours to burn.','The grain, the water, the fair and the sky all answer to you. You run this town.'],
   react:['A farmer tipped his hat at you. His wheat is in your elevator now.','The diner gave you a free coffee. The water in it is yours anyway.','The fair judge asked what YOU thought of the marrows.','The pilot saluted on the way past. All of Plenty saw it.','The sign at the edge of town has been repainted. It has your name on it.']},
  {c:'Chapter 2b',t:'The Midway',sg:'THE SHOW',st:k=>k>=5?'boss: YOU':k?'yours: '+k+' of 5':'boss: the carnies',unit:'pieces of the show are',none:'You own the lots. The show is not yours yet.',full:'All five. You are the Ringmaster.',
-  p:['You swapped a whole county for six lots on a travelling fair. The fair is the cover: <b>tickets out the front, bags out the back</b>.','<b>The plan:</b> the lots are yours, but the rides still belong to the old carnies. Buy the wheel, the whirl, Velma\'s tent, a second fair and the big top, and <b>the whole show is yours</b>.','<b>In the way:</b> a new sheriff in every town, and Big Sal, who wants your route.'],
+  p:['The fair is your cover. <b>Tickets out front, bags out back.</b>','<b>The plan:</b> buy every ride and <b>the whole show is yours</b>.','<b>In the way:</b> a sheriff in every town, and Big Sal.'],
   roles:['the new kid on the lot','the wheel boss','the ride boss',"Velma's landlord",'the boss of two shows','the Ringmaster'],
-  beats:['The tallest thing in every town you roll into is yours. You see the sheriff before he sees you.','The rides are yours now, and the carnies have started calling you boss.','Even the fortune teller pays you rent. Velma saw that coming, and sold anyway.','Your name rolls into two towns at once. Big Sal has one show. You have two.','Every tent, ride and ticket on this road belongs to you. You are the Ringmaster.'],
+  beats:['From the top car, you see the sheriff before he sees you.','The rides are yours now, and the carnies have started calling you boss.','Even the fortune teller pays you rent. Velma saw that coming, and sold anyway.','Your name rolls into two towns at once. Big Sal has one show. You have two.','Every tent, ride and ticket on this road belongs to you. You are the Ringmaster.'],
   react:['Spud called you "boss" by accident. Then again on purpose.','The carnies saved you a seat in the cook tent. The good one.','Velma dealt you a card: The Landlord. That card is not in the deck.','Big Sal sent flowers. The card says "enjoy it while it lasts".','The band struck up when you walked in. You do not have a band.']},
  {c:'Chapter 3',t:'The Works',sg:"PICKETT'S PICKLES",st:k=>k>=5?'boss: YOU':k?'yours: '+k+' of 5':'boss: nobody',unit:'pieces of the works are',none:'You have one room. The works is not yours yet.',full:'All five. The whole valley ships through you.',
-  p:['The twister flattened every field in the county, yours included. All that stood was the old <b>Pickett\'s cannery</b>, so you moved in.','<b>The plan:</b> the farmers still grow, but only you can dry it and pack it. Buy the drum, the trimmer, the shop, the press and the railway, and <b>the whole valley\'s crop leaves under your label</b>.','<b>In the way:</b> an auditor who counts everything, and rats who eat it.'],
+  p:['The twister took every field. You took the old cannery.','<b>The plan:</b> buy the machines until <b>the whole valley ships under your label</b>.','<b>In the way:</b> an auditor who counts, and rats who chew.'],
   roles:['the squatter in the cannery','the dryer','the packer','the pickle man','the brand','the boss of the works'],
   beats:['Every wet bale in three counties has to come through your drum now.','Nothing leaves the valley untrimmed, and you own the blades.','On paper you are a pickle man. The town is proud of you. The auditor is confused.','The jar says whatever you tell it to say, and yours is the label people ask for.','Grown here, dried here, packed here, shipped from here. The valley works for you.'],
   react:['Dennis asked if you are hiring. Dennis is a tractor.','The raccoons made you a hat. It says BOSS, in jar lids.','A lady bought actual pickles. Everyone panicked. She said they were lovely.','Somebody in town is wearing a shirt with your label on it.','The train driver blew the whistle twice for you. That is the boss whistle.']},
  {c:'Chapter 3b',t:'The Blacklight Tent',sg:'THE NIGHT SHOW',st:k=>k>=5?'host: YOU':k?'yours: '+k+' of 5':'host: nobody',unit:'pieces of the night are',none:'One lamp, one tray. The night is not yours yet.',full:'All five. You are the host of 3 A.M.',
-  p:['Behind the flap is the other fair: the one that sells to people who cannot sleep. It only exists while it is <b>3 A.M.</b>','<b>The plan:</b> one lamp and one tray will not keep a night going. Buy the cannon, the mirror ball, the fog, the paint and the parade, and <b>you are the host of the whole night</b>.','<b>In the way:</b> the Lookers out in the dark, a fire marshal, and sunrise.'],
+  p:['This is the night show. It only exists while it is <b>3 A.M.</b>','<b>The plan:</b> buy the night piece by piece and <b>you are its host</b>.','<b>In the way:</b> Lookers, a fire marshal, and sunrise.'],
   roles:['a guest in the dark','the one with the big light','the keeper of the mirror ball','the weather in here','the painter','the host of 3 A.M.'],
   beats:['You decide what gets seen in here now.','The crowd came for the mushrooms. They stay for the ball, and the ball is yours.','Nobody finds the door unless you clear the air.','Everything in this tent is the colour you say it is.','The night has a parade and it marches for you. You are the host of 3 A.M.'],
   react:['Wick shaded his eyes and said "boss". He was talking to the cannon. Still counts.','A thousand little yous nodded at the same time.','A Looker asked you, politely, for directions.','Luma painted your name on the tent pole. It glows.','The drum nobody is hitting played you a little fanfare.']},
  {c:'Chapter 4',t:'The Route',sg:'ROUTE 9 DEPOT',st:k=>k>=5?'the road is: YOURS':k?'yours: '+k+' of 5':'the road is: theirs',unit:'pieces of the road are',none:'One truck, one road. Everybody else owns the rest.',full:'All five. You are the road.',
-  p:['The works made it. Now it has to reach six towns, and <b>there is somebody on every road with a hand out</b>.','<b>The plan:</b> buy a disguise for each of them: an ice cream truck for the troopers, a hearse for the gangs, a church bus for the weigh stations. Then a senator. Then <b>the road itself</b>.','<b>In the way:</b> a grey sedan that follows you, and the Diesel Saints, who drink your fuel.'],
+  p:['Six roads, and <b>somebody on every one with a hand out</b>.','<b>The plan:</b> buy a disguise for each of them. Then a senator. Then <b>the road</b>.','<b>In the way:</b> a grey sedan and the Diesel Saints.'],
   roles:['one truck and a map','the ice cream man','the undertaker','the reverend','a friend of the senator','the owner of the interstate'],
   beats:['Troopers wave at you now. Some of them want a cone.','The gangs take their hats off when you drive by.','The weigh stations ask you to pray for them.','The law is whatever your man at the podium says it is.','Every lane, every exit and every toll is yours. Nobody stops you. You are the road.'],
   react:['A trooper bought a double scoop and called you "sir".','The Diesel Saints sent a wreath. Just in case.','Trixie has started signing off on the CB with "amen".','The senator named a bridge after your mother. He has not met her.','The road signs have your initials on them now. Small, in the corner.']},
  {c:'Chapter 5',t:'The Eye',sg:'ELM STREET',st:k=>k>=6?'signed: Unc':k?'yours: '+k+' of 6':'watched by: YOU',unit:'of the old watchers are',none:'You have the chair. The rest is still out there.',full:'All of it. The note is written.',
-  p:['The man in the NOT COPS van was never a cop. He was a scout. Somebody has always sat in this chair, watching beginners on a first patch of dirt, and taking a cut. <b>Somebody watched you.</b>','<b>The plan:</b> now you do the watching. Buy back the things that once watched you: the van, the scarecrow, the duster, the radio, the moon. Then there is a note to write.','<b>In the way:</b> a drone, Mrs. Pruitt from number 9, and the kids\' nerves.'],
+  p:['Somebody always sat in this chair, watching beginners and taking a cut. <b>Somebody watched you.</b>','<b>The plan:</b> now you watch. Buy back everything that once watched you.','<b>In the way:</b> a drone, Mrs. Pruitt, and the kids\' nerves.'],
   roles:['the new one in the chair','the one in the van',"the scarecrow's boss",'the eye in the sky','the 3 A.M. voice','the one in the moon','Unc'],
-  beats:['Now you know who was in the van. It was whoever sat in this chair.','The scarecrow blinked at you on your first farm. Now it blinks for you.','The plane that circled your county never sprayed a thing. It was this chair\'s plane.','The voice that said your name on the radio was coming from this room.','The moon was always the biggest camera of all. Everything that watched you is yours.','Unc was never your uncle. Unc is whoever sits in this chair. You were picked, and now you have picked Sam.'],
+  beats:['Now you know who was in the van. It was whoever sat in this chair.','The scarecrow blinked at you on your first farm. Now it blinks for you.','The plane that circled your county never sprayed a thing. It was this chair\'s plane.','The voice that said your name on the radio was coming from this room.','The moon was always the biggest camera of all. Everything that watched you is yours.','Unc was never your uncle. Unc is whoever sits in this chair. Now you have picked Sam.'],
   react:['Sam looked at the van, then looked away, fast. You remember doing that.','The scarecrow gave you a thumbs up. It has no thumbs.','The pilot dipped a wing at the chair. Not at you. At the chair.','You said "testing" into the mic. Six kids looked up.','Sam waved at the moon. You nearly waved back.','Somewhere a kid is reading a note and deciding to trust it.']}
 ];
 let winRole='',winSay='';
@@ -5379,28 +5384,28 @@ function renderSale(){
   const B=bill(),forced=B.forced,wk=S.exp>0?Math.ceil(S.exp/DAY*52):0,more='';
   if(saleTo===6){const tent=S.ch===4;
     $('saleH').textContent=forced?(tent?'Sunrise':'The raid'):'Take the chair';
-    $('saleP').innerHTML=forced?(tent?'The sun comes up through the canvas, and everything in the tent turns out to be a mushroom in a tray. A van is idling by the flap with its side door open. On the side it says NOT COPS. You get in.':'The depot door comes off its hinges. You go out through the truck wash with a suitcase. A van is idling in the alley with its side door open. On the side it says NOT COPS. You get in.'):'There is a room with six screens in it and one chair. On every screen, a kid with a first plant and no idea what they are doing. Whoever sat in that chair before you has gone, and left it warm. You do not grow anything any more. You watch, and you take a cut.';
+    $('saleP').innerHTML=forced?(tent?'The sun comes up through the canvas. A van is idling by the flap with its door open. It says NOT COPS. You get in.':'The depot door comes off its hinges. A van is idling in the alley with its door open. It says NOT COPS. You get in.'):'A room with six screens and one chair, still warm. You do not grow any more. You watch, and you take a cut.';
     $('saleUp').textContent=forced?'There is no Not yet this time. Both roads end at the same chair.':'Leave now for full price. Wait for '+(tent?'sunrise':'the raid')+' and you leave with what you can carry: '+short(nice(B.out*.6))+'.'+(wk?' It comes in '+wk+' weeks.':'');
   }else if(saleTo===5){
     $('saleH').textContent='Take the route';
-    $('saleP').innerHTML='The rails end at a truck depot: six roads, a yard of trucks, and drivers who do not ask what is in the back. The works made it. Now it has to get there. Sell the cannery and run the roads. There is a trooper, a gang or a weigh station on every one.';
+    $('saleP').innerHTML='The works made it. Now it has to get there. Sell the cannery and run six roads out of a truck depot, with a trooper, a gang or a weigh station on every one.';
     $('saleUp').textContent='Leave when you like. The cannery is not going anywhere, and neither is the auditor.';
   }else if(saleTo===4){
     $('saleH').textContent='Step into the blacklight tent';
-    $('saleP').innerHTML='There is a flap at the back of Velma\'s tent that was not there yesterday. Behind it: no rides, no tickets and no daylight. Six trays, one purple lamp, and mushrooms that only show under it. Velma will take the whole fair off your hands for it. She pays extra for bags.';
+    $('saleP').innerHTML='Behind the flap: no rides and no daylight. Six trays, one purple lamp, and mushrooms that only show under it. Velma takes the fair in trade, and pays extra for bags.';
     $('saleUp').textContent='This is a branch off a branch. Once the flap closes behind you there is no road back.';
   }else if(saleTo===3){
     $('saleH').textContent=forced?'The twister hits':'Buy the old cannery';
-    $('saleP').innerHTML=forced?'The twister flattens the county. You come up out of the cannery basement, and the cannery is still standing, so it is yours. '+more:'The old cannery on the county line is for sale, and it has a basement. No fields: you buy the crop in, dry it and jar it. '+more;
+    $('saleP').innerHTML=forced?'The twister flattens the county. The cannery is still standing, so it is yours. '+more:'The old cannery is for sale, and it has a basement. No fields: you buy the crop in, dry it and jar it. '+more;
     $('saleUp').textContent=forced?'Velma and the fair left town an hour ago. The wind took the gear. There is no Not yet.':'Leave now for full price. Wait for the twister and you get the storm price: '+short(nice(B.out*.6))+'. It hits in '+wk+' weeks.';
   }else if(saleTo===2){
     $('saleH').textContent='Run off with the fair';
-    $('saleP').innerHTML='Velma, who runs the fair, will swap you the whole show for the county. She pays extra for crates. A road of small towns, a sheriff in every one. '+more;
+    $('saleP').innerHTML='Velma will swap you the whole fair for the county. She pays extra for crates. A new town every year, and a sheriff in every one. '+more;
     $('saleUp').textContent='This is a branch. Once you leave with the fair there is no road back.'+(wk?' The twister hits in '+wk+' weeks, and the fair will not wait for it.':'');
   }else{
     $('saleH').textContent='Sell the farm';
-    $('saleP').innerHTML=forced?'Time is up. The county takes Hazy Acres for the data center. Take the money, a keepsake and the road to a run-down farm. '+more:'A man from the county wants Hazy Acres. You arrive at a run-down farm with the money in a suitcase. '+more;
-    $('saleUp').textContent=forced?'There is no Not yet this time.':'The fees grow with the pile, so the suitcase never passes '+short(B.cap)+'. Staying longer only helps a little.'+(wk?' The data center takes the land in '+wk+' weeks.':'');
+    $('saleP').innerHTML=forced?'Time is up. The county takes Hazy Acres. Take the money, a keepsake and the road to a run-down farm. '+more:'A man from the county wants Hazy Acres. You arrive at a run-down farm with the money in a suitcase. '+more;
+    $('saleUp').textContent=forced?'There is no Not yet this time.':'The suitcase never passes '+short(B.cap)+', so staying longer only helps a little.'+(wk?' The data center takes the land in '+wk+' weeks.':'');
   }
   const row=(a,b,cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td>'+a+'</td><td>'+b+'</td></tr>',d=B.d;
   $('bill').innerHTML=row('Land and buildings',short(B.land))+(B.gear?row(d.gl,short(B.gear)):'')+(B.stash?row('Stash: '+B.n+' '+UN(B.n)+(d.stash>1?', at a premium':''),short(B.stash)):'')+row('Cash on hand',short(B.cash))
@@ -5420,7 +5425,7 @@ function doSale(){
   for(const p of S.plots)p.rt=1;
   hist=[];bugs=[];splats=[];VIS=null;COM=null;graf=[];grafQ=[];setCh();layout();
   $('winT').textContent=ch===6?'The Eye':ch===5?'The Route':ch===4?'The Blacklight Tent':ch===3?'The Works':ch===2?'The Midway':'The County';
-  $('winP').textContent=ch===6?'You sit down in the chair with '+short(o)+', including all cash on hand. One screen is on. It shows a back yard, a pot of dirt, and a kid called Sam, who is watering a plastic flamingo. Five more sets show a test card with a price on it. You do not grow anything any more: the kids do, and you take a cut. Watch a kid and everything grows twice as fast. Watch too long and the kid can feel it. You know that feeling. You have had it since chapter one.':ch===5?'You roll into the depot with '+short(o)+', including all cash on hand. One road is open: Route 9, and a driver called Lou who stops for pie. Five more roads are shut, with prices on the barriers. Every road has somebody on it with a hand out: troopers, the Diesel Saints, the weigh station. A grey sedan is parked across the street with its engine running.':ch===4?'You step through the flap with '+short(o)+', including all cash on hand. It is dark, it is 3 A.M., and it is going to stay 3 A.M. One tray of mushrooms glows under one purple lamp, and somebody called Wick is beside it, looking at his hands. Five more trays sit under dust sheets with prices on them. Tap anywhere and the lamp follows your finger. Out past the light, something blinks.':ch===3?'You walk into the old cannery with '+short(o)+', including all cash on hand. One drying room works, and a raccoon called Bandit is already in it, washing something. Five more doors are boarded up with prices on them. Dennis is outside with a trailer of bales. A thin man with a clipboard is writing down your number plate.':ch===2?'You ran off with the fair for '+short(o)+', including all cash on hand. Velma hands you a ring of keys and a lot in Pruitt Junction: one stand, one carny called Spud, five empty lots with FOR SALE signs. A sheriff is leaning on the fence. He is already counting.':'You sold Hazy Acres for '+short(o)+', including all cash on hand. The suitcase is heavy and the new place is not much: one barn, one field and a farmhand called Dot. More farms sit along the road with FOR SALE signs. Something small is circling overhead.';
+  $('winP').textContent=(ch===6?'You sit down in the chair with ':ch===5?'You roll into the depot with ':ch===4?'You step through the flap with ':ch===3?'You walk into the old cannery with ':ch===2?'You ran off with the fair for ':'You sold Hazy Acres for ')+short(o)+', including all cash on hand. '+(ch===6?'One screen is on: a kid called Sam, watering a plastic flamingo. Five more sets have a price on them.':ch===5?'One road is open, with a driver called Lou. A grey sedan is parked across the street.':ch===4?'One tray glows under one purple lamp. Out past the light, something blinks.':ch===3?'One drying room works, and a raccoon called Bandit is in it. A thin man is writing down your number plate.':ch===2?'One stand, one carny called Spud, five empty lots. A sheriff is already counting.':'One barn, one field, one farmhand called Dot. Something small is circling overhead.');
   $('winN').textContent='You kept '+KS[keep].n.replace('The ','the ')+'. '+KS[keep].d;
   openOv('win');[392,523,659,784,1046].forEach((f,i)=>tone(f,.35,'triangle',.12,0,i*.14));saveT=0;hud(true);
 }
