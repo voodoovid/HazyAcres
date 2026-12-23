@@ -461,7 +461,7 @@ const GOALS3=[
    w:'The big top is yours. Everything you sell now pays double. Tap it to put on The Show: for 20 seconds every stand pulls triple tickets, and the whole town watches the ring instead of you. The only place left is the one behind the flap at the back of Velma\'s tent. It is in the Shed, under Deals.',nx:'There is always something bigger.'}
 ];
 const UP3={
-  plots:{n:'Another stand',d:'The next lot on the midway',c:[5e7,2e8,8e8,3e9,12e9]},
+  plots:{n:'Another stand',d:'The next lot on the midway',c:[1e7,25e6,5e7,9e7,15e7]},
   truck:{n:'Golf cart',d:'Collects ready takings by itself',c:[6e7,5e8,4e9]},
   foreman:{n:'Ringmaster',d:'Sorts out carnies by himself',c:[4e7,3e8,24e8]},
   sprinkler:{n:'Supply runner',d:'Restocks stands by himself',c:[24e6,18e7,14e8]},
@@ -563,7 +563,7 @@ const UP6={
   curtains:{n:'Tinted windows',d:'Paranoia builds slower',c:[16e11,16e12]}
 };
 
-function fresh(){return{cash:30,day:1,t:8,nugs:0,val:0,haze:0,para:0,sel:0,unl:[0],up:{plots:0,sprinkler:0,lamp:0,zapper:0,curtains:0,truck:0,foreman:0},plots:Array.from({length:18},()=>({s:0,k:0,g:0,w:0,hp:1})),mk:4,won:0,sq:0,scare:0,tip:0,learn:{},season:0,ch:0,keep:'',sky:0,gum:[],cd:{},silo:{n:0,val:0,t:0},town:0,f2:0,stk:0}}
+function fresh(){return{cash:30,day:1,t:8,nugs:0,val:0,haze:0,para:0,sel:0,unl:[0],up:{plots:0,sprinkler:0,lamp:0,zapper:0,curtains:0,truck:0,foreman:0},plots:Array.from({length:18},()=>({s:0,k:0,g:0,w:0,hp:1})),mk:4,won:0,sq:0,scare:0,tip:0,learn:{},season:0,ch:0,keep:'',sky:0,gum:[],cd:{},silo:{n:0,val:0,t:0},town:0,f2:0,stk:0,pr:1}}
 // S.ch is the chapter: 0 = the patch, 1 = the county, 2 = the midway (a branch off the county fair), 3 = the works. Each chapter's purchases only count in that chapter
 // chapter 5: the eye. You do not grow anything any more. You watch six kids who do. Everything costs 2,500 times the route
 const STR7=[
@@ -2149,6 +2149,21 @@ function standProp(i,px,py,k){
   else{const fl=RM?0:Math.sin(T*2)*1.5;blk([[-7,6+fl],[-8,-8+fl],[0,-15+fl],[8,-8+fl],[7,6+fl],[4,3+fl],[1,6+fl],[-2,3+fl]],'#f4f4f0',90,.3,1.1);ell(-3,-6+fl,1.4,2,INK,0);ell(3,-6+fl,1.4,2,INK,0);ell(0,-1+fl,1.6,2.2,INK,0)}
   c.restore();
 }
+// the real goods. Every stand hangs its weed where the prizes should be: clear bags of green on a rail along the back
+// wall, tagged in the colours of the load it is pushing. The rail empties as the stock sells: no bags, no weed
+function weedBag(px,py,w,h,tag,sd){
+  blk([[px-w*.5,py],[px+w*.5,py],[px+w*.56,py+h],[px-w*.56,py+h]],'rgba(250,250,240,.82)',sd,.25,1);
+  c.fillStyle='#3f8a34';for(const [dx,dy,r] of [[-.16,.7,.24],[.17,.68,.25],[0,.48,.25],[.02,.78,.2]]){c.beginPath();c.arc(px+w*dx,py+h*dy,w*r,0,TAU);c.fill()}
+  c.fillStyle='#8fca5a';for(const [dx,dy] of [[-.2,.62],[.12,.44],[.2,.72]]){c.beginPath();c.arc(px+w*dx,py+h*dy,w*.08,0,TAU);c.fill()}
+  c.fillStyle=tag;c.fillRect(px-w*.5,py,w,h*.2);c.strokeStyle=INK;c.lineWidth=1;c.strokeRect(px-w*.5,py,w,h*.2);
+}
+function weedRack(i,p,bx,ay,bw,s){
+  const st=STR[p.k]||STR[0],on=p.s===1||p.s===2,n=on?Math.ceil(cl(p.w,0,1)*5):0,y0=ay+s*.07;
+  ln([[bx+bw*.02,y0],[bx+bw*.98,y0]],i*7+310,1.2,INK,.2);
+  for(let k=0;k<5;k++){const hx=bx+bw*(.1+k*.2),sw=RM?0:Math.sin(T*2.2+k*1.3+i)*s*.005;
+    ln([[hx,y0],[hx+sw,y0+s*.025]],i*7+320+k,1,INK,.05);
+    if(k<n)weedBag(hx+sw,y0+s*.025,s*.095,s*.14,k%2?st.bud:st.leaf,i*11+k+330)}
+}
 function drawStand(i,g,p,wob){
   const s=g.s,cx=g.x,cy=g.y+wob,sd=i*41+9,n=NP(),hd=hnd(i),F=k=>Math.max(15,s*k);
   if(i>=n){ // an empty lot, waiting for a stand
@@ -2164,7 +2179,7 @@ function drawStand(i,g,p,wob){
     hand(c,ok?'tap to buy':STANDS[i],cx,cy+s*.36,F(.125),ok?GREEN:INK,-.03);
     return;
   }
-  const fx0=cx-s*.46,fy0=cy-s*.44,fw=s*.92,fh=s*.88,pts=rectPts(fx0,fy0,fw,fh,4),live=p.s===1||p.s===2,dead=p.s===3;
+  const fx0=cx-s*.46,fy0=cy-s*.44,fw=s*.92,fh=s*.88,pts=rectPts(fx0,fy0,fw,fh,4),live=p.s===1||p.s===2,dead=p.s===3,st0=STR[p.k]||STR[0];
   if(dots){c.save();c.translate(5,6);wpath(c,pts,sd,1.2,1);c.fillStyle=dots;c.fill();c.restore()}
   c.save();c.translate(MX*1.4,MY*1.4);wpath(c,pts,sd,1.2,1);c.fillStyle='#dcc690';c.fill();c.restore();
   c.fillStyle='rgba(138,90,52,.4)';for(let k=0;k<16;k++)c.fillRect(fx0+fw*((k*.618+i*.13)%1),fy0+fh*((k*.377+i*.29)%1),2.4,1.3);
@@ -2172,7 +2187,7 @@ function drawStand(i,g,p,wob){
   // the booth: back wall, striped awning, the goods, the carny, the counter
   const [ca,cb]=SCOL[i%6],bw=s*.66,bh=s*.3,bx=cx-bw/2,by=cy+s*.02;
   c.fillStyle=dead?'#9a9488':cb;wpath(c,rectPts(bx,by-bh,bw,bh,3),sd+3,.8,1);c.fill();c.lineWidth=2;c.strokeStyle=INK;c.stroke();
-  if(!dead)standProp(i,bx+bw*.72,by-bh*.5,s/120);
+  if(!dead){weedRack(i,p,bx,by-bh,bw,s);standProp(i,bx+bw*.72,by-bh*.38,s/120)}
   const aw=bw*1.12,ax=cx-aw/2,ah=s*.1,ay=by-bh,nst=6;
   for(let k=0;k<nst;k++){const x0_=ax+aw*k/nst,x1_=ax+aw*(k+1)/nst;c.fillStyle=dead?(k%2?'#b8b0a0':'#8a8478'):(k%2?cb:ca);wpath(c,[[x0_+aw*.015,ay-ah],[x1_+aw*.015,ay-ah],[x1_,ay],[x0_,ay]],sd+10+k,.4,1);c.fill()}
   c.lineWidth=2;c.strokeStyle=INK;wpath(c,[[ax+aw*.015,ay-ah],[ax+aw*1.015,ay-ah],[ax+aw,ay],[ax,ay]],sd+9,.6,1);c.stroke();
@@ -2195,7 +2210,7 @@ function drawStand(i,g,p,wob){
       c.fillStyle=k%2?'#d9a678':'#e6b98f';c.beginPath();c.arc(qx,qy+bob,hr,0,TAU);c.fill();c.stroke()}}
   if(p.s===2){c.save();c.setLineDash([9,7]);c.lineDashOffset=RM?0:-T*22;c.strokeStyle=GOLD;c.lineWidth=4;wpath(c,rectPts(cx-s*.5,cy-s*.5,s,s,4),sd+50,1.2,1);c.stroke();c.restore();
     // the takings on the counter: a cash bag and the bags
-    ell(bx+bw*.62,by-s*.055,s*.05,s*.045,GOLD,1.3);lbl('$',bx+bw*.62,by-s*.052,Math.max(9,s*.06),INK);for(const k2 of [0,1])ell(bx+bw*(.8+k2*.08),by-s*.04,s*.03,s*.03,'#6a9a45',1)}
+    ell(bx+bw*.62,by-s*.055,s*.05,s*.045,GOLD,1.3);lbl('$',bx+bw*.62,by-s*.052,Math.max(9,s*.06),INK);for(const k2 of [0,1])weedBag(bx+bw*(.82+k2*.13),by-s*.12,s*.085,s*.1,k2?st0.bud:st0.leaf,i*13+k2+350)}
   hand(c,STANDS[i],cx,ay-ah-F(.07),F(.12),INK,-.04);
   if(nd){
     const br=F(.12),bxx=cx+s*.3,byy=cy-s*.3+(RM?0:Math.sin(T*5+i)*3),pr=RM?0:(T*1.4+i*.3)%1;
@@ -2206,7 +2221,7 @@ function drawStand(i,g,p,wob){
   // what the stand wants from you, in words
   const ty=cy+s*.27;
   if(dead)hand(c,'smashed up. tap',cx,cy-s*.06,F(.13),RED,-.04);
-  else if(p.s===0)hand(c,S.cash>=STR[S.sel].cost?'stocking up...':'no money for stock',cx,ty,F(.12),S.cash>=STR[S.sel].cost?INK:RED,-.04);
+  else if(p.s===0)hand(c,S.cash>=STR[S.sel].cost?'weed coming...':'no money for weed',cx,ty,F(.12),S.cash>=STR[S.sel].cost?INK:RED,-.04);
   else if(p.s===2)hand(c,'takings ready!',cx,ty,F(.14),RED,-.06);
   else if(nd)hand(c,'tap: '+hd.fix,cx,ty,F(.13),RED,-.04);
   if(live){
@@ -2216,8 +2231,8 @@ function drawStand(i,g,p,wob){
     c.strokeStyle=INK;c.lineWidth=1.2;c.strokeRect(bx2,by2,bw2,4.5);c.strokeRect(bx2,by2+6.5,bw2,4.5);
     if(p.s===1&&p.w<.3){
       const dy=RM?0:Math.sin(T*6)*3,r=Math.max(8,s*.065),dx=fx0+fw*.88,dyy=fy0+fh*.62+dy;
-      c.fillStyle='#c9a66b';c.fillRect(dx-r,dyy-r*.8,r*2,r*1.6);c.strokeStyle=BLUE;c.lineWidth=2.4;c.strokeRect(dx-r,dyy-r*.8,r*2,r*1.6);hand(c,'0',dx,dyy,r*1.2,BLUE,0);
-      if(!nd)hand(c,'out of stock. tap',cx,ty,F(.12),BLUE,-.04);
+      c.fillStyle='#c9a66b';c.fillRect(dx-r,dyy-r*.8,r*2,r*1.6);c.strokeStyle=BLUE;c.lineWidth=2.4;c.strokeRect(dx-r,dyy-r*.8,r*2,r*1.6);leaf(dx,dyy+r*.55,r*1.05,0,'#6a9a45',i+70);
+      if(!nd)hand(c,'out of weed. tap',cx,ty,F(.12),BLUE,-.04);
     }
     if(p.hp<.6)hand(c,'!',fx0+fw*.1,fy0+fh*.3,Math.max(22,s*.22),RED,.1);
   }
@@ -4761,6 +4776,7 @@ function wallMidway(){
   const nt=Math.max(2,Math.round(FW/260));
   for(let i=0;i<nt;i++){const cxp=x0+FW*(i+.5)/nt+((i*53)%40-20),hw=FH*.75,py=FT+2;
     for(let k=0;k<4;k++){const a=cxp-hw+hw*k/2,b=a+hw/2;blk([[cxp,py],[a,wt+2],[b,wt+2]],(k+i)%2?'#f4eedc':i%2?BLUE:RED,2200+i*9+k,.4,1.2)}
+    leaf(cxp,wt-1,FH*.5,0,'#4f9a3c',2280+i);
     const fl=RM?0:Math.sin(T*5+i)*2;ln([[cxp,py],[cxp,py-9]],2290+i,1.3,INK,.1);c.fillStyle=GOLD;c.beginPath();c.moveTo(cxp,py-9);c.lineTo(cxp+11,py-6+fl);c.lineTo(cxp,py-3);c.closePath();c.fill();c.lineWidth=1;c.strokeStyle=INK;c.stroke()}
   // the sidewall
   for(let i=0;i<n;i++){const px=x0+i*pw;c.save();c.translate(MX*.6,MY*.6);c.fillStyle=i%2?'#f4eedc':RED;c.fillRect(px,wt,pw+.5,y1-wt);c.restore()}
@@ -5081,7 +5097,7 @@ function hud(force){
     const bs=$('bShop');bs.classList.toggle('can',can);bs.classList.toggle('early',can&&early);bs.querySelector('small').textContent=can?'you can buy!':'gear & seeds';
     if(can&&!paused){const it=its.sort((a,b)=>a.cost-b.cost)[0];teach('shedCan','You can afford '+it.n+'. Tap Shed. Gear makes the farm run itself.');if(early&&S.cash>=260)teach('shedCan2','Cash is piling up. Spend it in the Shed: more dirt, a sprinkler, a sun lamp.','w')}
   }
-  $('bSeed').firstChild.textContent=wl('Seeds');$('bSample').firstChild.textContent=wl('Sample');$('bShop').firstChild.textContent=wl('Shed');
+  $('bSeed').firstChild.textContent=S.ch===2?'Weed':wl('Seeds');$('bSample').firstChild.textContent=wl('Sample');$('bShop').firstChild.textContent=wl('Shed');
   $('vig').style.opacity=S.para>40?((S.para-40)/60*(0.6+Math.sin(T*3)*.4)).toFixed(2):0;
 }
 
@@ -5096,10 +5112,13 @@ function loop(now){
   saveT-=dt;if(saveT<=0){saveT=3;try{localStorage.setItem(SAVEK(),JSON.stringify(S))}catch(e){}}
   requestAnimationFrame(loop);
 }
+let REFUND=0;
 function load(d){
   let src=d&&d.S?d.S:null;
   if(!src){try{src=JSON.parse(localStorage.getItem(SAVEK())||'null')}catch(e){}}
-  if(src&&typeof src==='object'){const f=fresh();S=Object.assign(f,src);S.up=Object.assign(f.up,src.up||{});if(!Array.isArray(S.plots))S.plots=f.plots;while(S.plots.length<18)S.plots.push({s:0,k:0,g:0,w:0,hp:1});S.won=cl(S.won|0,0,9999);S.ch=[1,2,3,4,5,6].includes(S.ch)?S.ch:0;if(S.ch===1&&!WORKS_READY)delete S.exp;S.town=(S.town|0)%6;if(!(S.f2>=0))S.f2=0;if(!Array.isArray(S.gum))S.gum=[];cds();if(S.nugs>0)S.tip=1}
+  if(src&&typeof src==='object'){const f=fresh();S=Object.assign(f,src);S.up=Object.assign(f.up,src.up||{});if(!Array.isArray(S.plots))S.plots=f.plots;while(S.plots.length<18)S.plots.push({s:0,k:0,g:0,w:0,hp:1});S.won=cl(S.won|0,0,9999);S.ch=[1,2,3,4,5,6].includes(S.ch)?S.ch:0;if(S.ch===1&&!WORKS_READY)delete S.exp;S.town=(S.town|0)%6;if(!(S.f2>=0))S.f2=0;if(!Array.isArray(S.gum))S.gum=[];cds();if(S.nugs>0)S.tip=1;
+    // v5.6 cut the midway's stand prices: a save from before gets back what it overpaid for the stands it owns
+    if(!src.pr&&S.ch===2){let back=0;for(let i=S.keep==='dennis'?1:0;i<Math.min(5,S.up.plots);i++)back+=[5e7,2e8,8e8,3e9,12e9][i]-UP3.plots.c[i];if(back>0){S.cash+=back;REFUND=back}}S.pr=1}
   setCh();
 }
 function start(d){
@@ -5212,7 +5231,7 @@ function openOv(id){ovAt=performance.now();
   if(id==='start'){howFill();$('go').textContent=started?BACK():S.cash!==30||S.day>1||S.nugs?'Keep farming':'Start farming';$('relearn').style.display=started?'block':'none';$('relearn').textContent='Teach me everything again';fitStart()}
 }
 const TK=()=>['tour','tour2','tour3','tour4','tour5','tour6','tour7'][S.ch],BACK=()=>['Back to the dirt','Back to the county','Back to the midway','Back to the works','Back to the tent','Back to the road','Back to the screens'][S.ch];
-function closeOv(){for(const o of OVS)$(o).classList.remove('on');paused=false;started=true;layout();hud(true);if(!S.learn[TK()])tourGo(0)}
+function closeOv(){for(const o of OVS)$(o).classList.remove('on');paused=false;started=true;layout();hud(true);if(REFUND){toast('Stands got cheaper. '+short(REFUND)+' back in your pocket.','',1);REFUND=0}if(!S.learn[TK()])tourGo(0)}
 /* the guided tour: the game stops and an arrow points at each button in turn */
 const TOUR1=[
   {el:'bSeed',k:'seeds',t:'Seeds',p:'Picks what you plant next. Tap to switch strain.'},
