@@ -123,6 +123,15 @@ h2{font-size:28px;text-shadow:2px 2px 0 var(--gold)}
 @keyframes siren{0%{background:rgba(210,59,37,.8)}100%{background:rgba(44,75,156,.8)}}
 #bMenu{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:5px;width:50px;height:34px;pointer-events:auto;border-radius:9px 4px 8px 5px/5px 8px 4px 9px;background:var(--gold);border:2px solid var(--ink);font-family:var(--disp);font-size:14px;letter-spacing:2px;line-height:1;box-shadow:2px 3px 0 var(--ink);transform:rotate(2deg)}
 .big.alt{background:var(--card)}
+#story{padding:8px}#story .card{max-height:100%;font-size:calc(16px*var(--s,1));width:min(100%,calc(470px*var(--s,1)));padding:1.05em 1.1em .8em;box-shadow:6px 7px 0 var(--blue)}
+#story h2{font-size:2.1em;margin:0 0 .2em}#story .sig{font-size:1.55em;margin:0 0 .4em!important;color:var(--red)}#story #stP p{margin:0 0 .5em;line-height:1.3}
+#story #stP b{background:linear-gradient(transparent 55%,rgba(238,170,18,.65) 55%)}#story .ver{position:absolute;top:8px;right:12px;margin:0!important;font-size:.8em}
+.own{list-style:none;display:flex;flex-wrap:wrap;gap:.3em .4em;margin:.5em 0 .45em;padding:0}
+.own li{font-family:var(--hand);font-size:1.2em;line-height:1;padding:.24em .5em .16em;border:1.5px dashed rgba(28,38,24,.55);border-radius:4px 8px 5px 7px;opacity:.65}
+.own li.got{background:var(--gold);border-style:solid;border-color:var(--ink);opacity:1}.own li.nxt{border-color:var(--red);color:var(--red);opacity:1}
+#story .tip{font-size:1.2em}#story .big{font-size:1.25em;min-height:max(44px,2.6em);margin-top:.45em}
+.role{font-family:var(--hand);font-size:20px;line-height:1.15;color:var(--blue);margin:-4px 0 9px!important;padding-bottom:7px;border-bottom:1.5px dashed rgba(28,38,24,.35)}.role b{color:var(--red);font-weight:400;font-size:1.15em}.role i{font-style:normal;letter-spacing:3px;color:var(--gold);-webkit-text-stroke:1px var(--ink);white-space:nowrap}.role:empty{display:none}
+body.uv .own li.got{color:#12072a}body.uv #story #stP b{background:linear-gradient(transparent 55%,rgba(122,60,255,.7) 55%)}
 .row{display:grid;gap:5px;padding:10px 0;border-bottom:1.5px dashed rgba(28,38,24,.35)}
 .row label,.row .lab{font-family:var(--disp);font-size:15px}
 .row small{font-size:12.5px}
@@ -155,6 +164,7 @@ input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--red)}
 .ov{padding:8px}.card{width:min(100%,560px);max-height:100%;padding:12px 16px 10px}.card p{margin-bottom:6px}
 h2{font-size:23px;margin-bottom:6px}.big{min-height:44px;margin-top:6px;font-size:17px}.ghost{min-height:40px}
 #start .card{width:min(100%,calc(700px*var(--s,1)))}#start .how{grid-template-columns:1fr 1fr;column-gap:1.3em}
+#story .card{width:min(100%,calc(720px*var(--s,1)))}#story h2{float:left;margin:0 .5em .1em 0;font-size:1.7em}#story .sig{font-size:1.4em;margin:.1em 0 .25em!important}#story #stP{clear:both}#story #stP p{margin-bottom:.3em}.role{font-size:17px;margin-bottom:5px!important;padding-bottom:4px}
 #start .big{display:inline-block;width:calc(50% - 5px);vertical-align:top}#start #relearn{margin-left:6px}
 #start h1{float:left;font-size:1.9em;margin:0 .5em .1em 0}#start .card>p:first-of-type{display:inline}#start .sig{display:inline-block;margin:0 0 0 .5em!important}#start .how{clear:both}
 #settings .row:nth-of-type(3){grid-row:span 2}#settings small{display:none}#settings .row{padding:4px 0}#settings .chips{gap:5px}#settings .chips button{min-height:34px}
@@ -216,7 +226,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
 
 <div class="ov on" id="start"><div class="card"><span class="ver" id="ver2"></span>
   <h1 id="howT">Hazy Acres</h1>
-  <p id="howA">Your late uncle left you a farm, a radio with two stations, and a note:</p>
+  <p id="howA">Your late uncle left you a farm the bank still owns, a radio with two stations, and a note:</p>
   <p class="sig" id="howS">"don't trust the bugs." &nbsp;Unc.</p>
   <ul class="how" id="howL">
     <li><b>Tap dirt</b> to plant. <b>Tap again</b> to water.</li>
@@ -224,7 +234,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
     <li><b>Sell nugs</b> for cash. 10, 20 or 40 at once pays extra.</li>
     <li>A big stash makes you <b>paranoid</b> and the radio strange.</li>
     <li><b>Sample</b> a nug to get hazy. Good: plants grow up to twice as fast. Bad: the page melts, labels lie, prices go random and some bugs aren't real.</li>
-    <li><b>Squish bugs</b> anywhere. Save <b>$5,000</b> to buy the land. It doesn't stop there.</li>
+    <li><b>Squish bugs</b> anywhere. Save <b>$5,000</b> to buy the land off the bank. It doesn't stop there.</li>
   </ul>
   <p class="fine" id="howF">The <b>top bar</b> shows cash, stash, the week, Haze, Paranoia and your goal. Messages get sprayed by the field. Tap one to wipe it off.</p>
   <button class="big" id="go">Start farming</button>
@@ -247,6 +257,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
   <button class="big alt" id="pRadio">Radio: on</button>
   <button class="big alt" id="pSettings">Settings</button>
   <button class="big alt" id="pHow">How to play</button>
+  <button class="big alt" id="pStory">The story so far</button>
   <button class="big alt" id="pBeta">Beta mode</button>
   <button class="big ghost" id="pReset">Start over</button>
   <p class="ver" id="ver"></p>
@@ -321,8 +332,18 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
   <button class="big" id="raidOk" style="display:none">Okay...</button>
 </div></div>
 
+<div class="ov" id="story"><div class="card"><span class="ver" id="stC"></span>
+  <h2 id="stT">The story so far</h2>
+  <p class="sig" id="stR"></p>
+  <div id="stP"></div>
+  <ul class="own" id="stL"></ul>
+  <p class="tip" id="stN"></p>
+  <button class="big" id="stOk">Got it</button>
+</div></div>
+
 <div class="ov" id="win"><div class="card">
   <h2 id="winT">You own it</h2>
+  <p class="role" id="winR"></p>
   <p id="winP"></p>
   <p class="sig" id="winN"></p>
   <button class="big" id="keep">Keep farming</button>
@@ -331,7 +352,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v52';
+const VER='v53';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -1382,7 +1403,7 @@ function buy(id){
   else if(id==='snack'){S.haze=Math.max(0,S.haze-45);S.para=0;toast(pick(['Chips. Everything is fine.','A whole sleeve of cookies. Calm.','Cereal at 3am. Perfect.']))}
   else if(id==='scare'){S.scare=90;for(const b of bugs)if(b.type!=='g'){b.tgt=-1;b.dest={x:R(-50,W+50),y:Math.random()<.5?-80:H+80}}toast('The scarecrow pockets the '+UN()+' and nods. The bugs back off.')}
   else if(id==='pilot'){S.sky=100;duLeave();duT=R(20,40);toast('The pilot takes the envelope without landing. Clear skies for a year.')}
-  else if(id==='goal'){const gl=goalAt(S.won);S.won++;$('winT').textContent=gl.t;$('winP').textContent=gl.w;$('winN').textContent=gl.nx;if(S.ch)DU=null;openOv('win');[523,659,784,1046,1318,1568].forEach((f,i)=>tone(f,.3,'triangle',.12,0,i*.12));hud(true);return}
+  else if(id==='goal'){const gl=goalAt(S.won);S.won++;winRole=storyWin(S.won);$('winT').textContent=gl.t;$('winP').textContent=gl.w;$('winN').textContent=gl.nx;if(S.ch)DU=null;openOv('win');[523,659,784,1046,1318,1568].forEach((f,i)=>tone(f,.3,'triangle',.12,0,i*.12));hud(true);return}
   renderShop();hud(true);
 }
 
@@ -4812,6 +4833,7 @@ function drawField(){
   }
   if(ROAD)drawRoad();
   if(!SIDE)drawSkyline();
+  drawSign();
   if(S.ch===6){drawEyeMap();drawEyeTown()}else if(S.ch===5){drawRouteMap();drawRouteTown()}else if(S.ch===4){drawTent();drawTentTown()}else if(S.ch===3){drawWorks();drawWorksTown()}else if(S.ch===2){drawMidway();drawMidTown()}else if(S.ch){drawRoads();drawTown();drawVelma()}
   drawStakes();
   if(won(3))drawVan(1);else if(S.para>55&&S.ch!==4)drawVan(Math.min(1,(S.para-55)/25));
@@ -5084,7 +5106,8 @@ function start(d){
   load(d);resize();
   if(S.cash!==30||S.day>1||S.nugs)$('go').textContent='Keep farming';
   if(S.ch)howFill();
-  document.fonts?.load?.('24px "Sedgwick Ave Display"').catch(()=>{});document.fonts?.ready?.then(()=>{layout();fitStart();barK=''});
+  document.fonts?.load?.('24px "Sedgwick Ave Display"').catch(()=>{});document.fonts?.ready?.then(()=>{layout();fitStart();fitStory();barK=''});
+  if(!S.learn['story'+S.ch])openOv('story');
   requestAnimationFrame(loop);
 }
 window.claude?.hot?.snapshot?.(()=>({S}));
@@ -5093,7 +5116,7 @@ addEventListener('resize',resize);
 window.visualViewport?.addEventListener('resize',()=>{if(innerWidth!==W||innerHeight!==H)resize()});
 screen.orientation?.addEventListener?.('change',()=>setTimeout(resize,60));
 /* ---------- menus ---------- */
-const OVS=['start','shop','pause','settings','win','lesson','sale','beta','silo','velma','stop'];
+const OVS=['story','start','shop','pause','settings','win','lesson','sale','beta','silo','velma','stop'];
 // teach to enjoy: every button explains itself the first time, and the top bar explains itself whenever it is tapped
 const LESSON={
   seeds:{t:'Seeds',p:'This picks what you plant next. Each tap moves on to the next kind you own, and shows its price. Dearer seeds take longer to grow but give more nugs, worth more. Unlock new kinds in the Shed.',ok:'Got it'},
@@ -5175,6 +5198,7 @@ async function checkUpdate(){
   }catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});addEventListener('pageshow',checkUpdate);setInterval(()=>{if(paused)checkUpdate()},300000);
+function fitStory(){const o=$('story'),cd=o.querySelector('.card');if(!o.classList.contains('on'))return;for(let k=1.35;k>=.7;k-=.04){cd.style.setProperty('--s',k.toFixed(2));if(cd.scrollHeight<=cd.clientHeight+1&&cd.offsetHeight<=o.clientHeight-16)break}}
 function fitStart(){const o=$('start'),cd=o.querySelector('.card');if(!o.classList.contains('on'))return;for(let k=1.35;k>=.78;k-=.04){cd.style.setProperty('--s',k.toFixed(2));if(cd.scrollHeight<=cd.clientHeight+1&&cd.offsetHeight<=o.clientHeight-16)break}}
 let ovAt=0;
 function openOv(id){ovAt=performance.now();
@@ -5183,7 +5207,9 @@ function openOv(id){ovAt=performance.now();
   if(id==='pause'){$('pBeta').textContent=BETA?'Beta mode: on':'Beta mode';resetArm=0;$('pReset').textContent='Start over';$('ver').textContent='Hazy Acres version '+SHOW+['',' · chapter 2, the county',' · chapter 2b, the midway',' · chapter 3, the works',' · chapter 3b, the blacklight tent',' · chapter 4, the route',' · chapter 5, the eye'][S.ch];$('pRadio').textContent='Radio: '+(cfg.radio?'on':'off')}
   if(id==='settings')syncCfg();
   if(id==='beta')$('bMax').textContent='Max out all gear';
-  if(id==='start'){howFill();$('go').textContent=started?BACK():'Start farming';$('relearn').style.display=started?'block':'none';$('relearn').textContent='Teach me everything again';fitStart()}
+  if(id==='win'){$('winR').innerHTML=winRole;winRole=''}
+  if(id==='story'){storyFill();fitStory()}
+  if(id==='start'){howFill();$('go').textContent=started?BACK():S.cash!==30||S.day>1||S.nugs?'Keep farming':'Start farming';$('relearn').style.display=started?'block':'none';$('relearn').textContent='Teach me everything again';fitStart()}
 }
 const TK=()=>['tour','tour2','tour3','tour4','tour5','tour6','tour7'][S.ch],BACK=()=>['Back to the dirt','Back to the county','Back to the midway','Back to the works','Back to the tent','Back to the road','Back to the screens'][S.ch];
 function closeOv(){for(const o of OVS)$(o).classList.remove('on');paused=false;started=true;layout();hud(true);if(!S.learn[TK()])tourGo(0)}
@@ -5252,25 +5278,90 @@ const TOUR7=[
 ];
 let TOUR=TOUR1;
 const HOW0=['howA','howS','howL','howF'].map(id=>$(id).innerHTML);
-const HOW2=['You sold the farm. The county is six farms on one road, and somebody is watching all of them.','"buy the next one." &nbsp;Unc.',
+const HOW2=['You sold the farm. Now you are buying a town: Plenty, pop. 412. Six farms on one road, five pieces of town for sale, and somebody watching all of it.','"buy the next one." &nbsp;Unc.',
   '<li>Farmhands <b>plant and grow</b> by themselves. Each planting is paid from your cash.</li><li><b>Tap a farm</b> to water it, to sort out its farmhand, and to load <b>crates</b> when ripe.</li><li><b>Sell crates</b> for cash. 10, 20 or 40 at once pays extra.</li><li>Tap a <b>FOR SALE</b> sign to buy the next farm. Every farmhand has one flaw.</li><li>The <b>crop duster</b> only watches. Tap it three times, or <b>tip the pilot</b> in the Shed.</li><li><b>Sample</b> is a gummy: slow, then strong. Save <b>$5 million</b> for the grain elevator.</li>',
   'The <b>top bar</b> shows cash, crates, the week, Haze, Paranoia and your goal. Messages get sprayed by the map. Tap one to wipe it off.'];
-const HOW3=['You ran off with the fair. Six lots, a road of small towns, and a sheriff in every one.','"the show must go on." &nbsp;Velma',
+const HOW3=['You ran off with the fair. Tickets out the front, bags out the back, and a sheriff in every town. Buy every ride and the whole show is yours.','"the show must go on." &nbsp;Velma',
   '<li>Carnies <b>stock and run</b> the stands by themselves. Each load is paid from your cash.</li><li><b>Tap a stand</b> to restock it, to sort out its carny, and to collect when the <b>takings</b> are ready.</li><li><b>Tickets</b> are cash at once. <b>Sell bags</b> for more: 10, 20 or 40 at once pays extra.</li><li>Every year the fair <b>moves to a new town</b>. Tap its <b>sheriff</b> to bribe him.</li><li>Big Sal\'s boys break stands. Tap them to run them off.</li><li><b>Sample</b> is a fried brownie. Save <b>$1 billion</b> for the Ferris wheel.</li>',
   'The <b>top bar</b> shows cash, bags, the week, Haze, Paranoia and your goal. The banner over the midway shows the town and its sheriff.'];
-const HOW4=['The twister took the fields. What is left is an old cannery, six drying rooms and a night shift of raccoons.','"low and slow." &nbsp;Mama',
+const HOW4=['The twister took the fields. What is left is an old cannery, a night shift of raccoons, and a valley of farmers with nowhere else to dry a crop.','"low and slow." &nbsp;Mama',
   '<li>You <b>buy the crop in</b> now. The night shift dries each bale by itself, paid from your cash.</li><li><b>Tap a room</b> to stoke a cold burner, to sort out its raccoon, and to <b>jar</b> the batch when done.</li><li><b>Jar it fresh</b>: tap a done batch at once and it fills <b>double</b>. The gold bar drains.</li><li><b>Sell jars</b> for cash. 10, 20 or 40 at once pays extra.</li><li>The <b>auditor</b> counts and <b>rats</b> chew. Tap him to bribe him, tap them to chase them.</li><li><b>Sample</b> is a bag off the Volcano. Save <b>$20 billion</b> for the big drum.</li>',
   'The <b>top bar</b> shows cash, jars, the week, Haze, Paranoia and your goal. Messages get sprayed by the works. Tap one to wipe it off.'];
-const HOW5=['You stepped through the flap at the back of Velma\'s tent. Six trays, one purple lamp, and it is always 3 A.M.','"keep it in the dark." &nbsp;Velma',
+const HOW5=['You stepped through the flap into the night show. Six trays, one purple lamp, and it is always 3 A.M. Buy the night a piece at a time.','"keep it in the dark." &nbsp;Velma',
   '<li><b>Tap anywhere</b> to swing your <b>lamp</b>. Beds in its light grow <b>twice as fast</b>.</li><li>The crew grows by itself. <b>Tap a bed</b> to mist it, to sort out its grower, and to <b>pick</b> when the caps glow.</li><li>One load of spawn gives <b>three flushes</b>. Only the first costs money.</li><li><b>Sell caps</b> for cash. 10, 20 or 40 at once pays extra.</li><li><b>Lookers</b> come to dark beds: light them up. Tap the <b>fire marshal</b> to bribe him.</li><li><b>Sample</b> is mushroom tea. Save <b>$4 trillion</b> for the UV cannon.</li>',
   'The <b>top bar</b> shows cash, caps, the night, Haze, Paranoia and your goal. Messages get sprayed on the tent wall. Tap one to wipe it off.'];
-const HOW6=['The rails ended at a truck depot. Six roads, a yard of trucks, and somebody on every road with a hand out.','"keep it under the limit." &nbsp;Lou',
+const HOW6=['The rails ended at a truck depot. Six roads, and somebody on every one with a hand out. Buy a disguise for each of them, then buy the road.','"keep it under the limit." &nbsp;Lou',
   '<li>Drivers <b>load and drive</b> by themselves. Each load is paid from your cash.</li><li><b>Tap a run</b> to fill up a truck, to sort out its driver, and to bring in the <b>drops</b> when it reaches town.</li><li>At a <b>roadblock</b> the truck stops. Tap and choose: <b>bribe</b>, <b>detour</b>, or <b>run it</b> for a hot run.</li><li><b>Sell drops</b> for cash. 10, 20 or 40 at once pays extra.</li><li>Tap the <b>grey sedan</b> to bribe it. Tap the <b>Diesel Saints</b> to chase them off.</li><li><b>Sample</b> is road food. Save <b>$80 trillion</b> for the ice cream truck.</li>',
   'The <b>top bar</b> shows cash, drops, the week, Haze, Paranoia and your goal. Messages get sprayed along the horizon. Tap one to wipe it off.'];
 const HOW7=['One chair, six screens, six kids with a first plant each. You do not farm any more. You watch.','"somebody watched me, too." &nbsp;Unc.',
   '<li>Kids <b>plant and grow</b> by themselves. Each planting is paid from your cash.</li><li><b>Tap a screen</b> to watch it: whatever you watch grows <b>twice as fast</b>.</li><li>A watched kid gets <b>nervous</b>. When the red gauge fills, the kid bolts. Tap the screen again to <b>look away</b>.</li><li>Tap a screen to <b>tune out the snow</b>, to sort out its kid, and to bring in your <b>cut</b>.</li><li>A <b>drone</b> blanks a screen: tap it and pay. <b>Mrs. Pruitt</b> spooks the kids: tap her four times.</li><li><b>Sample</b> is a vape: small, quick, and it stacks.</li>',
   'The <b>top bar</b> shows cash, cuts, the week, Haze, Paranoia and your goal. Messages get sprayed along the street. Tap one to wipe it off.'];
 function howFill(){$('howT').textContent=['Hazy Acres','The County','The Midway','The Works','The Blacklight Tent','The Route','The Eye'][S.ch];['howA','howS','howL','howF'].forEach((id,i)=>$(id).innerHTML=[HOW0,HOW2,HOW3,HOW4,HOW5,HOW6,HOW7][S.ch][i])}
+/* the story: who you are in each chapter, what you are taking over, who is in the way, and how far along you are.
+   It is told four ways: a card on arrival (and in the pause menu), a line on every purchase, a sign in the scene, and a remark from the locals */
+const STORY=[
+ {c:'Chapter 1',t:'The Patch',sg:'HAZY ACRES',st:k=>k?'owner: YOU':'owner: the bank',
+  p:['Your uncle died owing the bank <b>$5,000</b> on a patch of dirt called Hazy Acres. He left it to you, with a radio and a note.','<b>The plan:</b> grow, sell, and pay off the bank before it takes the land. Then buy out everything that has been watching you: the neighbour, the van, the radio, the moon.','<b>In the way:</b> bugs, your own nerves, and whoever is in that van.'],
+  tl:k=>k>=6?'Everything down here is yours. Somebody at the county has noticed.':k?'The dirt is yours. Now buy out the watchers.':'The bank still owns the dirt.',
+  roles:['the tenant','the landowner',"Gary's landlord",'the one in the van','the voice on the radio','the owner of the moon','the moon farmer','the ring bearer','the comet keeper','the boss of the sun','the owner of the galaxy','the owner of nearly everything'],
+  beats:['The bank is paid. Nobody can take Hazy Acres off you now. Nobody at the bank, anyway.','The neighbour who watched you over the fence works for you now.','The van that watched the farm is your delivery van. So who was sitting in it?','The voice that said your name on the radio is your voice now.','Everything that ever watched this farm belongs to you. The moon was the last.','The farm reaches the sky now, and people in offices have started to notice.','You are buying the sky a piece at a time.','The sky has started working for you.','Day and night happen when you say so.','There is nothing left up there that is not yours.'],
+  react:['The bank sent a card: "congratulations". It smelled of disappointment.','Gary waved from your side of the fence. It is all your side now.','You looked in the back of the van. Somebody left a chair in there, still warm.','Your first broadcast: eleven seconds of you breathing. The bugs loved it.','The moon dimmed a little, like a shop when the owner walks in.','A man with a clipboard is measuring your fence from the road.','The bugs have started calling you "sir". You did not ask them to.','The comet slows down when it passes the farm now. Out of respect.','You turned the sun down a notch and the whole county blinked.','The raccoon has started writing your name with a capital letter.']},
+ {c:'Chapter 2',t:'The County',sg:'PLENTY · pop. 412',st:k=>k>=5?'run by: YOU':k?'you run '+k+' of 5':'run by: the county',unit:'pieces of Plenty are',none:'None of Plenty is yours yet.',full:'All five pieces. You run Plenty.',
+  p:['The farm money bought you one field outside <b>Plenty</b>, population 412. Plenty is broke, and every piece of it is for sale.','<b>The plan:</b> buy the town a piece at a time: the grain, the water, the fair, the sky and the county seat. Own all five and <b>you run Plenty</b>.','<b>In the way:</b> the crop duster overhead. It reports to whoever sits in the seat, and that is not you yet.'],
+  roles:['a stranger with a suitcase','the grain boss','the one who owns the water','the chairman of the fair','the boss of the sky','the one who runs Plenty'],
+  beats:['Every farmer in Plenty stores a harvest with you now, and pays for it.','Nobody in Plenty waters a field or fills a kettle unless your valve is open.','The one day a year this town has fun, it has it on your ticket.','The eye in the sky reports to you now. The folder about you is yours to burn.','The grain, the water, the fair and the sky all answer to this chair, and you are in it. You run this town.'],
+  react:['A farmer tipped his hat at you. His wheat is in your elevator now.','The diner gave you a free coffee. The water in it is yours anyway.','The fair judge asked what YOU thought of the marrows.','The pilot saluted on the way past. All of Plenty saw it.','The sign at the edge of town has been repainted. It has your name on it.']},
+ {c:'Chapter 2b',t:'The Midway',sg:'THE SHOW',st:k=>k>=5?'boss: YOU':k?'yours: '+k+' of 5':'boss: the carnies',unit:'pieces of the show are',none:'You own the lots. The show is not yours yet.',full:'All five. You are the Ringmaster.',
+  p:['You swapped a whole county for six lots on a travelling fair. The fair is the cover: <b>tickets out the front, bags out the back</b>.','<b>The plan:</b> the lots are yours, but the rides still belong to the old carnies. Buy the wheel, the whirl, Velma\'s tent, a second fair and the big top, and <b>the whole show is yours</b>.','<b>In the way:</b> a new sheriff in every town, and Big Sal, who wants your route.'],
+  roles:['the new kid on the lot','the wheel boss','the ride boss',"Velma's landlord",'the boss of two shows','the Ringmaster'],
+  beats:['The tallest thing in every town you roll into is yours. You see the sheriff before he sees you.','The rides are yours now, and the carnies have started calling you boss.','Even the fortune teller pays you rent. Velma saw that coming, and sold anyway.','Your name rolls into two towns at once. Big Sal has one show. You have two.','Every tent, ride and ticket on this road belongs to you. You are the Ringmaster.'],
+  react:['Spud called you "boss" by accident. Then again on purpose.','The carnies saved you a seat in the cook tent. The good one.','Velma dealt you a card: The Landlord. That card is not in the deck.','Big Sal sent flowers. The card says "enjoy it while it lasts".','The band struck up when you walked in. You do not have a band.']},
+ {c:'Chapter 3',t:'The Works',sg:"PICKETT'S PICKLES",st:k=>k>=5?'boss: YOU':k?'yours: '+k+' of 5':'boss: nobody',unit:'pieces of the works are',none:'You have one room. The works is not yours yet.',full:'All five. The whole valley ships through you.',
+  p:['The twister flattened every field in the county, yours included. All that stood was the old <b>Pickett\'s cannery</b>, so you moved in.','<b>The plan:</b> the farmers still grow, but only you can dry it and pack it. Buy the drum, the trimmer, the shop, the press and the railway, and <b>the whole valley\'s crop leaves under your label</b>.','<b>In the way:</b> an auditor who counts everything, and rats who eat it.'],
+  roles:['the squatter in the cannery','the dryer','the packer','the pickle man','the brand','the boss of the works'],
+  beats:['Every wet bale in three counties has to come through your drum now.','Nothing leaves the valley untrimmed, and you own the blades.','On paper you are a pickle man. The town is proud of you. The auditor is confused.','The jar says whatever you tell it to say, and yours is the label people ask for.','Grown here, dried here, packed here, shipped from here. The valley works for you.'],
+  react:['Dennis asked if you are hiring. Dennis is a tractor.','The raccoons made you a hat. It says BOSS, in jar lids.','A lady bought actual pickles. Everyone panicked. She said they were lovely.','Somebody in town is wearing a shirt with your label on it.','The train driver blew the whistle twice for you. That is the boss whistle.']},
+ {c:'Chapter 3b',t:'The Blacklight Tent',sg:'THE NIGHT SHOW',st:k=>k>=5?'host: YOU':k?'yours: '+k+' of 5':'host: nobody',unit:'pieces of the night are',none:'One lamp, one tray. The night is not yours yet.',full:'All five. You are the host of 3 A.M.',
+  p:['Behind the flap is the other fair: the one that sells to people who cannot sleep. It only exists while it is <b>3 A.M.</b>','<b>The plan:</b> one lamp and one tray will not keep a night going. Buy the cannon, the mirror ball, the fog, the paint and the parade, and <b>you are the host of the whole night</b>.','<b>In the way:</b> the Lookers out in the dark, a fire marshal, and sunrise.'],
+  roles:['a guest in the dark','the one with the big light','the keeper of the mirror ball','the weather in here','the painter','the host of 3 A.M.'],
+  beats:['You decide what gets seen in here now.','The crowd came for the mushrooms. They stay for the ball, and the ball is yours.','Nobody finds the door unless you clear the air.','Everything in this tent is the colour you say it is.','The night has a parade and it marches for you. You are the host of 3 A.M.'],
+  react:['Wick shaded his eyes and said "boss". He was talking to the cannon. Still counts.','A thousand little yous nodded at the same time.','A Looker asked you, politely, for directions.','Luma painted your name on the tent pole. It glows.','The drum nobody is hitting played you a little fanfare.']},
+ {c:'Chapter 4',t:'The Route',sg:'ROUTE 9 DEPOT',st:k=>k>=5?'the road is: YOURS':k?'yours: '+k+' of 5':'the road is: theirs',unit:'pieces of the road are',none:'One truck, one road. Everybody else owns the rest.',full:'All five. You are the road.',
+  p:['The works made it. Now it has to reach six towns, and <b>there is somebody on every road with a hand out</b>.','<b>The plan:</b> buy a disguise for each of them: an ice cream truck for the troopers, a hearse for the gangs, a church bus for the weigh stations. Then a senator. Then <b>the road itself</b>.','<b>In the way:</b> a grey sedan that follows you, and the Diesel Saints, who drink your fuel.'],
+  roles:['one truck and a map','the ice cream man','the undertaker','the reverend','a friend of the senator','the owner of the interstate'],
+  beats:['Troopers wave at you now. Some of them want a cone.','The gangs take their hats off when you drive by.','The weigh stations ask you to pray for them.','The law is whatever your man at the podium says it is.','Every lane, every exit and every toll is yours. Nobody stops you. You are the road.'],
+  react:['A trooper bought a double scoop and called you "sir".','The Diesel Saints sent a wreath. Just in case.','Trixie has started signing off on the CB with "amen".','The senator named a bridge after your mother. He has not met her.','The road signs have your initials on them now. Small, in the corner.']},
+ {c:'Chapter 5',t:'The Eye',sg:'ELM STREET',st:k=>k>=6?'signed: Unc':k?'yours: '+k+' of 6':'watched by: YOU',unit:'of the old watchers are',none:'You have the chair. The rest is still out there.',full:'All of it. The note is written.',
+  p:['The man in the NOT COPS van was never a cop. He was a scout. Somebody has always sat in this chair, watching beginners on a first patch of dirt, and taking a cut. <b>Somebody watched you.</b>','<b>The plan:</b> now you do the watching. Buy back the things that once watched you: the van, the scarecrow, the duster, the radio, the moon. Then there is a note to write.','<b>In the way:</b> a drone, Mrs. Pruitt from number 9, and the kids\' nerves.'],
+  roles:['the new one in the chair','the one in the van',"the scarecrow's boss",'the eye in the sky','the 3 A.M. voice','the one in the moon','Unc'],
+  beats:['Now you know who was in the van. It was whoever sat in this chair.','The scarecrow blinked at you on your first farm. Now it blinks for you.','The plane that circled your county never sprayed a thing. It was this chair\'s plane.','The voice that said your name on the radio was coming from this room.','The moon was always the biggest camera of all. Everything that watched you is yours.','Unc was never your uncle. Unc is whoever sits in this chair. You were picked, and now you have picked Sam.'],
+  react:['Sam looked at the van, then looked away, fast. You remember doing that.','The scarecrow gave you a thumbs up. It has no thumbs.','The pilot dipped a wing at the chair. Not at you. At the chair.','You said "testing" into the mic. Six kids looked up.','Sam waved at the moon. You nearly waved back.','Somewhere a kid is reading a note and deciding to trust it.']}
+];
+let winRole='',winSay='';
+const roleAt=k=>{const r=STORY[S.ch].roles;return r[Math.min(k,r.length-1)]};
+function storyTally(k){const st=STORY[S.ch],n=GOALS.length;return st.tl?st.tl(k):k>=n?st.full:k?k+' of '+n+' '+st.unit+' yours.':st.none}
+// the line at the top of a purchase card: your new standing, and what the thing means for your hold on the place
+function storyWin(k){
+  const st=STORY[S.ch],n=GOALS.length;winSay=st.react[k-1]||'';
+  if(k>n)return'<b>You are '+roleAt(k)+'.</b>';
+  return'<b>You are now '+roleAt(k)+'.</b>'+(n<=6?' <i>'+'●'.repeat(k)+'○'.repeat(n-k)+'</i>':'')+'<br>'+st.beats[k-1];
+}
+function storyFill(){
+  const st=STORY[S.ch],k=S.won,n=GOALS.length,a=n>6&&k>=6?n-5:0,b=n>6&&k<6?6:n;
+  $('stC').textContent=st.c;$('stT').textContent=st.t;$('stR').textContent='You are '+roleAt(k)+'.';
+  $('stP').innerHTML=st.p.map(x=>'<p>'+x+'</p>').join('');
+  $('stL').innerHTML=GOALS.slice(a,b).map((g,j)=>{const i=a+j;return'<li class="'+(i<k?'got':i===k?'nxt':'')+'">'+(i<k?'✓ ':'')+g.s+(i===k?' '+tiny(g.c):'')+'</li>'}).join('');
+  $('stN').textContent=storyTally(k);$('stOk').textContent=started?BACK():'Got it';
+}
+// a sign in the scene with the name of the place and who runs it, so the takeover is always on screen
+function drawSign(){
+  const st=STORY[S.ch],k=S.won,mine=k>0,big=W>700&&!LS,f1=big?19:SIDE?17:16,f2=big?17:15;
+  c.save();c.font=`${f1}px ${HAND}`;const w1=c.measureText(st.sg).width;c.font=`${f2}px ${HAND}`;const l2=st.st(k),w2=c.measureText(l2).width;c.restore();
+  const w=Math.max(w1,w2)+18,h=f1+f2+12,x=SIDE?FX+FW/2-w/2:FX+(big?26:8),y=SIDE?FT+10:FT+FH-h-(big?12:7),sd=3100+S.ch;
+  ln([[x+9,y+h-2],[x+9,y+h+(SIDE?12:big?11:6)]],sd,2.4,INK,.2);ln([[x+w-9,y+h-2],[x+w-9,y+h+(SIDE?12:big?11:6)]],sd+1,2.4,INK,.2);
+  blk([[x,y],[x+w,y+1],[x+w-1,y+h],[x+1,y+h-1]],UV?'#1b0f3a':'#f4eedc',sd+2,.5,1.8);
+  lbl(st.sg,x+w/2,y+7+f1/2,f1,INK,-.01);lbl(l2,x+w/2,y+h-6-f2/2,f2,mine?RED:BLUE,.01);
+}
 // swap the tables when the chapter changes: seeds, goals, gear, the tour and a few labels
 function setCh(){
   const k=S.ch;STR=[STR1,STR2,STR3,STR4,STR5,STR6,STR7][k];GOALS=[GOALS1,GOALS2,GOALS3,GOALS4,GOALS5,GOALS6,GOALS7][k];UP=[UP1,UP2,UP3,UP4,UP5,UP6,UP7][k];TOUR=[TOUR1,TOUR2,TOUR3,TOUR4,TOUR5,TOUR6,TOUR7][k];
@@ -5375,7 +5466,7 @@ function tourEnd(){
 $('tNext').addEventListener('click',()=>{audio();tourGo(tourI+1)});
 $('tSkip').addEventListener('click',()=>{audio();tourEnd()});
 $('tour').addEventListener('click',e=>{if(e.target.closest('#tCard')||tourI<0)return;const r=tourRect(TOUR[tourI].el);if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom){audio();tourGo(tourI+1)}});
-addEventListener('resize',()=>setTimeout(()=>{tourPlace();fitStart()},60));fitStart();
+addEventListener('resize',()=>setTimeout(()=>{tourPlace();fitStart();fitStory()},60));fitStart();
 let started=false;
 // a card opened by a tap on the map must not be closed by the click that the same tap sends
 for(const o of OVS)$(o).addEventListener('click',e=>{if(e.target===$(o)&&performance.now()-ovAt>450){audio();closeOv()}});
@@ -5391,7 +5482,7 @@ function syncCfg(){
   $('stnNote').textContent=cfg.station==='auto'?'Auto plays a new song every minute or so from '+NSONG+' tunes, day styles by day and night styles by night.':'Only '+STN[cfg.station].l+' tunes.';
   for(const b of $('dif').children)b.setAttribute('aria-pressed',String(+b.dataset.d===cfg.diff));
 }
-$('relearn').addEventListener('click',()=>{S.learn={};$('relearn').textContent='Done. Lessons will come round again.'});
+$('relearn').addEventListener('click',()=>{const keep={};for(const k in S.learn)if(k.startsWith('story'))keep[k]=1;S.learn=keep;$('relearn').textContent='Done. Lessons will come round again.'});
 $('lesOk').addEventListener('click',()=>{const g=lesGo;lesGo=null;closeOv();if(g)g()});
 $('lesNo').addEventListener('click',()=>{lesGo=null;closeOv()});
 for(const [id,k] of [['lCash','cash'],['lNugs','stash'],['lDay','day'],['hz','haze'],['pa','para'],['gl','goal']]){const el=id[0]==='l'?$(id).parentElement:$(id);el.addEventListener('click',guard(()=>{if(!paused)lesson(k)}))}
@@ -5420,7 +5511,9 @@ $('closeShop').addEventListener('click',closeOv);
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;shopTab=b.dataset.t;seasonArm=0;renderShop()});
 $('items').addEventListener('click',e=>{const b=e.target.closest('button');if(b)buy(b.dataset.id)});
 $('raidOk').addEventListener('click',()=>{$('raid').classList.remove('on');paused=false;hud(true)});
-$('keep').addEventListener('click',closeOv);
+$('keep').addEventListener('click',()=>{if(!S.learn['story'+S.ch]){openOv('story');return}closeOv();if(winSay){toast(winSay);winSay=''}});
+$('stOk').addEventListener('click',()=>{S.learn['story'+S.ch]=1;if(!started)openOv('start');else closeOv()});
+$('pStory').addEventListener('click',()=>openOv('story'));
 $('siloUp').addEventListener('click',()=>{siloUp();renderSilo()});
 $('siloDown').addEventListener('click',()=>{siloDown();renderSilo()});
 $('siloBack').addEventListener('click',closeOv);
