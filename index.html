@@ -354,7 +354,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v59';
+const VER='v60';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -1723,7 +1723,7 @@ function nextLab(i,q,col){
 function nextTap(px,py){
   if(!canNext())return false;const q=townSlot(S.won);
   if(Math.hypot(px-q.x,py-(q.y-22*q.k))>Math.max(40,44*q.k))return false;
-  buy('goal');return true;
+  shopTab='deals';openOv('shop');return true; // the Shed opens on Deals, where the item is first in the list
 }
 function townSlot(i){
   if(LS){const h=(H-Math.max(6,SAFE.b)-FB.y0+8)/6;return{x:(FB.x1+BL)/2+5,y:FB.y0-8+h*(i+1),k:Math.min(.92,h/66)}}
