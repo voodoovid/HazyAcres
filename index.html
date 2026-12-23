@@ -352,7 +352,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v53';
+const VER='v54';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -5278,7 +5278,7 @@ const TOUR7=[
 ];
 let TOUR=TOUR1;
 const HOW0=['howA','howS','howL','howF'].map(id=>$(id).innerHTML);
-const HOW2=['You sold the farm. Now you are buying a town: Plenty, pop. 412. Six farms on one road, five pieces of town for sale, and somebody watching all of it.','"buy the next one." &nbsp;Unc.',
+const HOW2=['You sold the farm. Now you are buying a town: Plenty, pop. 420. Six farms on one road, five pieces of town for sale, and somebody watching all of it.','"buy the next one." &nbsp;Unc.',
   '<li>Farmhands <b>plant and grow</b> by themselves. Each planting is paid from your cash.</li><li><b>Tap a farm</b> to water it, to sort out its farmhand, and to load <b>crates</b> when ripe.</li><li><b>Sell crates</b> for cash. 10, 20 or 40 at once pays extra.</li><li>Tap a <b>FOR SALE</b> sign to buy the next farm. Every farmhand has one flaw.</li><li>The <b>crop duster</b> only watches. Tap it three times, or <b>tip the pilot</b> in the Shed.</li><li><b>Sample</b> is a gummy: slow, then strong. Save <b>$5 million</b> for the grain elevator.</li>',
   'The <b>top bar</b> shows cash, crates, the week, Haze, Paranoia and your goal. Messages get sprayed by the map. Tap one to wipe it off.'];
 const HOW3=['You ran off with the fair. Tickets out the front, bags out the back, and a sheriff in every town. Buy every ride and the whole show is yours.','"the show must go on." &nbsp;Velma',
@@ -5306,8 +5306,8 @@ const STORY=[
   roles:['the tenant','the landowner',"Gary's landlord",'the one in the van','the voice on the radio','the owner of the moon','the moon farmer','the ring bearer','the comet keeper','the boss of the sun','the owner of the galaxy','the owner of nearly everything'],
   beats:['The bank is paid. Nobody can take Hazy Acres off you now. Nobody at the bank, anyway.','The neighbour who watched you over the fence works for you now.','The van that watched the farm is your delivery van. So who was sitting in it?','The voice that said your name on the radio is your voice now.','Everything that ever watched this farm belongs to you. The moon was the last.','The farm reaches the sky now, and people in offices have started to notice.','You are buying the sky a piece at a time.','The sky has started working for you.','Day and night happen when you say so.','There is nothing left up there that is not yours.'],
   react:['The bank sent a card: "congratulations". It smelled of disappointment.','Gary waved from your side of the fence. It is all your side now.','You looked in the back of the van. Somebody left a chair in there, still warm.','Your first broadcast: eleven seconds of you breathing. The bugs loved it.','The moon dimmed a little, like a shop when the owner walks in.','A man with a clipboard is measuring your fence from the road.','The bugs have started calling you "sir". You did not ask them to.','The comet slows down when it passes the farm now. Out of respect.','You turned the sun down a notch and the whole county blinked.','The raccoon has started writing your name with a capital letter.']},
- {c:'Chapter 2',t:'The County',sg:'PLENTY · pop. 412',st:k=>k>=5?'run by: YOU':k?'you run '+k+' of 5':'run by: the county',unit:'pieces of Plenty are',none:'None of Plenty is yours yet.',full:'All five pieces. You run Plenty.',
-  p:['The farm money bought you one field outside <b>Plenty</b>, population 412. Plenty is broke, and every piece of it is for sale.','<b>The plan:</b> buy the town a piece at a time: the grain, the water, the fair, the sky and the county seat. Own all five and <b>you run Plenty</b>.','<b>In the way:</b> the crop duster overhead. It reports to whoever sits in the seat, and that is not you yet.'],
+ {c:'Chapter 2',t:'The County',sg:'PLENTY · pop. 420',st:k=>k>=5?'run by: YOU':k?'you run '+k+' of 5':'run by: the county',unit:'pieces of Plenty are',none:'None of Plenty is yours yet.',full:'All five pieces. You run Plenty.',
+  p:['The farm money bought you one field outside <b>Plenty</b>, population 420. Plenty is broke, and every piece of it is for sale.','<b>The plan:</b> buy the town a piece at a time: the grain, the water, the fair, the sky and the county seat. Own all five and <b>you run Plenty</b>.','<b>In the way:</b> the crop duster overhead. It reports to whoever sits in the seat, and that is not you yet.'],
   roles:['a stranger with a suitcase','the grain boss','the one who owns the water','the chairman of the fair','the boss of the sky','the one who runs Plenty'],
   beats:['Every farmer in Plenty stores a harvest with you now, and pays for it.','Nobody in Plenty waters a field or fills a kettle unless your valve is open.','The one day a year this town has fun, it has it on your ticket.','The eye in the sky reports to you now. The folder about you is yours to burn.','The grain, the water, the fair and the sky all answer to this chair, and you are in it. You run this town.'],
   react:['A farmer tipped his hat at you. His wheat is in your elevator now.','The diner gave you a free coffee. The water in it is yours anyway.','The fair judge asked what YOU thought of the marrows.','The pilot saluted on the way past. All of Plenty saw it.','The sign at the edge of town has been repainted. It has your name on it.']},
