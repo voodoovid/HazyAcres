@@ -359,7 +359,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v62';
+const VER='v63';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -1332,7 +1332,9 @@ function shake(){document.body.classList.remove('shake');void document.body.offs
 const nice=v=>{if(v<1e4)return Math.round(v/5)*5;const m=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/m)*m};
 const coon=()=>S.ch&&S.keep==='coon'?.5:1;
 const snackCost=()=>S.ch?nice([2e4,8e4,3e5,12e5,5e6,2e7][Math.min(5,S.won)]*Math.pow(1.6,Math.max(0,S.won-5))*coon()*[1,1,200,4,20,40,40][S.ch]):nice([15,40,90,180,350,600][Math.min(5,S.won)]*Math.pow(1.6,Math.max(0,S.won-5))*(1+.25*S.season));
-const bribeCost=()=>S.ch?Math.ceil(([3,4,5,6,8,10][Math.min(5,S.won)]+2*Math.max(0,S.won-5))*coon()):[5,8,12,20,30,40][Math.min(5,S.won)]+10*Math.max(0,S.won-5)+5*S.season;
+// the scarecrow takes a tenth of whatever you are holding, never less than his old price
+const bribeCost=()=>Math.max(bribeBase(),Math.ceil(S.nugs*.1*coon()));
+const bribeBase=()=>S.ch?Math.ceil(([3,4,5,6,8,10][Math.min(5,S.won)]+2*Math.max(0,S.won-5))*coon()):[5,8,12,20,30,40][Math.min(5,S.won)]+10*Math.max(0,S.won-5)+5*S.season;
 const pilotCost=()=>nice([4e4,15e4,6e5,25e5,25e5,25e5][Math.min(5,S.won)]*coon());
 // what the man from the county pays: your cash, plus everything you paid for the place
 const farmVal=()=>{let v=0;for(let i=0;i<S.won;i++)v+=goalAt(i).c;return nice(v)};
@@ -1364,7 +1366,7 @@ function shopItems(){
     const mb=key==='plots'&&l===4,lock=key==='plots'&&(l===3&&S.won<1||mb&&S.won<5);out.push({tab:'gear',id:'u:'+key,n:key==='plots'&&l===3?'The back forty':mb?'Moon beds':u.n,d:mb?(lock?'Two glowing plots. Buy the moon first':'Two glowing plots: grow twice as fast, bugs stay off'):lock?'Buy the land first':u.d+(l?` (level ${l})`:''),cost,max:cost===undefined||lock,lock})}
   STR.forEach((s,i)=>{if(i&&S.won>=(s.req||0))out.push({tab:'seeds',id:'s:'+i,n:s.n,d:S.ch===6?`${s.y} cuts a crop. ${tiny(s.cost)} a planting`:S.ch===5?`${s.y} drops a run. ${tiny(s.cost)} a load`:S.ch===4?`${s.y} caps, picked three times. ${tiny(s.cost)} a planting`:S.ch===3?`${s.y} jars a batch, double if jarred fast. ${tiny(s.cost)} a bale`:S.ch===2?`${s.y} bags and ${tiny(s.tk)} in tickets a load, ${tiny(s.cost)} a load`:k?`${s.y} crates a harvest, worth ${Math.round(s.m/STR[0].m)}x, ${tiny(s.cost)} a planting`:`${s.y} nugs a plant, worth ${s.m}x, $${s.cost} a seed`,cost:S.unl.includes(i)?undefined:s.un,max:S.unl.includes(i),own:1})});
   out.push({tab:'deals',id:'snack',n:'Snacks',d:'Paranoia gone, haze cut way down. A bit pricier as you move up',cost:snackCost()});
-  out.push({tab:'deals',id:'scare',n:'Bribe the scarecrow',d:S.scare>0?'He is on duty. Bugs are keeping away':'Pay him in '+UN()+'. Bugs keep away for a while. He charges more as you move up',cost:bribeCost(),nug:1,max:S.scare>0,busy:1});
+  out.push({tab:'deals',id:'scare',n:'Bribe the scarecrow',d:S.scare>0?'He is on duty. Bugs are keeping away':'Pay him in '+UN()+'. Bugs keep away for a while. He takes a tenth of your stash',cost:bribeCost(),nug:1,max:S.scare>0,busy:1});
   if(S.ch===1&&!cwon(4))out.push({tab:'deals',id:'pilot',n:'Tip the pilot',d:S.sky>0?'Paid. The sky is empty for now':'An envelope of cash. The crop duster stays away for a year',cost:pilotCost(),max:S.sky>0,lab:'Paid'});
   const gl=goalAt(S.won);
   out.unshift({tab:'deals',id:'goal',n:gl.n,d:gl.d,cost:gl.c});
@@ -2063,7 +2065,7 @@ const TOWNS=[
 ];
 const town=()=>TOWNS[(S.town|0)%TOWNS.length];
 const tkMul=()=>{const cd=cds();return town().crowd*(cd.ferFx>0?2:1)*(cd.showFx>0?3:1)};
-const shfCost=()=>town().bags?Math.max(2,Math.ceil(bribeCost()*town().cost)):nice(snackCost()*1.5*town().cost);
+const shfCost=()=>town().bags?Math.max(2,Math.ceil(bribeBase()*town().cost)):nice(snackCost()*1.5*town().cost);
 let SHF=null,shfT=40,RIV=null,rivT=70,goatT=6,RBY=0;
 function moveTown(){
   S.town=((S.town|0)+1)%TOWNS.length;const tw=town();if(SHF)SHF.st=2;
