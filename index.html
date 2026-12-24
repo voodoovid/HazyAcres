@@ -359,7 +359,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v63';
+const VER='v64';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -458,8 +458,8 @@ const STR3=[
 const GOALS3=[
   {n:'Buy the Ferris wheel',s:'the Ferris wheel',c:1e9,d:'Tap it for a ride to the top: double tickets for 20 seconds, and no sheriff.',t:'Top of the world',
    w:'The Ferris wheel is yours. From the top car you can see the whole town, the sheriff\'s office and the road out. Tap the wheel for a ride: for 20 seconds every stand pulls double tickets, and the sheriff cannot sneak up on you. New loads in the Shed.',nx:'The Tilt-a-Whirl is making a noise. It sounds like a price.'},
-  {n:'Buy the Tilt-a-Whirl',s:'the Tilt-a-Whirl',c:5e9,d:'Every load fills double bags. Tap it to spin your stash: bags worth 50% more.',t:'Spin cycle',
-   w:'The Tilt-a-Whirl is yours. Every load now fills twice the bags. Tap it with 5 bags or more and it spins your stash: the bags come off cured and worth half as much again. Nobody has ever got off it walking straight.',nx:'A purple tent has appeared where there was no tent. Velma is inside. She knew you would come.'},
+  {n:'Buy the Tilt-a-Whirl',s:'the Tilt-a-Whirl',c:5e9,d:'Every load fills double bags. Tap it to spin your stash: the more bags, the bigger the bonus, up to +300%.',t:'Spin cycle',
+   w:'The Tilt-a-Whirl is yours. Every load now fills twice the bags. Tap it with 5 bags or more and it spins your stash: +50% at 5 bags, more for every bag, up to +300% at 30. Nobody has ever got off it walking straight.',nx:'A purple tent has appeared where there was no tent. Velma is inside. She knew you would come.'},
   {n:"Buy Velma's tent",s:"Velma's tent",x:'There is a flap at the back she will not talk about. It is in the Shed, under Deals.',c:24e9,d:'Paranoia builds slower. Tap Velma: she reads the sheriff his fortune and he leaves town.',t:'She saw you coming',
    w:'Velma\'s tent is yours, and Velma comes with it. Paranoia builds a quarter slower. Tap the tent and she reads the sheriff his cards: he leaves town for 40 seconds and your nerves settle. She will not read yours. She says you would not like it. There is a flap at the back of the tent that she will not talk about. It is in the Shed, under Deals.',nx:'There is another fair three towns over. It has your name on the side. Nearly.'},
   {n:'Buy a second fair',s:'a second fair',c:1e11,d:'A second show runs its own route and banks money every time your stands pay out. Tap its truck to cash in.',t:'Two shows',
@@ -2087,7 +2087,7 @@ function payStand(i,auto){
   if(!S.tip){S.tip=1;toast('Tickets are cash in your pocket right away. Bags go in the stash: sell 10, 20 or 40 at once for a bonus.')}
 }
 function midTick(dt){
-  const cd=cds();for(const k of ['fer','ferFx','spin','vel','velFx','show','showFx'])if(cd[k]>0)cd[k]=Math.max(0,cd[k]-dt);
+  const cd=cds();for(const k of ['fer','ferFx','spin','vel','velFx','show','showFx'])if(cd[k]>0)cd[k]=Math.max(0,cd[k]-dt);if(cd.sb>S.nugs)cd.sb=S.nugs;
   if(cd.hy>0){cd.hy=Math.max(0,cd.hy-dt);if(!cd.hy){if(S.stk>=2)toast('The crowd drifts off. Roll them up again.');S.stk=0}}
   // the sheriff: walks up to a stand and stands there. That stand stops, and your nerves go
   if(SHF){
@@ -2123,9 +2123,12 @@ const MACT=[
     cd.fer=60;cd.ferFx=20;if(SHF)SHF.st=2;sfx.sell();burst(q.x,q.y-40*q.k,GOLD,24,200);
     if(!teach('m_fer','From the top of the wheel you can see the whole town. For 20 seconds every stand pulls double tickets, and the sheriff cannot sneak up on you.'))toast('Top of the wheel. Double tickets for 20 seconds.')},
   q=>{const cd=cds();if(cd.spin>0){toast('The Tilt-a-Whirl is cooling down. '+Math.ceil(cd.spin)+' seconds.');return}
-    if(S.nugs<5){toast('The Tilt-a-Whirl needs 5 bags or more to spin. You have '+S.nugs+'.','w');return}
-    cd.spin=50;S.val*=1.5;float(q.x,q.y-60*q.k,S.nugs+' bags +50%',PINK);burst(q.x,q.y-20*q.k,PINK,24,200);tone(330,.5,'sawtooth',.06,300);
-    if(!teach('m_spin','The Tilt-a-Whirl spun your stash. The bags come off cured and worth 50% more. It works once a minute, on 5 bags or more.'))toast(S.nugs+' bags went round the Tilt-a-Whirl. Worth half as much again.')},
+    // each bag spins once; the more fresh bags go round together, the bigger the bonus: +50% at 5, +10% a bag more, up to +300% at 30
+    const sb=Math.min(cd.sb|0,S.nugs),fr=S.nugs-sb;
+    if(fr<5){toast(sb?'Every bag spins once. You need 5 new bags. You have '+fr+'.':'The Tilt-a-Whirl needs 5 bags or more to spin. You have '+S.nugs+'.','w');return}
+    const pc=Math.min(3,.5+.1*(fr-5)),add=S.val*fr/S.nugs*pc,gain=add*S.mk*saleMul();
+    cd.spin=50;S.val+=add;cd.sb=S.nugs;float(q.x,q.y-60*q.k,'+'+Math.round(pc*100)+'% +'+tiny(gain),PINK);burst(q.x,q.y-20*q.k,PINK,24+fr,200);tone(330,.5,'sawtooth',.06,300);
+    if(!teach('m_spin','The Tilt-a-Whirl spun '+fr+' bags: +'+Math.round(pc*100)+'%. The more bags, the bigger the bonus: up to +300% at 30. Every bag spins once.'))toast(fr+' bags went round. +'+Math.round(pc*100)+'%, worth '+short(gain)+' more.')},
   q=>{const cd=cds();if(cd.vel>0){toast('Velma is resting her eyes. '+Math.ceil(cd.vel)+' seconds.');return}
     cd.vel=80;cd.velFx=40;S.para=Math.max(0,S.para-40);const had=!!SHF;if(SHF)SHF.st=2;tone(880,.6,'sine',.08,-400);burst(q.x,q.y-30*q.k,'#8a5aa8',24,200);
     if(!teach('m_vel','Velma read the sheriff his cards. He has left town for 40 seconds to sort his life out, and your nerves settle.'))toast(had?'Velma turns over a card. '+town().sh+' goes pale and leaves.':'Velma turns over a card. The sheriff will not come for 40 seconds.')},
@@ -2139,7 +2142,7 @@ const MACT=[
 function midLabel(i){
   const cd=cds();
   if(i===0)return cd.ferFx>0?['rush '+Math.ceil(cd.ferFx)+'s',0,RED]:cd.fer>0?[Math.ceil(cd.fer)+'s',0,INK]:['ride',1,RED];
-  if(i===1)return cd.spin>0?[Math.ceil(cd.spin)+'s',0,INK]:['spin',S.nugs>=5,PINK];
+  if(i===1)return cd.spin>0?[Math.ceil(cd.spin)+'s',0,INK]:['spin',S.nugs-Math.min(cd.sb|0,S.nugs)>=5,PINK];
   if(i===2)return cd.velFx>0?['no sheriff '+Math.ceil(cd.velFx)+'s',0,'#5a3a7a']:cd.vel>0?[Math.ceil(cd.vel)+'s',0,INK]:['fortune',!!SHF,'#5a3a7a'];
   if(i===3)return S.f2>0?[tiny(S.f2)+' banked',1,GREEN]:['on the road',0,INK];
   return cd.showFx>0?['showtime '+Math.ceil(cd.showFx)+'s',0,RED]:cd.show>0?[Math.ceil(cd.show)+'s',0,INK]:['show',1,RED];
