@@ -265,6 +265,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
   <button class="big alt" id="pRadio">Radio: on</button>
   <button class="big alt" id="pSettings">Settings</button>
   <button class="big alt" id="pHow">How to play</button>
+  <button class="big alt" id="pTour">Take the tour again</button>
   <button class="big alt" id="pStory">The story so far</button>
   <button class="big alt" id="pBeta">Beta mode</button>
   <button class="big ghost" id="pReset">Start over</button>
@@ -366,7 +367,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v70';
+const VER='v71';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -1068,7 +1069,15 @@ function layout(){
   GX=LS?x0+8:SL+10;DOY=top+34;
   G=[];for(let i=0;i<n;i++){const cx=i%best.cols,cy=Math.floor(i/best.cols);G.push({x:ox+cx*s+s/2,y:oy+cy*s+s/2,s:s*(S.ch?.8:.88)})}
   FB={x0:ox+s*.06,y0:oy+s*.06,x1:ox+best.cols*s-s*.06,y1:oy+best.rows*s-s*.06};ZX=Math.min(FB.x1+4,x1-8);ZY=FB.y0-2;
-  GR={ox,oy,s,cols:best.cols,rows:best.rows,x0:LS?x0:0,x1:LS?x1:W};TRK=null;
+  GR={ox,oy,s,cols:best.cols,rows:best.rows,x0:LS?x0:0,x1:LS?x1:W};TRK=null;LK=[hr.bottom,br.top,br.left];
+}
+// iPads report a turn before the bars have moved, which left the beds under the buttons. Look again now and then, and lay out afresh when the bars are somewhere else
+let LK=[0,0,0],lkT=0;
+function layoutWatch(dt){
+  lkT-=dt;if(lkT>0)return;lkT=.4;
+  if(innerWidth!==W||innerHeight!==H){resize();tourPlace();return}
+  const hr=$('hud').getBoundingClientRect(),br=$('bar').getBoundingClientRect(),now=[hr.bottom,br.top,br.left];
+  if(now.some((v,i)=>Math.abs(v-LK[i])>2)){layout();tourPlace()}
 }
 
 /* ---------- ui helpers ---------- */
@@ -3331,9 +3340,14 @@ function drawTentGear(){
 // the dark. Everything on the floor is there, but you only see what the lamp is on. Ripe caps glow by themselves
 function tentDark(){
   const b=darkBox(),r=lampR(),on=beamOn();
+  if(!LAMP.on&&G[0]){LAMP.on=1;LAMP.x=LAMP.tx=G[0].x;LAMP.y=LAMP.ty=G[0].y}
+  // a turned screen moves the floor: the lamp comes with it
+  if(LAMP.tx<b.x||LAMP.tx>b.x+b.w||LAMP.ty<b.y||LAMP.ty>b.y+b.h){LAMP.x=LAMP.tx=cl(LAMP.tx,b.x,b.x+b.w);LAMP.y=LAMP.ty=cl(LAMP.ty,b.y,b.y+b.h)}
+  // while the tour is pointing at things the dark lifts, so every bed it talks about can be read
+  const dk=tourI>=0?(TOUR[tourI].lamp?.5:.22):.86-.3*dawnNear();
   c.save();c.beginPath();c.rect(b.x,b.y,b.w,b.h);c.clip();
   if(on){c.fillStyle='rgba(120,60,255,.12)';c.fillRect(b.x,b.y,b.w,b.h)}
-  else{const gr=c.createRadialGradient(LAMP.x,LAMP.y,r*.55,LAMP.x,LAMP.y,r*1.25);gr.addColorStop(0,'rgba(5,2,14,0)');gr.addColorStop(1,`rgba(5,2,14,${.86-.3*dawnNear()})`);c.fillStyle=gr;c.fillRect(b.x,b.y,b.w,b.h);
+  else{const gr=c.createRadialGradient(LAMP.x,LAMP.y,r*.55,LAMP.x,LAMP.y,r*1.25);gr.addColorStop(0,'rgba(5,2,14,0)');gr.addColorStop(1,`rgba(5,2,14,${dk})`);c.fillStyle=gr;c.fillRect(b.x,b.y,b.w,b.h);
     glow(LAMP.x,LAMP.y,r*1.05,'#7a3cff',.2)}
   // fog rolls across the floor
   if(S.cd&&S.cd.fogFx>0){const a=Math.min(1,S.cd.fogFx/3)*.26;for(let k=0;k<9;k++){const px=b.x+((k*137+T*(14+k*3))%(b.w+160))-80,py=b.y+b.h*((k*61)%100)/100;c.fillStyle=`rgba(217,198,255,${a})`;c.beginPath();c.ellipse(px,py,70+k*6,26+k*2,0,0,TAU);c.fill()}}
@@ -5233,7 +5247,7 @@ function loop(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;T+=dt;
   if(!RM){BOIL=Math.floor(T*(6+S.haze*.08));const m=1.3+S.haze*.09;MX=Math.cos(T*.3)*m+.6;MY=Math.sin(T*.4)*m+.6}
   if(!paused)update(dt);
-  musicTick();grafTick(dt);
+  musicTick();grafTick(dt);layoutWatch(dt);
   drawField();drawFx();trip();hud();
   saveT-=dt;if(saveT<=0){saveT=3;try{localStorage.setItem(SAVEK(),JSON.stringify(LIVE()))}catch(e){}}
   requestAnimationFrame(loop);
@@ -5403,8 +5417,8 @@ const TOUR4=[
   {el:'hud',t:'Being watched',p:'The auditor stops a room while he counts. Tap him to bribe him.'}
 ];
 const TOUR5=[
-  {el:'field',t:'The Blacklight Tent',p:'Six trays in the dark. One is yours. Tap a dust sheet to uncover the next.'},
-  {el:'field',t:'Your lamp',p:'Tap the floor to move your purple lamp. Beds in its light grow twice as fast.'},
+  {el:'field',t:'The tent',p:'Six trays in the dark. One is yours. Tap a dust sheet to uncover the next.'},
+  {el:'field',lamp:1,t:'Your lamp',p:'Tap the floor to move your purple lamp. Beds in its light grow twice as fast.'},
   {el:'farm0',t:'Your crew',p:'Wick grows the mushrooms. Tap the bed when it dries out, when he slips up, and when it says PICK.'},
   {el:'farm0',t:'Three crops',p:'One planting is picked three times. Only the first costs money.'},
   {el:'bSeed',t:'Mushrooms',p:'Picks what goes in the trays. Each planting comes out of your cash.'},
@@ -5672,23 +5686,28 @@ function drawMail(){
 function mailTap(px,py){const r=MAILR;if(HOME||!r||px<r.x||px>r.x+r.w||py<r.y||py>r.y+r.h)return false;tripPick();return true}
 $('bRent').addEventListener('click',()=>{audio();rentTake()});
 $('bHome').addEventListener('click',()=>{audio();tripEnd()});
-let tourI=-1;
+let tourI=-1,tourAgain=false;
 function tourRect(el){
   if(el==='farm0'&&G[0]){const g=G[0];return{left:g.x-g.s/2,top:g.y-g.s/2,right:g.x+g.s/2,bottom:g.y+g.s/2}}
   if(el==='field'){let a=1e9,b=1e9,r=-1e9,d=-1e9;for(const g of G){a=Math.min(a,g.x-g.s/2);b=Math.min(b,g.y-g.s/2);r=Math.max(r,g.x+g.s/2);d=Math.max(d,g.y+g.s/2)}return{left:a,top:b,right:r,bottom:d}}
   return $(el).getBoundingClientRect();
 }
 function tourPlace(){
+  if(tourI<0)return;if(S.ch===4&&G[0]){LAMP.on=1;LAMP.x=LAMP.tx=G[0].x;LAMP.y=LAMP.ty=G[0].y} // the tour holds the lamp over your own bed
   if(tourI<0)return;const st=TOUR[tourI],r=tourRect(st.el),pad=st.el==='field'?4:5,ho=$('tHole').style,cd=$('tCard'),ar=$('tArrow');
   const x0=Math.max(3,r.left-pad),y0=Math.max(3,r.top-pad),x1=Math.min(innerWidth-3,r.right+pad),y1=Math.min(innerHeight-3,r.bottom+pad);
   ho.left=x0+'px';ho.top=y0+'px';ho.width=(x1-x0-6)+'px';ho.height=(y1-y0-6)+'px';
   // the card never goes under the camera notch or the home bar
   const mL=Math.max(10,SAFE.l+6),mR=innerWidth-Math.max(10,SAFE.r+6),mT=Math.max(6,SAFE.t+4),mB=innerHeight-Math.max(6,SAFE.b+2);
-  const cw=cd.offsetWidth,chh=cd.offsetHeight,cx=(x0+x1)/2,above=y0-mT,below=mB-y1,AH=58,cl_=(v,a,b)=>Math.max(a,Math.min(b,v));
-  ar.classList.remove('rt','up');
+  cd.style.width='';
+  let cw=cd.offsetWidth,chh=cd.offsetHeight;const cx=(x0+x1)/2,above=y0-mT,below=mB-y1,AH=58,cl_=(v,a,b)=>Math.max(a,Math.min(b,v));
+  ar.classList.remove('rt','up');ar.style.display='';
   if(LS&&st.el==='hud'){cd.style.left=cl_(cx-cw/2,mL,mR-cw)+'px';cd.style.top=cl_(y1+AH+6,mT,mB-chh)+'px';ar.classList.add('up');ar.style.left=(cx-22)+'px';ar.style.top=(y1+2)+'px';return}
   if(LS){ // phone on its side: the card sits to the left and the arrow points right
     const cy=(y0+y1)/2,room=x0-AH-12-cw,left=Math.max(mL,room),ax=room>=mL?x0-8:left+cw+AH+2;
+    if(room<mL){ // no room on the left for card and arrow: the card takes the wider side, narrowed to fit, and never covers what it explains
+      const rL=x0-mL,rR=mR-x1,right=rR>rL,fit=Math.max(rL,rR)-10;if(fit<cw)cd.style.width=Math.max(190,fit)+'px';cw=cd.offsetWidth;chh=cd.offsetHeight;
+      cd.style.left=(right?Math.min(mR-cw,x1+10):Math.max(mL,x0-10-cw))+'px';cd.style.top=cl_(cy-chh/2,mT,mB-chh)+'px';ar.style.display='none';return}
     cd.style.left=left+'px';cd.style.top=cl_(cy-chh/2,mT,mB-chh)+'px';
     ar.classList.add('rt');ar.style.left=(ax-29-22)+'px';ar.style.top=(cl_(cy,40,innerHeight-40)-29)+'px';return}
   let top,up;
@@ -5696,20 +5715,23 @@ function tourPlace(){
   else{up=true;top=Math.min(mB-chh,y1+AH+10)}
   // a hole too big to leave room (the field): sit the card inside its lower half and point up at the plots
   const inside=above<chh+AH+14&&below<chh+AH+14;
-  if(inside){top=cl_(y1-chh-10,mT,mB-chh);up=true}
+  // a hole too big to leave room (the field): the card goes to the roomier edge of the screen, over the bar or the buttons, never over the plots
+  if(inside){up=y1-(mB-chh)<mT+chh-y0;top=up?mB-chh:mT}
   cd.style.top=top+'px';cd.style.left=cl_(cx-cw/2,mL,mR-cw)+'px';
-  ar.classList.toggle('up',up);ar.style.left=(cx-22)+'px';ar.style.top=(inside?top-AH-6:up?y1+6:y0-AH-6)+'px';
+  ar.classList.toggle('up',up);ar.style.left=(cx-22)+'px';ar.style.top=(up?y1+6:y0-AH-6)+'px';
+  if(up?top-y1<AH+8:y0-top-chh<AH+8)ar.style.display='none';
 }
 function tourGo(i){
   if(i>=TOUR.length){tourEnd();return}
   tourI=i;paused=true;const st=TOUR[i];$('tour').classList.add('on');
   $('tT').textContent=st.t;$('tP').textContent=st.p;$('tN').textContent=(i+1)+' of '+TOUR.length;
-  $('tNext').textContent=i===TOUR.length-1?(S.ch?'Open the suitcase':'Start farming'):'Next';$('tSkip').style.display=i===TOUR.length-1?'none':'block';
+  $('tNext').textContent=i===TOUR.length-1?(tourAgain?BACK():S.ch?'Open the suitcase':'Start farming'):'Next';$('tSkip').style.display=i===TOUR.length-1?'none':'block';
   tourPlace();
 }
 function tourEnd(){
   tourI=-1;$('tour').classList.remove('on');paused=false;S.learn[TK()]=1;for(const st of TOUR)if(st.k)S.learn[st.k]=1;
-  saveT=0;hud(true);toast(S.ch===6?'Sam is planting. Tap a screen to watch it, tap again to look away, and spend that suitcase.':S.ch===5?'Lou is on the road. Tap a run when it calls for you, and spend that suitcase.':S.ch===4?'Wick is planting mushrooms. Tap the floor to move your lamp, tap a bed when it calls for you, and spend that suitcase.':S.ch===3?'Bandit is loading the oven. Tap a room when it calls for you, and spend that suitcase.':S.ch===2?'Spud is stocking up. Tap a stand when it calls for you, and spend that suitcase.':S.ch?'Dot is planting. Tap a farm when it calls for you, and spend that suitcase.':'Tap the dirt to plant. Watch out for bugs.','',1);
+  saveT=0;hud(true);if(tourAgain){tourAgain=false;return}
+  toast(S.ch===6?'Sam is planting. Tap a screen to watch it, tap again to look away, and spend that suitcase.':S.ch===5?'Lou is on the road. Tap a run when it calls for you, and spend that suitcase.':S.ch===4?'Wick is planting mushrooms. Tap the floor to move your lamp, tap a bed when it calls for you, and spend that suitcase.':S.ch===3?'Bandit is loading the oven. Tap a room when it calls for you, and spend that suitcase.':S.ch===2?'Spud is stocking up. Tap a stand when it calls for you, and spend that suitcase.':S.ch?'Dot is planting. Tap a farm when it calls for you, and spend that suitcase.':'Tap the dirt to plant. Watch out for bugs.','',1);
 }
 $('tNext').addEventListener('click',()=>{audio();tourGo(tourI+1)});
 $('tSkip').addEventListener('click',()=>{audio();tourEnd()});
@@ -5740,6 +5762,7 @@ $('pResume').addEventListener('click',closeOv);
 $('pRadio').addEventListener('click',()=>{cfg.radio=!cfg.radio;if(cfg.radio&&cfg.mus<.05)cfg.mus=.8;applyCfg();$('pRadio').textContent='Radio: '+(cfg.radio?'on':'off')});
 $('pSettings').addEventListener('click',()=>openOv('settings'));
 $('pHow').addEventListener('click',()=>openOv('start'));
+$('pTour').addEventListener('click',()=>{delete S.learn[TK()];tourAgain=true;closeOv()});
 $('pReset').addEventListener('click',()=>{
   if(!resetArm){resetArm=1;$('pReset').textContent='Tap again to wipe the farm';return}
   S=Object.assign(fresh(),BETA?{inf:1}:{});setCh();hist=[];bugs=[];splats=[];VIS=null;COM=null;closeOv();toast('Fresh start. The bugs remember you though.');
