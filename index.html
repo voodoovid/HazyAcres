@@ -359,7 +359,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v63';
+const VER='v66';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -458,8 +458,8 @@ const STR3=[
 const GOALS3=[
   {n:'Buy the Ferris wheel',s:'the Ferris wheel',c:1e9,d:'Tap it for a ride to the top: double tickets for 20 seconds, and no sheriff.',t:'Top of the world',
    w:'The Ferris wheel is yours. From the top car you can see the whole town, the sheriff\'s office and the road out. Tap the wheel for a ride: for 20 seconds every stand pulls double tickets, and the sheriff cannot sneak up on you. New loads in the Shed.',nx:'The Tilt-a-Whirl is making a noise. It sounds like a price.'},
-  {n:'Buy the Tilt-a-Whirl',s:'the Tilt-a-Whirl',c:5e9,d:'Every load fills double bags. Tap it to spin your stash: bags worth 50% more.',t:'Spin cycle',
-   w:'The Tilt-a-Whirl is yours. Every load now fills twice the bags. Tap it with 5 bags or more and it spins your stash: the bags come off cured and worth half as much again. Nobody has ever got off it walking straight.',nx:'A purple tent has appeared where there was no tent. Velma is inside. She knew you would come.'},
+  {n:'Buy the Tilt-a-Whirl',s:'the Tilt-a-Whirl',c:5e9,d:'Every load fills double bags. Tap it to spin your stash: the more bags, the bigger the bonus, up to +300%.',t:'Spin cycle',
+   w:'The Tilt-a-Whirl is yours. Every load now fills twice the bags. Tap it with 5 bags or more and it spins your stash: +50% at 5 bags, more for every bag, up to +300% at 30. Nobody has ever got off it walking straight.',nx:'A purple tent has appeared where there was no tent. Velma is inside. She knew you would come.'},
   {n:"Buy Velma's tent",s:"Velma's tent",x:'There is a flap at the back she will not talk about. It is in the Shed, under Deals.',c:24e9,d:'Paranoia builds slower. Tap Velma: she reads the sheriff his fortune and he leaves town.',t:'She saw you coming',
    w:'Velma\'s tent is yours, and Velma comes with it. Paranoia builds a quarter slower. Tap the tent and she reads the sheriff his cards: he leaves town for 40 seconds and your nerves settle. She will not read yours. She says you would not like it. There is a flap at the back of the tent that she will not talk about. It is in the Shed, under Deals.',nx:'There is another fair three towns over. It has your name on the side. Nearly.'},
   {n:'Buy a second fair',s:'a second fair',c:1e11,d:'A second show runs its own route and banks money every time your stands pay out. Tap its truck to cash in.',t:'Two shows',
@@ -1119,7 +1119,7 @@ function visTick(dt){
 }
 function comPos(){const t=COM.t;return{x:COM.x0+(COM.x1-COM.x0)*t,y:COM.y0+(COM.y1-COM.y0)*t}}
 function visTap(px,py){
-  if(COM){const q=comPos();if(Math.hypot(q.x-px,q.y-py)<64){const amt=Math.round(goalAt(S.won).c*.03);S.cash+=amt;float(q.x,q.y,'+'+money(amt),GOLD);burst(q.x,q.y,GOLD,24,240);sfx.sell();toast('The comet drops '+money(amt)+' on its way past.');COM=null;return true}}
+  if(COM){const q=comPos();if(Math.hypot(q.x-px,q.y-py)<64){const amt=lift(Math.round(goalAt(S.won).c*.03),.1);S.cash+=amt;float(q.x,q.y,'+'+money(amt),GOLD);burst(q.x,q.y,GOLD,24,240);sfx.sell();toast('The comet drops '+money(amt)+' on its way past.');COM=null;return true}}
   const vk=VISK(),vdx=(px-(VIS?VIS.x:0))/vk,vdy=(py-(VIS?VIS.y:0))/vk;
   if(VIS&&!VIS.paid&&vdy<14&&(ROAD?vdx>-66&&vdx<40&&vdy>-92:Math.abs(vdx)<40&&vdy>-128)){
     if(S.nugs<=0){toast('You have nothing left to sell.');return true}
@@ -1330,12 +1330,14 @@ function shake(){document.body.classList.remove('shake');void document.body.offs
 /* ---------- shop ---------- */
 // snacks and the scarecrow know when you have moved up in the world
 const nice=v=>{if(v<1e4)return Math.round(v/5)*5;const m=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/m)*m};
+// what the stash would sell for right now; payouts and penalties grow with it (v6.5)
+const held=()=>S.nugs>0?S.val*S.mk*saleMul():0,lift=(b,f)=>Math.max(b,nice(held()*f));
 const coon=()=>S.ch&&S.keep==='coon'?.5:1;
 const snackCost=()=>S.ch?nice([2e4,8e4,3e5,12e5,5e6,2e7][Math.min(5,S.won)]*Math.pow(1.6,Math.max(0,S.won-5))*coon()*[1,1,200,4,20,40,40][S.ch]):nice([15,40,90,180,350,600][Math.min(5,S.won)]*Math.pow(1.6,Math.max(0,S.won-5))*(1+.25*S.season));
 // the scarecrow takes a tenth of whatever you are holding, never less than his old price
 const bribeCost=()=>Math.max(bribeBase(),Math.ceil(S.nugs*.1*coon()));
 const bribeBase=()=>S.ch?Math.ceil(([3,4,5,6,8,10][Math.min(5,S.won)]+2*Math.max(0,S.won-5))*coon()):[5,8,12,20,30,40][Math.min(5,S.won)]+10*Math.max(0,S.won-5)+5*S.season;
-const pilotCost=()=>nice([4e4,15e4,6e5,25e5,25e5,25e5][Math.min(5,S.won)]*coon());
+const pilotCost=()=>lift(nice([4e4,15e4,6e5,25e5,25e5,25e5][Math.min(5,S.won)]*coon()),.1*coon());
 // what the man from the county pays: your cash, plus everything you paid for the place
 const farmVal=()=>{let v=0;for(let i=0;i<S.won;i++)v+=goalAt(i).c;return nice(v)};
 // the buyer pays less and less for a bigger pile: the suitcase creeps toward a ceiling and never passes it
@@ -1449,7 +1451,7 @@ function retarget(b){
 const bugCol=b=>b.gold?GOLD:b.type==='c'?RED:b.type==='s'?PINK:b.type==='n'?GREEN:BUGC[b.hue];
 function squish(b){
   if(b.hp>1){b.hp--;b.hit=.25;lastSq=performance.now();burst(b.x,b.y,bugCol(b),7,170);float(b.x,b.y-b.r-8,pick(['again!','still twitching','harder']),RED);sfx.squish();return}
-  b.dead=1;const v=(b.gold?25*(1+S.won):b.type==='c'?3:b.type==='s'?10:b.type==='n'?25:1)*(won(7)?5:1)*[1,500,1e5,2000,1e4,2e4,2e4][S.ch];if(b.gold)teach('gold','A golden beetle. Rare, slow and worth a lot more than the rest.');S.cash+=v;S.sq++;lastSq=performance.now();
+  b.dead=1;let v=(b.gold?25*(1+S.won):b.type==='c'?3:b.type==='s'?10:b.type==='n'?25:1)*(won(7)?5:1)*[1,500,1e5,2000,1e4,2e4,2e4][S.ch];if(b.gold)teach('gold','A golden beetle. Rare, slow and worth a lot more than the rest.');v=lift(v,b.gold?.05:.002);S.cash+=v;S.sq++;lastSq=performance.now();
   splats.push(mkSplat(b));if(splats.length>14)splats.shift();
   burst(b.x,b.y,INK,6,150);burst(b.x,b.y,bugCol(b),9,190);float(b.x,b.y-10,'+'+tiny(v),GREEN);sfx.squish();
   if(S.sq===25)toast('25 bugs squished. They are taking notes.','w');
@@ -1977,7 +1979,7 @@ function townTap(px,py){
     if(DEN.used===DEN.lap){toast('Dennis has said all he is going to say this trip.');return true}
     DEN.used=DEN.lap;const r=Math.random();tone(392,.12,'triangle',.12);
     if(r<.4){S.mk=Math.min(9,S.mk+2.5);toast('Dennis taps his nose: "Price is going up." And it does.')}
-    else if(r<.7){const st=STR[S.sel];S.nugs+=3;S.val+=3*st.m;float(DEN.x,DEN.y-50*DEN.k,'+3 crates',GREEN);toast('Dennis found three crates on the road. He says they are yours. They are now.')}
+    else if(r<.7){const st=STR[S.sel],gn=Math.max(3,Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn*st.m;float(DEN.x,DEN.y-50*DEN.k,'+'+gn+' crates',GREEN);toast('Dennis found '+gn+' crates on the road. He says they are yours. They are now.')}
     else{S.para=Math.max(0,S.para-25);toast('Dennis says the inspector went the other way. Your shoulders drop.')}
     teach('c_den','That was Dennis. Tap him each time he drives through: a price tip, a few crates or calmer nerves.');
     return true}
@@ -1988,7 +1990,7 @@ function townTap(px,py){
     return true}
   if(LOC&&!LOC.leave&&Math.hypot(px-LOC.x,py-LOC.y)<Math.max(46,U*3.6)){
     LOC.hp--;lastSq=performance.now();burst(LOC.x,LOC.y,INK,10,200);sfx.squish();
-    if(LOC.hp<=0){const v=nice(snackCost()*1.5);S.cash+=v;float(LOC.x,LOC.y-30,'+'+tiny(v),GREEN);LOC.leave=1;toast('The locusts scatter. The county pays you '+short(v)+' and asks no questions.')}
+    if(LOC.hp<=0){const v=lift(nice(snackCost()*1.5),.1);S.cash+=v;float(LOC.x,LOC.y-30,'+'+tiny(v),GREEN);LOC.leave=1;toast('The locusts scatter. The county pays you '+short(v)+' and asks no questions.')}
     else float(LOC.x,LOC.y-30,LOC.hp+' more',RED);
     return true}
   if(DU&&DU.mine&&Math.hypot(px-DU.x,py-DU.y)<Math.max(46,U*3.4)){sprayRun();return true}
@@ -2070,7 +2072,8 @@ const TOWNS=[
 ];
 const town=()=>TOWNS[(S.town|0)%TOWNS.length];
 const tkMul=()=>{const cd=cds();return town().crowd*(cd.ferFx>0?2:1)*(cd.showFx>0?3:1)};
-const shfCost=()=>town().bags?Math.max(2,Math.ceil(bribeBase()*town().cost)):nice(snackCost()*1.5*town().cost);
+// a sheriff's price grows with what you hold: a tenth of the stash, more for the greedy ones
+const shfCost=()=>town().bags?Math.max(2,Math.ceil(bribeCost()*town().cost)):lift(nice(snackCost()*1.5*town().cost),.1*coon()*town().cost);
 let SHF=null,shfT=40,RIV=null,rivT=70,goatT=6,RBY=0;
 function moveTown(){
   S.town=((S.town|0)+1)%TOWNS.length;const tw=town();if(SHF)SHF.st=2;
@@ -2092,7 +2095,7 @@ function payStand(i,auto){
   if(!S.tip){S.tip=1;toast('Tickets are cash in your pocket right away. Bags go in the stash: sell 10, 20 or 40 at once for a bonus.')}
 }
 function midTick(dt){
-  const cd=cds();for(const k of ['fer','ferFx','spin','vel','velFx','show','showFx'])if(cd[k]>0)cd[k]=Math.max(0,cd[k]-dt);
+  const cd=cds();for(const k of ['fer','ferFx','spin','vel','velFx','show','showFx'])if(cd[k]>0)cd[k]=Math.max(0,cd[k]-dt);if(cd.sb>S.nugs)cd.sb=S.nugs;
   if(cd.hy>0){cd.hy=Math.max(0,cd.hy-dt);if(!cd.hy){if(S.stk>=2)toast('The crowd drifts off. Roll them up again.');S.stk=0}}
   // the sheriff: walks up to a stand and stands there. That stand stops, and your nerves go
   if(SHF){
@@ -2128,9 +2131,12 @@ const MACT=[
     cd.fer=60;cd.ferFx=20;if(SHF)SHF.st=2;sfx.sell();burst(q.x,q.y-40*q.k,GOLD,24,200);
     if(!teach('m_fer','From the top of the wheel you can see the whole town. For 20 seconds every stand pulls double tickets, and the sheriff cannot sneak up on you.'))toast('Top of the wheel. Double tickets for 20 seconds.')},
   q=>{const cd=cds();if(cd.spin>0){toast('The Tilt-a-Whirl is cooling down. '+Math.ceil(cd.spin)+' seconds.');return}
-    if(S.nugs<5){toast('The Tilt-a-Whirl needs 5 bags or more to spin. You have '+S.nugs+'.','w');return}
-    cd.spin=50;S.val*=1.5;float(q.x,q.y-60*q.k,S.nugs+' bags +50%',PINK);burst(q.x,q.y-20*q.k,PINK,24,200);tone(330,.5,'sawtooth',.06,300);
-    if(!teach('m_spin','The Tilt-a-Whirl spun your stash. The bags come off cured and worth 50% more. It works once a minute, on 5 bags or more.'))toast(S.nugs+' bags went round the Tilt-a-Whirl. Worth half as much again.')},
+    // each bag spins once; the more fresh bags go round together, the bigger the bonus: +50% at 5, +10% a bag more, up to +300% at 30
+    const sb=Math.min(cd.sb|0,S.nugs),fr=S.nugs-sb;
+    if(fr<5){toast(sb?'Every bag spins once. You need 5 new bags. You have '+fr+'.':'The Tilt-a-Whirl needs 5 bags or more to spin. You have '+S.nugs+'.','w');return}
+    const pc=Math.min(3,.5+.1*(fr-5)),add=S.val*fr/S.nugs*pc,gain=add*S.mk*saleMul();
+    cd.spin=50;S.val+=add;cd.sb=S.nugs;float(q.x,q.y-60*q.k,'+'+Math.round(pc*100)+'% +'+tiny(gain),PINK);burst(q.x,q.y-20*q.k,PINK,24+fr,200);tone(330,.5,'sawtooth',.06,300);
+    if(!teach('m_spin','The Tilt-a-Whirl spun '+fr+' bags: +'+Math.round(pc*100)+'%. The more bags, the bigger the bonus: up to +300% at 30. Every bag spins once.'))toast(fr+' bags went round. +'+Math.round(pc*100)+'%, worth '+short(gain)+' more.')},
   q=>{const cd=cds();if(S.exp>0&&!S.seer&&!S.learn.seer){openSeer();return}
     if(cd.vel>0){toast('Velma is resting her eyes. '+Math.ceil(cd.vel)+' seconds.');return}
     cd.vel=80;cd.velFx=40;S.para=Math.max(0,S.para-40);const had=!!SHF;if(SHF)SHF.st=2;tone(880,.6,'sine',.08,-400);burst(q.x,q.y-30*q.k,'#8a5aa8',24,200);
@@ -2145,7 +2151,7 @@ const MACT=[
 function midLabel(i){
   const cd=cds();
   if(i===0)return cd.ferFx>0?['rush '+Math.ceil(cd.ferFx)+'s',0,RED]:cd.fer>0?[Math.ceil(cd.fer)+'s',0,INK]:['ride',1,RED];
-  if(i===1)return cd.spin>0?[Math.ceil(cd.spin)+'s',0,INK]:['spin',S.nugs>=5,PINK];
+  if(i===1)return cd.spin>0?[Math.ceil(cd.spin)+'s',0,INK]:['spin',S.nugs-Math.min(cd.sb|0,S.nugs)>=5,PINK];
   if(i===2)return S.exp>0&&!S.seer&&!S.learn.seer?['psst!',1,RED]:cd.velFx>0?['no sheriff '+Math.ceil(cd.velFx)+'s',0,'#5a3a7a']:cd.vel>0?[Math.ceil(cd.vel)+'s',0,INK]:['fortune',!!SHF,'#5a3a7a'];
   if(i===3)return S.f2>0?[tiny(S.f2)+' banked',1,GREEN]:['on the road',0,INK];
   return cd.showFx>0?['showtime '+Math.ceil(cd.showFx)+'s',0,RED]:cd.show>0?[Math.ceil(cd.show)+'s',0,INK]:['show',1,RED];
@@ -2156,13 +2162,13 @@ function midTap(px,py){
     if(DEN.used===DEN.lap){toast('Pete is out of favours this lap. He offers you popcorn instead.');return true}
     DEN.used=DEN.lap;const r=Math.random();tone(392,.12,'triangle',.12);
     if(r<.4){S.mk=Math.min(9,S.mk+2.5);toast('Pete leans in: "Buyers in town tonight." The price goes up.')}
-    else if(r<.7){const st=STR[S.sel];S.nugs+=3;S.val+=3*st.m;float(DEN.x,DEN.y-50*DEN.k,'+3 bags',GREEN);toast('Pete hands you a popcorn box. It is three bags under the popcorn.')}
+    else if(r<.7){const st=STR[S.sel],gn=Math.max(3,Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn*st.m;float(DEN.x,DEN.y-50*DEN.k,'+'+gn+' bags',GREEN);toast('Pete hands you a popcorn box. It is '+gn+' bags under the popcorn.')}
     else{S.para=Math.max(0,S.para-25);toast('Pete says the sheriff is at the pie contest. Your shoulders drop.')}
     teach('m_pete','That was Popcorn Pete. Tap him each time he wheels by: a price tip, a few bags, or calmer nerves.');
     return true}
   if(RIV&&!RIV.leave&&Math.hypot(px-RIV.x,py-(RIV.y-18))<Math.max(40,U*3.4)){
     RIV.hp--;lastSq=performance.now();burst(RIV.x,RIV.y-18,INK,10,200);sfx.squish();
-    if(RIV.hp<=0){const v=nice(snackCost()*1.5);S.cash+=v;float(RIV.x,RIV.y-50,'+'+tiny(v),GREEN);RIV.leave=1;toast('Big Sal\'s boy runs for it. Velma pays you '+short(v)+' for the trouble.')}
+    if(RIV.hp<=0){const v=lift(nice(snackCost()*1.5),.1);S.cash+=v;float(RIV.x,RIV.y-50,'+'+tiny(v),GREEN);RIV.leave=1;toast('Big Sal\'s boy runs for it. Velma pays you '+short(v)+' for the trouble.')}
     else float(RIV.x,RIV.y-50,pick(['shoo!','again!',RIV.hp+' more']),RED);
     return true}
   if(SHF&&SHF.st<2){const k=SHF.k||1;if(Math.hypot(px-SHF.x,py-(SHF.y-32*k))<Math.max(40,40*k)){
@@ -2564,7 +2570,7 @@ const KEEPS4={
 };
 const BRANDS=['Grandma\'s Preserves','Legal Tomatoes','Definitely Pickles','Uncle\'s Relish','Honest Jam','Do Not Open','Garden Herbs (Normal)','Raccoon\'s Choice'];
 let AUD=null,audT=45,RAT=null,ratT=75;
-const audCost=()=>nice(snackCost()*1.5);
+const audCost=()=>lift(nice(snackCost()*1.5),.1*coon());
 // a batch is at its best the moment it is done: jar it at once for double, and the bonus drains away while it sits
 const freshMul=p=>1+cl(p.q==null?1:p.q,0,1);
 function payRoom(i,auto){
@@ -2647,14 +2653,14 @@ function worksTap(px,py){
     if(DEN.used===DEN.lap){toast('Dennis has said all he is going to say this trip.');return true}
     DEN.used=DEN.lap;const r=Math.random();tone(392,.12,'triangle',.12);
     if(r<.4){S.mk=Math.min(9,S.mk+2.5);toast('Dennis taps his nose: "Town is dry." The price goes up.')}
-    else if(r<.7){const st=STR[S.sel];S.nugs+=3;S.val+=3*st.m;float(DEN.x,DEN.y-50*DEN.k,'+3 jars',GREEN);toast('Dennis found three jars on his trailer. He says they are yours. They are now.')}
+    else if(r<.7){const st=STR[S.sel],gn=Math.max(3,Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn*st.m;float(DEN.x,DEN.y-50*DEN.k,'+'+gn+' jars',GREEN);toast('Dennis found '+gn+' jars on his trailer. He says they are yours. They are now.')}
     else{S.para=Math.max(0,S.para-25);toast('Dennis says the auditor is stuck behind his tractor. Your shoulders drop.')}
     teach('w_den','That was Dennis. '+(viaFair()?'He followed you from the county':'His tractor outlived the twister')+' and he hauls your bales now. Tap him each time he drives through.');
     return true}
   {const v=volAt();if(Math.hypot(px-v.x,py-(v.y-28*v.k))<Math.max(30,30*v.k)&&!(RAT&&!RAT.leave&&Math.hypot(px-RAT.x,py-RAT.y)<40)){sample();hud(true);return true}}
   if(RAT&&!RAT.leave&&Math.hypot(px-RAT.x,py-(RAT.y-6))<Math.max(40,U*3.4)){
     RAT.hp--;lastSq=performance.now();burst(RAT.x,RAT.y-6,INK,10,200);sfx.squish();
-    if(RAT.hp<=0){const v=nice(snackCost()*1.5);S.cash+=v;float(RAT.x,RAT.y-36,'+'+tiny(v),GREEN);RAT.leave=1;toast('The rats run for it. The night shift pays you '+short(v)+' in tails. You do not ask.')}
+    if(RAT.hp<=0){const v=lift(nice(snackCost()*1.5),.1);S.cash+=v;float(RAT.x,RAT.y-36,'+'+tiny(v),GREEN);RAT.leave=1;toast('The rats run for it. The night shift pays you '+short(v)+' in tails. You do not ask.')}
     else float(RAT.x,RAT.y-36,pick(['shoo!','again!',RAT.hp+' more']),RED);
     return true}
   if(AUD&&AUD.st<2){const k=AUD.k||1;if(Math.hypot(px-AUD.x,py-(AUD.y-30*k))<Math.max(40,38*k)){
@@ -3009,7 +3015,7 @@ function tentTick(dt){
   // Lookers: they come to beds in the dark and stare the life out of them. Light is the only thing they mind
   for(const L of LOOK){
     const g=G[L.tgt];if(!g){L.dead=1;continue}
-    if(!L.leave&&L.x>0&&L.x<W&&L.y>0&&L.y<H&&inLamp(L.x,L.y,.95)){L.leave=1;L.t=0;const v=nice(snackCost()*.35);S.cash+=v;float(L.x,L.y-34,'+'+tiny(v),'#b6ff3c');burst(L.x,L.y-10,'#e9e4ff',12,200);tone(880,.18,'sine',.1,600);
+    if(!L.leave&&L.x>0&&L.x<W&&L.y>0&&L.y<H&&inLamp(L.x,L.y,.95)){L.leave=1;L.t=0;const v=lift(nice(snackCost()*.35),.02);S.cash+=v;float(L.x,L.y-34,'+'+tiny(v),'#b6ff3c');burst(L.x,L.y-10,'#e9e4ff',12,200);tone(880,.18,'sine',.1,600);
       teach('t_look2','Caught one in the lamp. A Looker cannot stand to be looked at: it runs, and it drops whatever it was holding. That is yours now.')}
     if(L.leave){L.t+=dt;const a=Math.atan2(L.y-LAMP.y,L.x-LAMP.x);L.x+=Math.cos(a)*U*26*dt;L.y+=Math.sin(a)*U*26*dt;if(L.t>2.2||L.x<-60||L.x>W+60||L.y<-60||L.y>H+60)L.dead=1}
     else{const tx=g.x+L.ox*g.s,ty=g.y+L.oy*g.s,d=Math.hypot(tx-L.x,ty-L.y),sp=U*3.6*dt;
@@ -3059,7 +3065,7 @@ function tentTap(px,py){
     if(DEN.used===DEN.lap){toast('Doctor Glow has nothing more for you this lap.');return true}
     DEN.used=DEN.lap;const r=Math.random();tone(392,.12,'triangle',.12);
     if(r<.4){S.mk=Math.min(9,S.mk+2.5);toast('Doctor Glow leans in: "Town is hungry tonight." The price goes up.')}
-    else if(r<.7){const st=STR[S.sel];S.nugs+=3;S.val+=3*st.m;float(DEN.x,DEN.y-50*DEN.k,'+3 caps','#b6ff3c');toast('Doctor Glow finds three caps in his hat. He says they are yours. They are now.')}
+    else if(r<.7){const st=STR[S.sel],gn=Math.max(3,Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn*st.m;float(DEN.x,DEN.y-50*DEN.k,'+'+gn+' caps','#b6ff3c');toast('Doctor Glow finds '+gn+' caps in his hat. He says they are yours. They are now.')}
     else{S.para=Math.max(0,S.para-25);toast('Doctor Glow snaps a glow stick and hands it over. Your shoulders drop.')}
     teach('t_doc','That was Doctor Glow. He sells glow sticks to people who are already glowing. Tap him each time he comes down the aisle.');
     return true}
@@ -3391,7 +3397,7 @@ const STOPS=[null,
    no:['Weighed, opened, and found to contain no tomatoes at all.','The man at the scales has seized the load and seems very pleased with himself.']}
 ];
 let stopI=-1;
-const tollCost=k=>nice(snackCost()*[0,.9,.6,.4][k]);
+const tollCost=k=>lift(nice(snackCost()*[0,.9,.6,.4][k]),.1*[0,.9,.6,.4][k]);
 function payRun(i,auto){
   const p=S.plots[i],g=G[i],st=STR[p.k]||STR[0],hot=p.hot?1.5:1,y=Math.max(1,Math.round(st.y*(rwon(2)?2:1)*hot));
   S.nugs+=y;S.val+=y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
@@ -3505,14 +3511,14 @@ function routeTap(px,py){
     if(DEN.used===DEN.lap){toast('The hitchhiker has said all he is going to say this trip.');return true}
     DEN.used=DEN.lap;const r=Math.random();tone(392,.12,'triangle',.12);
     if(r<.4){S.mk=Math.min(9,S.mk+2.5);toast('The hitchhiker says three towns back they are paying anything. The price goes up.')}
-    else if(r<.7){const st=STR[S.sel];S.nugs+=3;S.val+=3*st.m;float(DEN.x,DEN.y-50*DEN.k,'+3 drops',GREEN);toast('The hitchhiker hands you three drops that "fell off a truck". It was your truck.')}
+    else if(r<.7){const st=STR[S.sel],gn=Math.max(3,Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn*st.m;float(DEN.x,DEN.y-50*DEN.k,'+'+gn+' drops',GREEN);toast('The hitchhiker hands you '+gn+' drops that "fell off a truck". It was your truck.')}
     else{S.para=Math.max(0,S.para-25);toast('The hitchhiker says the grey sedan has a flat, two counties over. Your shoulders drop.')}
     teach('r_hitch','That was the hitchhiker. His sign says ANYWHERE and he has been everywhere. Tap him each time he walks through.');
     return true}
   {const v=eatsAt();if(Math.hypot(px-v.x,py-(v.y-24*v.k))<Math.max(30,30*v.k)&&!(RAT&&!RAT.leave&&Math.hypot(px-RAT.x,py-RAT.y)<40)){sample();hud(true);return true}}
   if(RAT&&!RAT.leave&&Math.hypot(px-RAT.x,py-(RAT.y-8))<Math.max(40,U*3.4)){
     RAT.hp--;lastSq=performance.now();burst(RAT.x,RAT.y-8,INK,10,200);sfx.squish();
-    if(RAT.hp<=0){const v=nice(snackCost()*1.5);S.cash+=v;float(RAT.x,RAT.y-36,'+'+tiny(v),GREEN);RAT.leave=1;toast('The Saints wobble off. Somebody pays you '+short(v)+' for the helmets. You do not ask.')}
+    if(RAT.hp<=0){const v=lift(nice(snackCost()*1.5),.1);S.cash+=v;float(RAT.x,RAT.y-36,'+'+tiny(v),GREEN);RAT.leave=1;toast('The Saints wobble off. Somebody pays you '+short(v)+' for the helmets. You do not ask.')}
     else float(RAT.x,RAT.y-36,pick(['shoo!','again!',RAT.hp+' more']),RED);
     return true}
   if(AUD&&AUD.st<2){const k=AUD.k||1;if(Math.hypot(px-AUD.x,py-(AUD.y-12*k))<Math.max(40,36*k)){
@@ -3927,14 +3933,14 @@ function eyeTap(px,py){
     if(DEN.used===DEN.lap){toast('The raccoon has done its one favour for this trip. It is busy with a bin.');return true}
     DEN.used=DEN.lap;const r=Math.random();tone(392,.12,'triangle',.12);
     if(r<.4){S.mk=Math.min(9,S.mk+2.5);toast('The raccoon has been through the buyer\'s bins. The buyer is desperate. The price goes up.')}
-    else if(r<.7){const st=STR[S.sel];S.nugs+=3;S.val+=3*st.m;float(DEN.x,DEN.y-44*DEN.k,'+3 cuts',GREEN);toast('The raccoon hands you three cuts it "found". You have stopped asking.')}
+    else if(r<.7){const st=STR[S.sel],gn=Math.max(3,Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn*st.m;float(DEN.x,DEN.y-44*DEN.k,'+'+gn+' cuts',GREEN);toast('The raccoon hands you '+gn+' cuts it "found". You have stopped asking.')}
     else{S.para=Math.max(0,S.para-25);toast('The raccoon chewed through a cable on the drone\'s street. Your shoulders drop.')}
     teach('e_coon','That was the raccoon. It has been with you since the first knock on the first door. Tap it each time it crosses the street.');
     return true}
   {const v=volAt();if(Math.hypot(px-v.x,py-(v.y-20*v.k))<Math.max(30,30*v.k)&&!(RAT&&!RAT.leave&&Math.hypot(px-RAT.x,py-RAT.y)<40)){sample();hud(true);return true}}
   if(RAT&&!RAT.leave&&Math.hypot(px-RAT.x,py-(RAT.y-18))<Math.max(40,U*3.4)){
     RAT.hp--;lastSq=performance.now();burst(RAT.x,RAT.y-18,INK,10,200);sfx.squish();
-    if(RAT.hp<=0){const v=nice(snackCost()*1.5);S.cash+=v;float(RAT.x,RAT.y-50,'+'+tiny(v),GREEN);RAT.leave=1;toast('Mrs. Pruitt goes home in a huff and drops her binoculars. Somebody pays you '+short(v)+' for them.')}
+    if(RAT.hp<=0){const v=lift(nice(snackCost()*1.5),.1);S.cash+=v;float(RAT.x,RAT.y-50,'+'+tiny(v),GREEN);RAT.leave=1;toast('Mrs. Pruitt goes home in a huff and drops her binoculars. Somebody pays you '+short(v)+' for them.')}
     else float(RAT.x,RAT.y-50,pick(['shoo!','again!',RAT.hp+' more','"well, I never"']),RED);
     return true}
   if(AUD&&AUD.st<2){const k=AUD.k||1;if(Math.hypot(px-AUD.x,py-AUD.y)<Math.max(40,34*k)){
@@ -4318,7 +4324,7 @@ function update(dt){
     if(b.tgt<0&&b.dest&&noGo(b.dest.x,b.dest.y)){let e=edgePt(60);for(let k=0;k<6&&Math.hypot(e.x-b.x,e.y-b.y)<W*.3;k++)e=edgePt(60);b.dest=e}
     if(b.x>BL-b.r)b.x=BL-b.r;if(b.y>BT-b.r)b.y=BT-b.r;
     if(b.dead)continue;b.ph+=dt;if(b.hit>0)b.hit-=dt;
-    if(b.type==='n'&&b.x>0&&b.x<W&&b.y>0&&b.y<H){b.steal-=dt;if(b.steal<=0&&S.nugs>0){b.steal=2.5;S.val-=S.val/S.nugs;S.nugs--;float(b.x,b.y-b.r-8,'-1 '+UN(1),RED)}}
+    if(b.type==='n'&&b.x>0&&b.x<W&&b.y>0&&b.y<H){b.steal-=dt;if(b.steal<=0&&S.nugs>0){b.steal=2.5;const bt=Math.min(S.nugs,Math.max(1,Math.round(S.nugs*.02)));S.val-=S.val/S.nugs*bt;S.nugs-=bt;if(S.nugs<=0){S.nugs=0;S.val=0}float(b.x,b.y-b.r-8,'-'+bt+' '+UN(bt),RED)}}
     let tx,ty;
     if(b.tgt>=0){const p=S.plots[b.tgt],g=G[b.tgt];if(!g||(p.s!==1&&p.s!==2)){b.tgt=-1;b.dest={x:R(-50,W+50),y:Math.random()<.5?-60:H+60}}else{tx=g.x+b.ox*g.s;ty=g.y+b.oy*g.s}}
     if(b.tgt<0){tx=b.dest.x;ty=b.dest.y}
