@@ -317,7 +317,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
 </div></div>
 
 <div class="ov" id="velma"><div class="card">
-  <h2>Velma has an offer</h2>
+  <h2 id="velH">Velma has an offer</h2>
   <p id="velP"></p>
   <p class="tip" id="velT"></p>
   <button class="big" id="velGo">Show me the offer</button>
@@ -359,7 +359,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v66';
+const VER='v67';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -464,7 +464,7 @@ const GOALS3=[
    w:'Velma\'s tent is yours, and Velma comes with it. Paranoia builds a quarter slower. Tap the tent and she reads the sheriff his cards: he leaves town for 40 seconds and your nerves settle. She will not read yours. She says you would not like it. There is a flap at the back of the tent that she will not talk about. It is in the Shed, under Deals.',nx:'There is another fair three towns over. It has your name on the side. Nearly.'},
   {n:'Buy a second fair',s:'a second fair',c:1e11,d:'A second show runs its own route and banks money every time your stands pay out. Tap its truck to cash in.',t:'Two shows',
    w:'You own two fairs now. The second one runs its own road, three towns behind, and banks money every time your stands pay out. Tap its truck to cash in. Its sheriffs are not your problem. Yet.',nx:'The big top. The biggest tent there is. It is for sale, and it is already looking at you.'},
-  {n:'Buy the big top',s:'the big top',x:'The only place left is behind the flap in Velma\'s tent: Shed, Deals.',c:5e11,d:'Double sales. Tap it for The Show: triple tickets for 20 seconds, and nobody watches you.',t:'Ladies and gentlemen',
+  {n:'Buy the big top',s:'the big top',x:'A fair this big gets noticed.',c:5e11,d:'Double sales. Tap it for The Show: triple tickets for 20 seconds, and nobody watches you.',t:'Ladies and gentlemen',
    w:'The big top is yours. Everything you sell now pays double. Tap it to put on The Show: for 20 seconds every stand pulls triple tickets, and the whole town watches the ring instead of you. The only place left is the one behind the flap at the back of Velma\'s tent. It is in the Shed, under Deals.',nx:'There is always something bigger.'}
 ];
 const UP3={
@@ -570,7 +570,7 @@ const UP6={
   curtains:{n:'Tinted windows',d:'Paranoia builds slower',c:[4e6,4e7]}
 };
 
-function fresh(){return{cash:30,day:1,t:8,nugs:0,val:0,haze:0,para:0,sel:0,unl:[0],up:{plots:0,sprinkler:0,lamp:0,zapper:0,curtains:0,truck:0,foreman:0},plots:Array.from({length:18},()=>({s:0,k:0,g:0,w:0,hp:1})),mk:4,won:0,sq:0,scare:0,tip:0,learn:{},season:0,ch:0,keep:'',sky:0,gum:[],cd:{},silo:{n:0,val:0,t:0},town:0,f2:0,stk:0,pr:3,old:[]}}
+function fresh(){return{cash:30,day:1,t:8,nugs:0,val:0,haze:0,para:0,sel:0,unl:[0],up:{plots:0,sprinkler:0,lamp:0,zapper:0,curtains:0,truck:0,foreman:0},plots:Array.from({length:18},()=>({s:0,k:0,g:0,w:0,hp:1})),mk:4,won:0,sq:0,scare:0,tip:0,learn:{},season:0,ch:0,keep:'',sky:0,gum:[],cd:{},silo:{n:0,val:0,t:0},town:0,f2:0,stk:0,pr:3,seer:0,old:[]}}
 // S.ch is the chapter: 0 = the patch, 1 = the county, 2 = the midway (a branch off the county fair), 3 = the works. Each chapter's purchases only count in that chapter
 // chapter 5: the eye. You do not grow anything any more. You watch six kids who do. Priced like the route
 const STR7=[
@@ -1358,8 +1358,10 @@ const DEALS=[null,
 const gearVal=()=>{let v=0;for(const k in UP)for(let l=0;l<(S.up[k]||0);l++)v+=UP[k].c[l]||0;return v};
 // the works, the tent, the route and the eye are tighter: 30%, enough for a second room and a helper or two, not the whole Gear tab
 const SCAP=to=>[0,GOALS2,GOALS3,GOALS4,GOALS5,GOALS6,GOALS7][to][0].c*(to>=3?.3:.5);
+// leaving the fair for the works: the sheriffs take their share either way
+const DEAL_RAID={land:1,gear:.25,stash:1.5,gl:'Rides and gear, at a quarter',fee:'The cannery, and six sheriffs paid off',ff:'Seized as evidence'};
 function bill(to=saleTo){
-  const d=DEALS[to]||DEALS[1],forced=S.exp===0,si=S.silo||{},land=Math.floor(farmVal()*d.land),gear=Math.floor(gearVal()*(forced&&to===3?0:d.gear)),
+  const d=to===3&&S.ch===2?DEAL_RAID:DEALS[to]||DEALS[1],forced=S.exp===0,si=S.silo||{},land=Math.floor(farmVal()*d.land),gear=Math.floor(gearVal()*(forced&&to===3?0:d.gear)),
     n=S.nugs+(si.n||0),stash=Math.floor((S.val+(si.val||0))*S.mk*d.stash),cash=Math.floor(S.cash),raw=land+gear+stash+cash,
     cap=SCAP(to),sc=to===6?GOALS.slice(0,5).reduce((a,g)=>a+g.c,0)/3:to>=3?cap/8:cap,out=Math.max(1000,nice(cap*(1-Math.exp(-raw/sc))*(forced?.6:1)));
   return{d,forced,land,gear,n,stash,cash,raw,adj:out-raw,out,cap};
@@ -1381,6 +1383,8 @@ function shopItems(){
   if(S.ch===1&&cwon(3)&&S.exp!==0)out.push({tab:'deals',id:'fair',n:'Run off with the fair',d:'Velma offers you the whole show. A branch with no road back. Offer '+short(offer(2)),cost:0,lab:'See offer'});
   if(S.ch===1&&S.exp>0)out.push({tab:'deals',id:'cannery',n:'Buy the old cannery',d:'Get out ahead of the twister and into The Works, at full price. Offer '+short(offer(3)),cost:0,lab:'See offer'});
   if(S.ch===2&&mwon(3))out.push({tab:'deals',id:'tent',n:'Step into the blacklight tent',d:'There is a flap at the back of Velma\'s tent. Mushrooms, in the dark. A branch with no road back. Offer '+short(offer(4)),cost:0,lab:'See offer'});
+  if(S.ch===2&&S.exp>0&&!S.seer)out.push({tab:'deals',id:'seer',n:"Velma's big fortune",d:'She knows the night of the raid. It costs half your cash.',cost:seerCost()});
+  if(S.ch===2&&S.exp>0)out.push({tab:'deals',id:'cannery',n:'Buy the old cannery',d:(S.seer?'Get out ahead of the raid':'Something is coming. Get out first')+' and into The Works, at full price. Offer '+short(offer(3)),cost:0,lab:'See offer'});
   if(S.ch===3&&wwon(5))out.push({tab:'deals',id:'route',n:'Take the route',d:'The rails end at a truck depot. Sell the cannery and run the roads: troopers, tolls and trucks. Offer '+short(offer(5)),cost:0,lab:'See offer'});
   if((S.ch===4||S.ch===5)&&S.won>=5)out.push({tab:'deals',id:'eye',n:'Take the chair',d:(S.ch===4?'A man with a van wants you out of the tent and in front of his screens, before sunrise.':'Somebody with a room full of screens wants you off the road before the raid.')+' Offer '+short(offer(6)),cost:0,lab:'See offer'});
   return out;
@@ -1403,6 +1407,7 @@ function buy(id){
   if(id==='sale'){openSale(1);return}
   if(id==='fair'){openSale(2);return}
   if(id==='cannery'){openSale(3);return}
+  if(id==='seer'){closeOv();paySeer();return}
   if(id==='tent'){openSale(4);return}
   if(id==='route'){openSale(5);return}
   if(id==='eye'){openSale(6);return}
@@ -1967,7 +1972,7 @@ function drawVelma(){
   if(!paused)teach('c_velma','That is Velma, by the fair tent. She runs the fair and she wants out. Tap her to hear her offer: sell it all and run off with the show.');
 }
 function openVelma(){
-  S.learn.velma=1;openOv('velma');
+  S.learn.velma=1;openOv('velma');$('velH').textContent='Velma has an offer';$('velGo').textContent='Show me the offer';$('velNo').textContent='Not yet, Velma';
   $('velP').innerHTML='"Sell it all, sugar. The fair needs a boss with a suitcase. <b>Six stands, a new town every year.</b> Tickets out the front, your bags out the back. And no twister ever caught a fair."';
   $('velT').innerHTML='Her offer today: <b>'+short(offer(2))+'</b>, including all cash on hand. It is a branch with no road back.'+(S.exp>0?' The twister hits in '+Math.ceil(S.exp/DAY*52)+' weeks. After that the fair is gone and the wind pays '+short(nice(offer(3)*.6))+'.':'');
 }
@@ -2071,7 +2076,8 @@ const TOWNS=[
 ];
 const town=()=>TOWNS[(S.town|0)%TOWNS.length];
 const tkMul=()=>{const cd=cds();return town().crowd*(cd.ferFx>0?2:1)*(cd.showFx>0?3:1)};
-const shfCost=()=>town().bags?Math.max(2*QF(),Math.ceil(bribeBase()*town().cost)):nice(snackCost()*1.5*town().cost);
+// a sheriff's price grows with what you hold: a tenth of the stash, more for the greedy ones
+const shfCost=()=>town().bags?Math.max(2*QF(),Math.ceil(bribeCost()*town().cost)):lift(nice(snackCost()*1.5*town().cost),.1*coon()*town().cost);
 let SHF=null,shfT=40,RIV=null,rivT=70,goatT=6,RBY=0;
 function moveTown(){
   S.town=((S.town|0)+1)%TOWNS.length;const tw=town();if(SHF)SHF.st=2;
@@ -2105,7 +2111,7 @@ function midTick(dt){
     else{if(!SHF.ex)SHF.ex=edgePt(60);const d=Math.hypot(SHF.ex.x-SHF.x,SHF.ex.y-SHF.y),sp=U*8*dt;SHF.dir=SHF.ex.x>SHF.x?1:-1;
       if(d<sp+2||SHF.x<-80||SHF.x>W+80||SHF.y<-80||SHF.y>H+80){SHF=null;shfT=R(40,70)}else{SHF.x+=(SHF.ex.x-SHF.x)/d*sp;SHF.y+=(SHF.ex.y-SHF.y)/d*sp}}
   }else if(!(cd.velFx>0)&&!(cd.ferFx>0)&&!(cd.showFx>0)&&NP()>0&&G.length){
-    shfT-=dt*(.6+.4*DF())*town().freq;
+    shfT-=dt*(.6+.4*DF())*town().freq*(1+raidNear());
     if(shfT<=0){const e=edgePt(40);SHF={x:e.x,y:e.y,tgt:RI(0,NP()-1),st:0,t:0,dir:1};sfx.creep();
       if(!teach('m_shf',town().sh+' is walking the midway. The stand he watches stops, and Paranoia climbs while he stands there. Tap him to slip him a bribe, or wait him out.','w'))toast(pick([town().sh+' is on the midway.','Boots on the sawdust. '+town().sh+' is here.',town().sh+' is "just looking around".']),'w')}
   }
@@ -2135,7 +2141,8 @@ const MACT=[
     const ex=Math.round(fr*Math.min(3,.5+.1*(fr/q-5))),add=S.val/S.nugs*ex,gain=add*S.mk*saleMul();
     cd.spin=50;S.val+=add;S.nugs+=ex;cd.sb=S.nugs;float(q0.x,q0.y-60*q0.k,'+'+cnt(ex)+' bags',PINK);burst(q0.x,q0.y-20*q0.k,PINK,40,220);tone(330,.5,'sawtooth',.06,300);
     if(!teach('m_spin','The Tilt-a-Whirl spun '+cnt(fr)+' bags and '+cnt(ex)+' more came off. The more you put on, the more come off: up to 3 new bags for every 1. Every bag rides once.'))toast(cnt(fr)+' bags went round. '+cnt(ex)+' more came off, dizzy. Worth '+short(gain)+'.')},
-  q=>{const cd=cds();if(cd.vel>0){toast('Velma is resting her eyes. '+Math.ceil(cd.vel)+' seconds.');return}
+  q=>{const cd=cds();if(S.exp>0&&!S.seer&&!S.learn.seer){openSeer();return}
+    if(cd.vel>0){toast('Velma is resting her eyes. '+Math.ceil(cd.vel)+' seconds.');return}
     cd.vel=80;cd.velFx=40;S.para=Math.max(0,S.para-40);const had=!!SHF;if(SHF)SHF.st=2;tone(880,.6,'sine',.08,-400);burst(q.x,q.y-30*q.k,'#8a5aa8',24,200);
     if(!teach('m_vel','Velma read the sheriff his cards. He has left town for 40 seconds to sort his life out, and your nerves settle.'))toast(had?'Velma turns over a card. '+town().sh+' goes pale and leaves.':'Velma turns over a card. The sheriff will not come for 40 seconds.')},
   q=>{if(!(S.f2>0)){toast('The second fair has not banked anything yet. It earns every time your stands pay out.');return}
@@ -2149,7 +2156,7 @@ function midLabel(i){
   const cd=cds();
   if(i===0)return cd.ferFx>0?['rush '+Math.ceil(cd.ferFx)+'s',0,RED]:cd.fer>0?[Math.ceil(cd.fer)+'s',0,INK]:['ride',1,RED];
   if(i===1)return cd.spin>0?[Math.ceil(cd.spin)+'s',0,INK]:['spin',S.nugs-Math.min(cd.sb|0,S.nugs)>=5*QF(),PINK];
-  if(i===2)return cd.velFx>0?['no sheriff '+Math.ceil(cd.velFx)+'s',0,'#5a3a7a']:cd.vel>0?[Math.ceil(cd.vel)+'s',0,INK]:['fortune',!!SHF,'#5a3a7a'];
+  if(i===2)return S.exp>0&&!S.seer&&!S.learn.seer?['psst!',1,RED]:cd.velFx>0?['no sheriff '+Math.ceil(cd.velFx)+'s',0,'#5a3a7a']:cd.vel>0?[Math.ceil(cd.vel)+'s',0,INK]:['fortune',!!SHF,'#5a3a7a'];
   if(i===3)return S.f2>0?[tiny(S.f2)+' banked',1,GREEN]:['on the road',0,INK];
   return cd.showFx>0?['showtime '+Math.ceil(cd.showFx)+'s',0,RED]:cd.show>0?[Math.ceil(cd.show)+'s',0,INK]:['show',1,RED];
 }
@@ -2434,6 +2441,7 @@ function peteArt(){
 function drawMidLocals(){
   for(const [tx,lx,ly,col] of TLAB)hand(c,tx,lx,ly,15,col,-.03);
   if(ROAD&&!LS){const k=PK()*.82,span=W+200*k,px=(T*7)%span-100*k;DEN.x=px;DEN.y=GY+3;DEN.k=k;DEN.lap=Math.floor(T*7/span);if(DEN.used!==DEN.lap&&!RM){const pr=(T*1.2)%1;c.strokeStyle=`rgba(232,180,40,${1-pr})`;c.lineWidth=3;c.beginPath();c.arc(px+8*k,GY-20*k,30*k+pr*10,0,TAU);c.stroke()}c.save();c.translate(px,GY+3);c.scale(k,k);peteArt();c.restore()}
+  if(LS)drawRaid();
   const k=G[0]?cl(G[0].s/135,.75,1.5):1;
   if(RIV){c.save();c.translate(RIV.x,RIV.y);c.scale(k,k);rivalArt();c.restore();
     if(!RIV.leave){const pr=RM?0:(T*1.4)%1;c.strokeStyle=`rgba(232,180,40,${1-pr})`;c.lineWidth=3;c.beginPath();c.arc(RIV.x,RIV.y-18*k,26*k+pr*10,0,TAU);c.stroke();hand(c,'TAP x'+RIV.hp,RIV.x,RIV.y-48*k,16,RED,-.06)}}
@@ -2497,6 +2505,56 @@ function drawStakes(){ // survey stakes at the corners of the dirt, with orange 
   for(const [px,py] of pts){c.fillStyle='#d9b27a';c.strokeStyle=INK;c.lineWidth=1.4;c.fillRect(px-2.5,py-16,5,18);c.strokeRect(px-2.5,py-16,5,18);c.fillStyle='#ff7a1a';c.fillRect(px-3.5,py-16,7,5)}
   if(ROAD){const k=PK(),px=W*.86,py=GY;c.save();c.translate(px,py);c.scale(k,k);ln([[-10,0],[-10,-30]],881,2,INK,.1);ln([[10,0],[10,-30]],882,2,INK,.1);blk([[-26,-30],[-26,-58],[26,-58],[26,-30]],'#f4f4f0',883,.4,1.5);lbl('FUTURE HOME OF',0,-51,6,INK);lbl('HOLLOWCLOUD',0,-43,8.5,BLUE);lbl('data center',0,-35,6,INK);c.restore()}
   if(S.exp>0)hand(c,'land taken in '+Math.ceil(S.exp/DAY*52)+' wk',(FB.x0+FB.x1)/2,FB.y1+m+12,16,'#d2561a',-.02);
+}
+/* the fair's killer event: six sheriffs, one night. Nobody official tells you. The midway whispers, and Velma knows the date, for a price.
+   Leave for the old cannery first, or step behind the flap, or be raided out to The Works with what Pete can hide */
+const raidNear=()=>S.ch===2&&!S.vis&&S.exp!=null?1-S.exp/EXPT:0,raidWk=()=>Math.ceil(S.exp/DAY*52);
+const seerCost=()=>nice(Math.max(5e10,S.cash*.5));
+function raidTick(dt){
+  if(S.exp==null){S.exp=EXPT;$('winT').textContent='PSST.';$('winP').textContent='Popcorn Pete, not moving his lips: "Six sheriffs had breakfast together, boss. They are coming for the whole fair."';$('winN').textContent='Nobody on the midway knows when. Velma does. Tap her tent.';openOv('win');sfx.creep();return}
+  if(S.exp>0){const w0=raidWk();S.exp=Math.max(0,S.exp-dt);const w1=raidWk(),near=1-S.exp/EXPT;
+    if(near>.5)S.para=Math.min(100,S.para+dt*.5*near);
+    if(w1!==w0&&[91,78,65,52,39,26,13,8,4,2].includes(w1))toast(fresh1('raid')+' '+(S.seer?w1+' weeks until the raid. Leave from the Shed first for a better price.':'Velma knows when. She charges: Shed, Deals.'),'w',[52,26,13,4].includes(w1)?1:0);
+    if(S.exp===0){toast('Six sheriffs, all at once. Grab what you can.','w',1);openSale(3)}}
+  else if(!paused)openSale(3);
+}
+// a fortune that costs a fortune: Velma sells you the date
+let seerAt=0; // the card can open right under the finger that tapped the tent: ignore a Pay that lands in the same instant
+function openSeer(){
+  seerAt=performance.now();S.learn.seer=1;const cst=seerCost();openOv('velma');$('velH').textContent='Velma saw it coming';
+  $('velP').innerHTML='"I see boots, sugar. Six pairs, one night. <b>I know which night.</b>"';
+  $('velT').innerHTML='A fortune costs a fortune: <b>'+short(cst)+'</b>.'+(S.cash<cst?' You are short. It keeps, in the Shed under Deals.':'');
+  $('velGo').textContent='Pay '+short(cst);$('velNo').textContent='Not now';
+}
+function paySeer(){
+  const cst=seerCost();if(S.seer||!(S.exp>0))return;
+  if(S.cash<cst){toast('Velma wants '+short(cst)+' for the date. You do not have it. She will wait: Shed, Deals.','w');sfx.bad();return}
+  S.cash-=cst;S.seer=1;S.learn.seer=1;sfx.buy();tone(880,.6,'sine',.08,-400);saveT=0;
+  $('winT').textContent='The card says';$('winP').innerHTML='"Six sheriffs, one night, <b>'+raidWk()+' weeks</b> from now. They take every ride, and everybody on them."';
+  $('winN').textContent='"There is an old cannery with a basement, sugar." Shed, Deals. Leave before the raid for full price.';openOv('win');hud(true);
+}
+// the six cruisers gather on the rise behind the sidewall, one more every few months, lights going
+function cruiserArt(i,on){
+  const sd=2330+i*7;
+  ell(-6.5,0,3,3,'#1c1c1c',1);ell(7,0,3,3,'#1c1c1c',1);
+  blk([[-12,-1],[-12.5,-6],[-6.5,-7],[-4,-12],[5,-12],[8,-7],[12.5,-6],[12,-1]],'#f4eedc',sd,.25,1.1);
+  blk([[-12.3,-4.4],[12.3,-4.4],[12,-1],[-12,-1]],'#2a2a26',sd+1,.15,.8);
+  blk([[-3,-11],[4.4,-11],[6.6,-7.4],[-5,-7.4]],'#9fc4d0',sd+2,.1,.7);
+  c.fillStyle=GOLD;star(0,-5.6,1.7);
+  c.fillStyle=on?RED:'#7a2a22';c.fillRect(-2.6,-14.4,2.6,2.6);c.fillStyle=on?'#2a3a8a':'#3f7ae0';c.fillRect(0,-14.4,2.6,2.6);c.strokeStyle=INK;c.lineWidth=.6;c.strokeRect(-2.6,-14.4,5.2,2.6);
+  if(!RM){c.save();c.globalAlpha=.3;c.fillStyle=on?RED:'#3f7ae0';c.beginPath();c.arc(on?-1.3:1.3,-13.2,6,0,TAU);c.fill();c.restore()}
+}
+function drawRaid(){
+  const nr=raidNear();if(nr<=0||S.exp===0)return;
+  const n=Math.min(6,Math.floor(nr*7.2));
+  if(LS){ // phone on its side: no sidewall to hide behind, so they park in the open ground left of the stands, two by two
+    const k=1.5,bx=Math.max(10,SAFE.l)+34,by=H-Math.max(8,SAFE.b)-6;
+    for(let i=0;i<n;i++){const on=RM?i%2:Math.floor(T*4+i)%2;c.save();c.translate(bx+(i%2)*62,by-Math.floor(i/2)*40);c.scale(k,k);cruiserArt(i,on);c.restore()}
+    if(S.seer)hand(c,'RAID '+raidWk()+' wk',bx+31,by-Math.ceil(Math.max(1,n)/2)*40-(n?8:-20),17,RED,-.03);
+    return}
+  const wt=FT+FH*.42,k=cl(FH/58,.55,1.5),gap=Math.min(31*k,FW*.6/6);
+  for(let i=0;i<n;i++){const px=FX+FW-16*k-i*gap,on=RM?i%2:Math.floor(T*4+i)%2;c.save();c.translate(px,wt-2);c.scale(k,k);cruiserArt(i,on);c.restore()}
+  if(S.seer)hand(c,'RAID '+raidWk()+' wk',FX+FW-Math.max(62,n*gap/2+8*k),wt-21*k,SIDE?15:18,RED,-.03);
 }
 /* ---------- chapter 3: the works. An old cannery, a night shift of raccoons, and a twister-shaped hole where the county was ---------- */
 const ROOMS=['Oven One','The Rack Room','Slow Cure','Hot Box','The Vault','Number Six'];
@@ -2601,7 +2659,7 @@ function worksTap(px,py){
     if(r<.4){S.mk=Math.min(9,S.mk+2.5);toast('Dennis taps his nose: "Town is dry." The price goes up.')}
     else if(r<.7){const st=STR[S.sel],gn=Math.max(3*QF(),Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn/QF()*st.m;float(DEN.x,DEN.y-50*DEN.k,'+'+cnt(gn)+' jars',GREEN);toast('Dennis found '+cnt(gn)+' jars on his trailer. He says they are yours. They are now.')}
     else{S.para=Math.max(0,S.para-25);toast('Dennis says the auditor is stuck behind his tractor. Your shoulders drop.')}
-    teach('w_den','That was Dennis. His tractor outlived the twister and he hauls your bales now. Tap him each time he drives through.');
+    teach('w_den','That was Dennis. '+(viaFair()?'He followed you from the county':'His tractor outlived the twister')+' and he hauls your bales now. Tap him each time he drives through.');
     return true}
   {const v=volAt();if(Math.hypot(px-v.x,py-(v.y-28*v.k))<Math.max(30,30*v.k)&&!(RAT&&!RAT.leave&&Math.hypot(px-RAT.x,py-RAT.y)<40)){sample();hud(true);return true}}
   if(RAT&&!RAT.leave&&Math.hypot(px-RAT.x,py-(RAT.y-6))<Math.max(40,U*3.4)){
@@ -4226,7 +4284,7 @@ function velmaFig(){
 function update(dt){
   const n=NP(),night=S.ch===4?.35:nightAmt(),nk=S.ch&&S.keep==='lamp'?0:night;
   rentTick(dt);
-  if(S.vis){}else if(!S.ch&&S.won>=6||S.ch===1&&S.won>=5&&WORKS_READY)expTick(dt);else if((S.ch===4||S.ch===5)&&S.won>=5)dawnTick(dt);
+  if(S.vis){}else if(!S.ch&&S.won>=6||S.ch===1&&S.won>=5&&WORKS_READY)expTick(dt);else if(S.ch===2&&S.won>=5)raidTick(dt);else if((S.ch===4||S.ch===5)&&S.won>=5)dawnTick(dt);
   S.t+=dt*24/DAY;if(S.t>=24){S.t-=24;S.day++;if(S.ch===2)moveTown();else toast(S.ch===6?'Year '+S.day+'. The tapes from last year have been wiped. They were all of Sam.':S.ch===5?'Year '+S.day+'. Every odometer in the yard rolled over at once. Nobody saw.':S.ch===4?'Night '+S.day+'. It is 3 A.M. It was 3 A.M. last night as well.':S.ch===3?'Year '+S.day+'. The night shift does not know what a year is. They clock in anyway.':'Year '+S.day+'. Another lap round the sun. The rooster has given up.')}
   if(night>.6&&Math.random()<dt*.01)sfx.creep();
   mkT-=dt;if(mkT<=0){mkT=1;S.mk=cl(S.mk+R(-.45,.45)+(4.5-S.mk)*.04,1.5,9);hist.push(S.mk);if(hist.length>40)hist.shift()}
@@ -4320,6 +4378,7 @@ MSG.space=["The moon sent a postcard: 'wish you were here'.","Saturn wants its r
 MSG.winter=["Winter. The bugs wear little scarves.","Snow would be pretty if it wasn't snow.","The plants want a blanket. And cocoa.","Cold enough to see your breath spell 'help'.","The scarecrow asked for gloves. It has no hands."];
 MSG.county=["Your old farm is still an empty field with stakes in it. No data center. There was never going to be.","Dot says the corn is watching. You do not grow corn.","The road goes to town. Nobody has checked.","A tractor called Dennis is blocking nothing in particular.","The crop duster has never once landed. Think about that.","Earl has named every plant. They are all called Earl.","The county map has a coffee ring on it. So does the county.","Somebody moved the FOR SALE signs closer together.","The water tower has an eye painted on it. Nobody painted it.","Bim saw a scarecrow. It was a coat rack. In a field. Why.","The pilot waved. With a clipboard.","Lyle told the van your middle name.","Odette found the edge of the map. She says it is nice there.","Mabel lost an argument with a seedling.","Your old farm sent a postcard. Gary signed it for the bugs.","The grain elevator hums your bassline at night.","A cloud has been following Dot around. She likes it.","The suitcase is lighter. The suitcase is also watching.","Six farms, one road, and the road has opinions."];
 MSG.works=["Bandit washed a whole bale. It is drying again. He is washing it again.","The conveyor only goes one way. Mama has opinions about that.","Somebody labelled a jar 'jar'. It is the most honest thing in the building.","The night shift clocked in at dusk. There is no clock. They made one out of lids.","Sock is in the vent again. The vent is purring.","The auditor asked what the smell was. Everyone said 'pickles' at the same time.","A raccoon has unionised. It is a union of one. Its demand is grapes.","The old cannery whistle went off by itself. Shift change, for nobody.","Nibs is doing quality control with her whole face.","The twister left a cow on the roof. She seems fine. She is staying.","Dennis delivered the bales and one sentence. The sentence was 'bales'.","Lids has four hundred lids and no jars. He says it is about the collecting.","The drum is still warm from 1962.","Pickett's Pickles got a five-star review. Nobody has ever bought a pickle.","The forklift beeps when it reverses. It is always reversing.","Mittens found the county seat in a bin. Just the seat."];
+MSG.raid=["Pete, not moving his lips: 'Six sheriffs had breakfast together.'","Chalked on the back of the Duck Pond: SIX STARS, ONE NIGHT.","The 3 A.M. station read out a list of licence plates. Yours was on it.","Teeth has packed a bag. Teeth has never owned a bag.","The goldfish spelled RUN. Probably a coincidence.","Somebody sprayed THEY KNOW on the Ferris wheel. From the top.","Sheriff Dolly bought six pairs of handcuffs and a cake.","Duke told a deputy everything. The deputy already knew.","The carnies are sleeping with their boots on.","A note inside your funnel cake: NOT TONIGHT. BUT SOON.","Marge is teaching the goldfish to swallow evidence.","Big Sal sent flowers. The card says 'sorry for your loss, soon'.","Spud drew a map of the exits. There is one exit.","Six sheriffs were seen sharing one map. The map was of you."];
 MSG.velma=["Velma, from her tent: 'Sell it all, sugar. Dirt never loved anybody back.'","Velma says a fair is a farm that got up and walked.","Velma: 'Six stands, a new town every year, and nobody ever taxed a goldfish.'","Velma dealt you a card. It says RUN OFF WITH THE FAIR in gold.","Velma: 'Tickets out the front, bags out the back. I did not say that.'","Velma is packing a trunk very slowly, where you can see.","Velma: 'No twister ever caught a fair. We are gone by Tuesday, every Tuesday.'","Velma left the keys to the Ferris wheel on your fence post. Then took them back. Then winked."];
 MSG.midway=["Spud won a goldfish at his own stand. He is not allowed to play.","The duck pond has more ducks than yesterday. Nobody bought ducks.","Velma says it will rain. It is raining. She charged for that.","A kid threw a ring on a bottle. The whole midway went quiet.","Roxy has eaten a funnel cake the size of a hubcap. Twice.","The Strongman bell rang by itself at three in the morning.","Big Sal's show is two towns over. You can hear his calliope from here.","The haunted house is haunted now. Nobody is charging extra.","The corn dogs are watching you. That is just how corn dogs look.","Marge has a waiting list of people she wants to fight.","Someone left a giant teddy bear by the gate. It is not a teddy bear.","Lou says the Tilt-a-Whirl talks to her at the top.","The sawdust smells like money and popcorn and something else.","Duke told a deputy the bags are pillows. The deputy wants a pillow.","Popcorn Pete has never once sold popcorn.","The town band played your bassline. Badly. On purpose.","Your old farm sent a postcard. The county misses you. The goat does not.","The road is long and every town has the same sheriff hat."];
 MSG.tent=["Your teeth are glowing. So are everybody else's. Nobody is smiling.","There is lint on everything. Under these tubes the lint is stars.","Wick says the mushrooms are listening. The mushrooms have not denied it.","Something outside the lamp just blinked. One eye at a time.","The goat walked through. In this light it wears its skeleton on the outside.","A stain on the canvas glows in the shape of the county. You miss the county.","It is 3 A.M. It was 3 A.M. an hour ago.","Velma, through the canvas: 'Do not look straight at the tubes, sugar.'","Your white shirt is the brightest thing in here. You are not wearing a white shirt.","Luma has painted a door on the tent wall. Pip will not go near it.","Somebody dropped a tonic water. It is the best lamp in the tent.","Opal's shadow left early. Opal is still here."];
@@ -4329,7 +4388,7 @@ MSG.eye=["Sam named the plant. The plant is called Gary.","Juniper has 40 follow
 const said={};function fresh1(k){const all=MSG[k];let left=all.filter(m=>!said[m]);if(!left.length){for(const m of all)delete said[m];left=all}const m=pick(left);said[m]=1;return m}
 function weird(night){
   if(night>.6&&Math.random()<.3&&S.scare<=0){for(let i=0;i<8;i++)spawnBug();toast('THE SWARM IS HERE. Squish fast.','w');sfx.creep();return}
-  if(S.para>50)toast(fresh1('worry'),'w');else if(S.haze>45)toast(fresh1('haze'),'h');else if(won(5)&&Math.random()<.35)toast(fresh1('space'));else if(S.ch===1&&cwon(3)&&S.exp!==0&&Math.random()<.22)toast(fresh1('velma'));else if(S.ch&&Math.random()<.6)toast(fresh1(['','county','midway','works','tent','route','eye'][S.ch]));else if(night>.5)toast(fresh1(Math.random()<.5?'winter':'worry'));else toast(fresh1('calm'));
+  if(S.para>50)toast(fresh1('worry'),'w');else if(S.haze>45)toast(fresh1('haze'),'h');else if(won(5)&&Math.random()<.35)toast(fresh1('space'));else if(S.ch===1&&cwon(3)&&S.exp!==0&&Math.random()<.22)toast(fresh1('velma'));else if(S.ch===2&&S.exp>0&&Math.random()<.35)toast(fresh1('raid'),'w');else if(S.ch&&Math.random()<.6)toast(fresh1(['','county','midway','works','tent','route','eye'][S.ch]));else if(night>.5)toast(fresh1(Math.random()<.5?'winter':'worry'));else toast(fresh1('calm'));
 }
 function raid(){
   paused=true;S.para=0;duck(.15);const r=$('raid');r.classList.add('on','flash');$('raidT').textContent='KNOCK KNOCK KNOCK';$('raidP').textContent=S.ch===6?'Someone is pounding on the door of the room with the screens. Your cuts are right there.':S.ch===5?'Someone is pounding on the depot door. Your drops are right there.':S.ch===4?'Someone is pounding on the tent pole. Your caps are right there.':S.ch===3?'Someone is pounding on the loading dock. Your jars are right there.':S.ch===2?'Someone is pounding on the trailer door. Your bags are right there.':S.ch?'Someone is pounding on the barn door. Your crates are right there.':'Someone is pounding on the door. Your stash is right there.';$('raidOk').style.display='none';
@@ -4846,7 +4905,7 @@ function wallMidway(){
   for(let i=2;i<n;i+=4){const kx=x0+i*pw+pw*.5,ky=wt+(y1-wt)*.62;c.fillStyle=INK;c.beginPath();c.ellipse(kx,ky,6,3.4,-.2,0,TAU);c.fill();peep(kx,ky,i,1.6)}
   // guy ropes and pegs
   for(let i=0;i<n;i+=3){const px=x0+i*pw;c.fillStyle='#8a5a34';c.fillRect(px-1.5,y1-7,3,8);c.strokeStyle=INK;c.lineWidth=1;c.strokeRect(px-1.5,y1-7,3,8)}
-  midBulbs(0);
+  midBulbs(0);if(!LS)drawRaid();
 }
 // the string of bulbs along the valance. By day they are just glass; at night they are the only light for miles
 function midBulbs(night){
@@ -5146,7 +5205,7 @@ function hud(force){
   $('lCash').textContent=BETA?'Beta cash':wl('Cash');document.body.classList.toggle('beta',BETA);$('lNugs').textContent=(bk>1?wl('Stash')+' +'+Math.round((bk-1)*100)+'%':S.nugs?(next-S.nugs)+' to bonus':wl('Stash'));
   $('lHaze').textContent=wl('Haze');$('lPara').textContent=wl('Paranoia');
   $('hz').querySelector('i').style.width=S.haze+'%';$('pa').querySelector('i').style.width=S.para+'%';
-  const gl=goalAt(S.won);$('lGoal').textContent=(S.ch===4||S.ch===5)&&S.exp>0&&S.won>=5?(S.ch===4?'Sunrise in ':'Raid in ')+Math.ceil(S.exp/DAY*52)+' wk':S.ch<2&&S.exp>0?(S.ch?'Twister in ':'Sell in the Shed: ')+Math.ceil(S.exp/DAY*52)+' wk'+(S.ch?': sell up':' left'):gl?(LS?(W<900?'':'Goal ')+short(gl.c):W<600&&(gl.s+short(gl.c)).length>28?((gl.s.replace(/^(the|a) /,'')+short(gl.c)).length>27?'Goal: '+short(gl.c):'Goal: '+gl.s.replace(/^(the|a) /,'')+' '+short(gl.c)):'Goal: '+gl.s+' '+short(gl.c)):'Season '+(S.season+1)+': plant the moon';$('gl').querySelector('i').style.width=(gl?cl(S.cash/gl.c*100,0,100):100)+'%';
+  const gl=goalAt(S.won);$('lGoal').textContent=S.ch===2&&S.exp>0&&S.seer?(LS?'Raid '+raidWk()+' wk':'Raid in '+raidWk()+' wk: sell up'):(S.ch===4||S.ch===5)&&S.exp>0&&S.won>=5?(S.ch===4?'Sunrise in ':'Raid in ')+Math.ceil(S.exp/DAY*52)+' wk':S.ch<2&&S.exp>0?(S.ch?'Twister in ':'Sell in the Shed: ')+Math.ceil(S.exp/DAY*52)+' wk'+(S.ch?': sell up':' left'):gl?(LS?(W<900?'':'Goal ')+short(gl.c):W<600&&(gl.s+short(gl.c)).length>28?((gl.s.replace(/^(the|a) /,'')+short(gl.c)).length>27?'Goal: '+short(gl.c):'Goal: '+gl.s.replace(/^(the|a) /,'')+' '+short(gl.c)):'Goal: '+gl.s+' '+short(gl.c)):'Season '+(S.season+1)+': plant the moon';$('gl').querySelector('i').style.width=(gl?cl(S.cash/gl.c*100,0,100):100)+'%';
   $('onNugs').textContent=S.ch===6?(S.haze>2?'on '+(S.haze/13).toFixed(1)+' puffs':'try the vape'):S.ch===5?(S.haze>2?'on '+(S.haze/26).toFixed(1)+' burritos':'try road food'):S.ch===4?(S.haze>2?'on '+(S.haze/22).toFixed(1)+' cups':'try the tea'):S.ch===3?(S.haze>2?'on '+(S.haze/20).toFixed(1)+' bags':'try the Volcano'):S.ch===2?(S.haze>2?'on '+(S.haze/30).toFixed(1)+' brownies':'try a brownie'):S.ch?(S.gum.length?'kicks in '+Math.max(1,Math.ceil(S.gum[0]))+'s':S.haze>2?'on '+(S.haze/34).toFixed(1)+' gummies':'try a gummy'):S.haze>2?'on '+(S.haze/25).toFixed(1)+' nugs':'try a nug';
   const st=STR[S.sel];$('seedName').textContent=st.n+' '+tiny(st.cost);
   const tr=hist.length>5?S.mk-hist[hist.length-6]:0;
@@ -5385,7 +5444,7 @@ const HOW6=['The rails ended at a truck depot. Six roads, and somebody on every 
 const HOW7=['One chair, six screens, six kids with a first plant each. You do not farm any more. You watch.','"somebody watched me, too." &nbsp;Unc.',
   '<li>Kids <b>plant and grow</b> by themselves. Each planting is paid from your cash.</li><li><b>Tap a screen</b> to watch it: whatever you watch grows <b>twice as fast</b>.</li><li>A watched kid gets <b>nervous</b>. When the red gauge fills, the kid runs off. Tap the screen again to <b>look away</b>.</li><li>Tap a screen to <b>tune out the snow</b>, to sort out its kid, and to bring in your <b>cut</b>.</li><li>A <b>drone</b> blanks a screen: tap it and pay. <b>Mrs. Pruitt</b> spooks the kids: tap her four times.</li><li><b>Sample</b> is a vape: small, quick, and it stacks.</li>',
   'The <b>top bar</b> shows cash, cuts, the week, Haze, Paranoia and your goal. Messages get sprayed along the street. Tap one to wipe it off.'];
-function howFill(){$('howT').textContent=['Hazy Acres','The County','The Midway','The Works','The Blacklight Tent','The Route','The Eye'][S.ch];['howA','howS','howL','howF'].forEach((id,i)=>$(id).innerHTML=[HOW0,HOW2,HOW3,HOW4,HOW5,HOW6,HOW7][S.ch][i])}
+function howFill(){$('howT').textContent=['Hazy Acres','The County','The Midway','The Works','The Blacklight Tent','The Route','The Eye'][S.ch];['howA','howS','howL','howF'].forEach((id,i)=>$(id).innerHTML=[HOW0,HOW2,HOW3,HOW4,HOW5,HOW6,HOW7][S.ch][i].replace(viaFair()?'The twister took the fields.':'\x00','The sheriffs took the fair.'))}
 /* the story: who you are in each chapter, what you are taking over, who is in the way, and how far along you are.
    It is told four ways: a card on arrival (and in the pause menu), a line on every purchase, a sign in the scene, and a remark from the locals */
 const STORY=[
@@ -5427,6 +5486,7 @@ const STORY=[
   react:['Sam looked at the van, then looked away, fast. You remember doing that.','The scarecrow gave you a thumbs up. It has no thumbs.','The pilot dipped a wing at the chair. Not at you. At the chair.','You said "testing" into the mic. Six kids looked up.','Sam waved at the moon. You nearly waved back.','Somewhere a kid is reading a note and deciding to trust it.']}
 ];
 let winRole='',winSay='';
+const viaFair=()=>S.ch===3&&(LIVE().old||[]).some(o=>o.ch===2);
 const roleAt=k=>{const r=STORY[S.ch].roles;return r[Math.min(k,r.length-1)]};
 function storyTally(k){const st=STORY[S.ch],n=GOALS.length;return st.tl?st.tl(k):k>=n?st.full:k?k+' of '+n+' '+st.unit+' yours.':st.none}
 // the line at the top of a purchase card: your new standing, and what the thing means for your hold on the place
@@ -5438,7 +5498,7 @@ function storyWin(k){
 function storyFill(){
   const st=STORY[S.ch],k=S.won,n=GOALS.length,a=n>6&&k>=6?n-5:0,b=n>6&&k<6?6:n;
   $('stC').textContent=st.c;$('stT').textContent=st.t;$('stR').textContent='You are '+roleAt(k)+'.';
-  $('stP').innerHTML=st.p.map(x=>'<p>'+x+'</p>').join('');
+  $('stP').innerHTML=st.p.map((x,i)=>'<p>'+(!i&&viaFair()?'The sheriffs took the fair. You took the old cannery.':x)+'</p>').join('');
   $('stL').innerHTML=GOALS.slice(a,b).map((g,j)=>{const i=a+j;return'<li class="'+(i<k?'got':i===k?'nxt':'')+'">'+(i<k?'✓ ':'')+g.s+(i===k?' '+tiny(g.c):'')+'</li>'}).join('');
   $('stN').textContent=storyTally(k);$('stOk').textContent=started?BACK():'Got it';
 }
@@ -5478,7 +5538,11 @@ function renderSale(){
   }else if(saleTo===4){
     $('saleH').textContent='Step into the blacklight tent';
     $('saleP').innerHTML='Behind the flap: no daylight. Six trays, one purple lamp, and mushrooms that glow under it. Velma takes the fair in trade.';
-    $('saleUp').textContent='Once the flap closes behind you there is no road back.';
+    $('saleUp').textContent='Once the flap closes behind you there is no road back.'+(S.exp>0?' No sheriff has ever found the flap.':'');
+  }else if(saleTo===3&&S.ch===2){
+    $('saleH').textContent=forced?'The raid':'Buy the old cannery';
+    $('saleP').innerHTML=forced?'Six sheriffs, one night. They take every ride. Popcorn Pete drives you out under the popcorn, to an old cannery with a basement.':'An old cannery, two valleys from any sheriff, and it has a basement. No stands: you buy the crop in, dry it and jar it.';
+    $('saleUp').textContent=forced?'Velma left an hour ago. She saw it coming. There is no Not yet.':'Leave now for full price. Get raided and you leave with what Pete can hide: '+short(nice(B.out*.6))+'. '+(S.seer?'They come in '+wk+' weeks.':'Only Velma knows when.');
   }else if(saleTo===3){
     $('saleH').textContent=forced?'The twister hits':'Buy the old cannery';
     $('saleP').innerHTML=forced?'The twister flattens the county. The cannery is still standing, so it is yours. '+more:'The old cannery is for sale, and it has a basement. No fields: you buy the crop in, dry it and jar it. '+more;
@@ -5502,7 +5566,7 @@ function renderSale(){
   $('keepD').textContent=KP()[keepSel].d;
   $('saleGo').textContent=saleArm?'Sure? There is no way back':saleTo===6?(S.exp===0?'Get in the van':'Sell and take the chair'):saleTo===5?'Sell and take the road':saleTo===4?'Step through the flap':saleTo===3?(S.exp===0?'Move into the cannery':'Sell and buy the cannery'):saleTo===2?'Run off with the fair':'Sell and move to the county';
 }
-function openSale(to){saleTo=S.ch===1&&S.exp===0?3:to||1;saleArm=0;openOv('sale');renderSale()}
+function openSale(to){saleTo=(S.ch===1||S.ch===2)&&S.exp===0?3:to||1;saleArm=0;openOv('sale');renderSale()}
 function doSale(){
   const o=offer(),keep=keepSel,ch=saleTo,KS=KP();
   const old=(S.old||[]).filter(x=>x.ch!==S.ch).concat([{ch:S.ch,p:o,won:S.won,keep:S.keep||'',own:0,pot:0}]);
@@ -5681,7 +5745,7 @@ $('pStory').addEventListener('click',()=>openOv('story'));
 $('siloUp').addEventListener('click',()=>{siloUp();renderSilo()});
 $('siloDown').addEventListener('click',()=>{siloDown();renderSilo()});
 $('siloBack').addEventListener('click',closeOv);
-$('velGo').addEventListener('click',()=>openSale(2));$('velNo').addEventListener('click',()=>{closeOv();toast(pick(['Velma shrugs. "The offer keeps, sugar. The weather does not."','Velma goes back to her cards. One of them is you.','"Suit yourself," says Velma. "I am here till the fair is not."']))});
+$('velGo').addEventListener('click',()=>{if(S.ch===2){if(performance.now()-seerAt<500)return;closeOv();paySeer()}else openSale(2)});$('velNo').addEventListener('click',()=>{if(S.ch===2&&performance.now()-seerAt<500)return;closeOv();if(S.ch===2){toast('Velma shrugs. "The date keeps, sugar. It is in the Shed, under Deals."');return}toast(pick(['Velma shrugs. "The offer keeps, sugar. The weather does not."','Velma goes back to her cards. One of them is you.','"Suit yourself," says Velma. "I am here till the fair is not."']))});
 $('stopB').addEventListener('click',()=>stopDo('b'));$('stopD').addEventListener('click',()=>stopDo('d'));$('stopR').addEventListener('click',()=>stopDo('r'));
 /* beta mode */
 let betaCh=0;
