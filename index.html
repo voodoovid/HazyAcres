@@ -359,7 +359,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v67';
+const VER='v68';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -1378,7 +1378,7 @@ function shopItems(){
   if(S.ch===1&&!cwon(4))out.push({tab:'deals',id:'pilot',n:'Tip the pilot',d:S.sky>0?'Paid. The sky is empty for now':'An envelope of cash. The crop duster stays away for a year',cost:pilotCost(),max:S.sky>0,lab:'Paid'});
   const gl=goalAt(S.won);
   out.unshift({tab:'deals',id:'goal',n:gl.n,d:gl.d,cost:gl.c});
-  {const o=(S.old||[]).find(o=>!o.own);if(o)out.push({tab:'deals',id:'back',n:'Buy back '+OLDN[o.ch],d:OLDX[o.ch]+' times what it sold for. It pays you rent, and you can visit.',cost:oldPrice(o)})}
+  {const o=(S.old||[]).find(o=>!o.own);if(o)out.push({tab:'deals',id:'back',n:'Buy back '+OLDN[o.ch],d:'Your old place, at today\'s prices. It pays you rent, and you can visit.',cost:oldPrice(o)})}
   if(!k&&S.won>=5)out.push({tab:'deals',id:'sale',n:'Sell the farm',d:'Move to the county: new land and a different game. Today\'s offer is '+short(offer(1)),cost:0,lab:'See offer'});
   if(S.ch===1&&cwon(3)&&S.exp!==0)out.push({tab:'deals',id:'fair',n:'Run off with the fair',d:'Velma offers you the whole show. A branch with no road back. Offer '+short(offer(2)),cost:0,lab:'See offer'});
   if(S.ch===1&&S.exp>0)out.push({tab:'deals',id:'cannery',n:'Buy the old cannery',d:'Get out ahead of the twister and into The Works, at full price. Offer '+short(offer(3)),cost:0,lab:'See offer'});
@@ -5586,11 +5586,13 @@ function doSale(){
 /* going back: every place you sold can be bought back, at a multiple of what it sold for (3 times for the patch, more for later places).
    A place you own again pays a trickle of rent into the mailbox by the sign. Tap the mailbox to visit: the old place, running itself, and the rent to collect.
    While you visit, S is a stand-in for the old place and HOME holds the real game. Only LIVE() is ever saved */
-const OLDN=['Hazy Acres','Plenty','The Show',"Pickett's Pickles",'The Night Show','Route 9 Depot'],OLDX=[3,5,8,8,12,12],
+const OLDN=['Hazy Acres','Plenty','The Show',"Pickett's Pickles",'The Night Show','Route 9 Depot'],
   OLDWHO=['Gary runs it now. He is still never there.','The goat is mayor now. Nobody has complained.','Spud is Ringmaster now. The hat is too big.','Bandit runs both shifts. Both are the night shift.','Wick keeps the lamp on. It is still 3 A.M.','Lou drives all six roads now. At once, somehow.'];
 let HOME=null,SG=null,MAILR=null,tripN=0,patchT=0,tripK='';
 const LIVE=()=>HOME||S,olds=()=>LIVE().old||[];
-const oldPrice=o=>nice(o.p*OLDX[o.ch]),oldRent=o=>oldPrice(o)*.01/60,oldCap=o=>oldPrice(o)*.2; // 1% of the price a minute, and the mailbox holds twenty minutes of it
+// a buy-back is priced against the level you are in now: twice this level's first big goal for the oldest place, twice the second for the next, and so on.
+// So it is always a real purchase, and the rent (a share of the price) keeps pace when you move on
+const oldPrice=o=>{const g=[GOALS1,GOALS2,GOALS3,GOALS4,GOALS5,GOALS6,GOALS7][LIVE().ch],j=Math.max(0,olds().indexOf(o));return nice(2*g[Math.min(j,4)].c)},oldRent=o=>oldPrice(o)*.01/60,oldCap=o=>oldPrice(o)*.2; // 1% of the price a minute, and the mailbox holds twenty minutes of it
 const potAll=()=>olds().reduce((a,o)=>a+(o.own?o.pot||0:0),0),capAll=()=>olds().reduce((a,o)=>a+(o.own?oldCap(o):0),0);
 // the places on the road to chapter ch, for saves and beta jumps that have no record. The price is the most that sale could have paid
 function oldPath(ch){const path={1:[0],2:[0,1],3:[0,1],4:[0,1,2],5:[0,1,3],6:[0,1,3,5]}[ch]||[];
@@ -5598,7 +5600,7 @@ function oldPath(ch){const path={1:[0],2:[0,1],3:[0,1],4:[0,1,2],5:[0,1,3],6:[0,
 function buyBack(){
   const o=(S.old||[]).find(o=>!o.own);if(!o||HOME)return;const cst=oldPrice(o);if(S.cash<cst)return;
   S.cash-=cst;o.own=1;o.pot=0;sfx.buy();winRole='';winSay='';
-  $('winT').textContent=OLDN[o.ch]+' is yours again';$('winP').textContent='You paid '+short(cst)+', '+OLDX[o.ch]+' times what it sold for. '+OLDWHO[o.ch];
+  $('winT').textContent=OLDN[o.ch]+' is yours again';$('winP').textContent='You paid '+short(cst)+'. '+OLDWHO[o.ch];
   $('winN').textContent='Rent lands in the mailbox by the sign. Tap the mailbox to visit and collect.';
   openOv('win');[392,494,587,784].forEach((f,i)=>tone(f,.3,'triangle',.11,0,i*.13));saveT=0;hud(true);
 }
