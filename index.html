@@ -359,7 +359,7 @@ body.uv #vig{mix-blend-mode:screen;background:radial-gradient(ellipse at center,
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='v66';
+const VER='v67';
 // VER is the build (PR number) the self-update check compares; players see build/10 (build 27 = 2.7)
 const SHOW=(+VER.slice(1)/10).toFixed(1);
 const fc=$('field'),fx=$('fx'),c=fc.getContext('2d'),x=fx.getContext('2d');
@@ -458,8 +458,8 @@ const STR3=[
 const GOALS3=[
   {n:'Buy the Ferris wheel',s:'the Ferris wheel',c:1e9,d:'Tap it for a ride to the top: double tickets for 20 seconds, and no sheriff.',t:'Top of the world',
    w:'The Ferris wheel is yours. From the top car you can see the whole town, the sheriff\'s office and the road out. Tap the wheel for a ride: for 20 seconds every stand pulls double tickets, and the sheriff cannot sneak up on you. New loads in the Shed.',nx:'The Tilt-a-Whirl is making a noise. It sounds like a price.'},
-  {n:'Buy the Tilt-a-Whirl',s:'the Tilt-a-Whirl',c:5e9,d:'Every load fills double bags. Tap it to spin your stash: the more bags, the bigger the bonus, up to +300%.',t:'Spin cycle',
-   w:'The Tilt-a-Whirl is yours. Every load now fills twice the bags. Tap it with 5 bags or more and it spins your stash: +50% at 5 bags, more for every bag, up to +300% at 30. Nobody has ever got off it walking straight.',nx:'A purple tent has appeared where there was no tent. Velma is inside. She knew you would come.'},
+  {n:'Buy the Tilt-a-Whirl',s:'the Tilt-a-Whirl',c:5e9,d:'Every load fills double bags. Tap it to spin your stash: the more bags go on, the more come off.',t:'Spin cycle',
+   w:'The Tilt-a-Whirl is yours. Every load now fills twice the bags. Tap it with 5,000 bags or more and it spins your stash: the more bags go round, the more come off, up to 3 new bags for every 1. Nobody has ever got off it walking straight.',nx:'A purple tent has appeared where there was no tent. Velma is inside. She knew you would come.'},
   {n:"Buy Velma's tent",s:"Velma's tent",x:'There is a flap at the back she will not talk about. It is in the Shed, under Deals.',c:24e9,d:'Paranoia builds slower. Tap Velma: she reads the sheriff his fortune and he leaves town.',t:'She saw you coming',
    w:'Velma\'s tent is yours, and Velma comes with it. Paranoia builds a quarter slower. Tap the tent and she reads the sheriff his cards: he leaves town for 40 seconds and your nerves settle. She will not read yours. She says you would not like it. There is a flap at the back of the tent that she will not talk about. It is in the Shed, under Deals.',nx:'There is another fair three towns over. It has your name on the side. Nearly.'},
   {n:'Buy a second fair',s:'a second fair',c:1e11,d:'A second show runs its own route and banks money every time your stands pay out. Tap its truck to cash in.',t:'Two shows',
@@ -476,7 +476,7 @@ const UP3={
   zapper:{n:'Clowns on payroll',d:'They pick off bugs on their own',c:[2e7,16e7,12e8]},
   curtains:{n:'Canvas walls',d:'Paranoia builds slower',c:[2e7,2e8]}
 };
-const bulk=n=>n>=40?1.5:n>=20?1.25:n>=10?1.1:1;
+const bulk=n=>(n/=QF(),n>=40?1.5:n>=20?1.25:n>=10?1.1:1);
 
 // chapter 3: the works. The twister took the fields, so now you buy the crop in, dry it and jar it
 const STR4=[
@@ -496,8 +496,8 @@ const GOALS4=[
    w:'Pickett\'s Pickles is open again, and it is yours. A real shop out front makes everything behind it look honest, so Paranoia builds a quarter slower. Tap the shop for Pickle Day: for 25 seconds the works smells of vinegar, Paranoia cannot rise and the auditor goes home with a free jar.',nx:'A printing press came with the shop. It prints labels. A label can say anything.'},
   {n:'Buy the label press',s:'the label press',c:2e9,d:'Tap it to print a fancy label: your next sale pays double.',t:'Read the label',
    w:'The label press is yours. Tap it and it prints a batch of very convincing labels. Your next sale pays double, whatever the jar says is inside. Then the press needs about a minute to cool. The raccoons want their faces on one.',nx:'There are rails behind the works. They go somewhere. A boxcar has been sitting there with its door open.'},
-  {n:'Buy the rail yard',s:'the rail yard',x:'The rails end at a truck depot with its gates open: Shed, Deals.',c:1e10,d:'Double sales. Tap the boxcar with 20 jars or more to ship the lot at triple price.',t:'All aboard',
-   w:'The rail yard is yours, boxcar and all. Everything you sell now pays double. Tap the boxcar with 20 jars or more and the whole stash ships out at triple price. The rails end at a truck depot with its gates open. It is in the Shed, under Deals.',nx:'There is always something bigger.'}
+  {n:'Buy the rail yard',s:'the rail yard',x:'The rails end at a truck depot with its gates open: Shed, Deals.',c:1e10,d:'Double sales. Tap the boxcar with 200,000 jars or more to ship the lot at triple price.',t:'All aboard',
+   w:'The rail yard is yours, boxcar and all. Everything you sell now pays double. Tap the boxcar with 200,000 jars or more and the whole stash ships out at triple price. The rails end at a truck depot with its gates open. It is in the Shed, under Deals.',nx:'There is always something bigger.'}
 ];
 const UP4={
   plots:{n:'Another room',d:'The next drying room along the wall',c:[1e6,4e6,16e6,6e7,24e7]},
@@ -527,8 +527,8 @@ const GOALS5=[
    w:'The fog machine is yours. Paranoia builds a quarter slower with it ticking over. Tap it to fill the tent: for 25 seconds Paranoia cannot rise, the fire marshal gives up and goes home, and every Looker loses its place and wanders off.',nx:'Somebody has set up a table of little paint pots. Under the lamp they are louder than the radio.'},
   {n:'Buy the paint booth',s:'the paint booth',c:1e10,d:'Tap it to paint your caps: your next sale pays double.',t:'Day-Glo',
    w:'The paint booth is yours. Tap it and the crew paints every cap in the stash a colour that does not have a name yet. Your next sale pays double, however many caps it is. Then the pots need about a minute to settle. Luma is not allowed near them.',nx:'You can hear a drum, a long way off, coming closer. It is 3 A.M. It has been 3 A.M. for some time.'},
-  {n:'Buy the midnight parade',s:'the midnight parade',c:5e10,d:'Double sales. Tap the float with 20 caps or more and the parade carries the lot out at triple price.',t:'Strike up the band',
-   w:'The midnight parade is yours: one float, forty lanterns and a drum nobody is hitting. Everything you sell now pays double. Tap the float with 20 caps or more and the parade carries the whole stash out at triple price. There is a thin line of grey under the tent wall. The almanac calls it sunrise. That page is still being inked.',nx:'There is always something bigger.'}
+  {n:'Buy the midnight parade',s:'the midnight parade',c:5e10,d:'Double sales. Tap the float with 2 million caps or more and the parade carries the lot out at triple price.',t:'Strike up the band',
+   w:'The midnight parade is yours: one float, forty lanterns and a drum nobody is hitting. Everything you sell now pays double. Tap the float with 2 million caps or more and the parade carries the whole stash out at triple price. There is a thin line of grey under the tent wall. The almanac calls it sunrise. That page is still being inked.',nx:'There is always something bigger.'}
 ];
 const UP5={
   plots:{n:'Another bed',d:'The next tray along the tent wall',c:[5e6,2e7,8e7,3e8,12e8]},
@@ -557,8 +557,8 @@ const GOALS6=[
    w:'The church bus is yours, hymn books and all. Paranoia builds a quarter slower. Weigh stations are waved through free the moment you tap them. Tap the bus for Sunday service: for 25 seconds Paranoia cannot rise and the grey sedan goes home to think about what it has done.',nx:'A senator has started waving at your trucks. A senator never waves for free.'},
   {n:'Buy a senator',s:'a senator',c:2e10,d:'Tap him to pass a law: your next sale pays double.',t:'The honorable senator',
    w:'The senator is yours. He comes with a podium and a smaller senator who carries it. Tap him and he passes a law about your next sale: it pays double, however many drops it is. Then he needs about a minute to remember what he stands for.',nx:'The big road. Eight lanes, no lights, no stops. Somebody owns it. Somebody could own it instead.'},
-  {n:'Buy the interstate',s:'the interstate',c:1e11,d:'Double sales. Tap the sign with 20 drops or more to send a convoy: the lot at triple price.',t:'Open road',
-   w:'The interstate is yours, all of it, both ways. Everything you sell now pays double. Tap the big green sign with 20 drops or more and a convoy takes the whole stash out at triple price. The road goes on past the last page of the map. Somebody is already drawing the next one, and they are looking at you while they do it.',nx:'There is always something bigger.'}
+  {n:'Buy the interstate',s:'the interstate',c:1e11,d:'Double sales. Tap the sign with 20 million drops or more to send a convoy: the lot at triple price.',t:'Open road',
+   w:'The interstate is yours, all of it, both ways. Everything you sell now pays double. Tap the big green sign with 20 million drops or more and a convoy takes the whole stash out at triple price. The road goes on past the last page of the map. Somebody is already drawing the next one, and they are looking at you while they do it.',nx:'There is always something bigger.'}
 ];
 const UP6={
   plots:{n:'Another run',d:'The next road out of the depot',c:[1e7,4e7,16e7,6e8,24e8]},
@@ -570,7 +570,7 @@ const UP6={
   curtains:{n:'Tinted windows',d:'Paranoia builds slower',c:[4e6,4e7]}
 };
 
-function fresh(){return{cash:30,day:1,t:8,nugs:0,val:0,haze:0,para:0,sel:0,unl:[0],up:{plots:0,sprinkler:0,lamp:0,zapper:0,curtains:0,truck:0,foreman:0},plots:Array.from({length:18},()=>({s:0,k:0,g:0,w:0,hp:1})),mk:4,won:0,sq:0,scare:0,tip:0,learn:{},season:0,ch:0,keep:'',sky:0,gum:[],cd:{},silo:{n:0,val:0,t:0},town:0,f2:0,stk:0,pr:2,seer:0,old:[]}}
+function fresh(){return{cash:30,day:1,t:8,nugs:0,val:0,haze:0,para:0,sel:0,unl:[0],up:{plots:0,sprinkler:0,lamp:0,zapper:0,curtains:0,truck:0,foreman:0},plots:Array.from({length:18},()=>({s:0,k:0,g:0,w:0,hp:1})),mk:4,won:0,sq:0,scare:0,tip:0,learn:{},season:0,ch:0,keep:'',sky:0,gum:[],cd:{},silo:{n:0,val:0,t:0},town:0,f2:0,stk:0,pr:3,seer:0,old:[]}}
 // S.ch is the chapter: 0 = the patch, 1 = the county, 2 = the midway (a branch off the county fair), 3 = the works. Each chapter's purchases only count in that chapter
 // chapter 5: the eye. You do not grow anything any more. You watch six kids who do. Priced like the route
 const STR7=[
@@ -590,8 +590,8 @@ const GOALS7=[
    w:'The crop duster is yours. It still does not spray. Paranoia builds a quarter slower. Tap it for a fly-over: for 25 seconds Paranoia cannot rise, and the drone goes home, because nothing wants to share the sky with that pilot.',nx:'The station that only comes in at 3 A.M. is for sale. It has one listener. It has always had one listener.'},
   {n:'Buy the radio station',s:'the radio station',c:2e10,d:'Tap it to go on air: your next sale pays double.',t:'3 A.M., all day',
    w:'The 3 A.M. station is yours: a shed, a mast and a record that skips. Tap it to go on air, and the whole town hears that prices are up, so your next sale pays double, however many cuts it is. Then the record needs about a minute to be turned over.',nx:'The moon is back on the market. The last owner planted it and never came back for it.'},
-  {n:'Buy the moon back',s:'the moon',c:1e11,d:'Double sales. Tap it with 20 cuts or more for a moonlight pick-up: the lot at triple price.',t:'It was a lens',
-   w:'The moon is yours again. Up close it is a lens. It always was: somebody has been looking down at that first patch of dirt the whole time. Everything you sell now pays double. Tap the moon with 20 cuts or more and a moonlight pick-up takes the whole stash at triple price. There is one thing left to do, and it costs more than the moon.',nx:'Sam is standing in the yard with a dead plant and no idea why. Somebody should tell that kid something.'},
+  {n:'Buy the moon back',s:'the moon',c:1e11,d:'Double sales. Tap it with 200 million cuts or more for a moonlight pick-up: the lot at triple price.',t:'It was a lens',
+   w:'The moon is yours again. Up close it is a lens. It always was: somebody has been looking down at that first patch of dirt the whole time. Everything you sell now pays double. Tap the moon with 200 million cuts or more and a moonlight pick-up takes the whole stash at triple price. There is one thing left to do, and it costs more than the moon.',nx:'Sam is standing in the yard with a dead plant and no idea why. Somebody should tell that kid something.'},
   {n:'Write the note',s:'the note',keep:1,c:5e11,d:'The paper is cheap. Getting it onto that fence post without being seen is not.',t:'Dear kid',
    w:'You write it on the back of a seed packet and leave it on Sam\'s fence post before it gets light. "Tap the dirt to plant. Water them when they droop. Squish the bugs. Sell before you get nervous. Don\'t trust the bugs." You have read this note before, on your very first day, and you never once asked who wrote it. You sign it the way it was signed then. Unc.',nx:'Sam reads it twice, looks straight up at the moon, and starts digging. The almanac closes here. The screens stay on.'}
 ];
@@ -1090,7 +1090,7 @@ function act(i){
   }else if(p.s===2){
     // an armful: harvest ripe plots one after another, no more than 2.5 seconds apart, and every third one comes up double
     const now=performance.now();armN=now-armAt<2500?armN+1:1;armAt=now;const arm=armN%3===0;
-    const st=STR[p.k],y=st.y*(S.won>=2?2:1)*(arm?2:1);S.nugs+=y;S.val+=y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
+    const st=STR[p.k],y=st.y*(S.won>=2?2:1)*(arm?2:1);S.nugs+=y*QF();S.val+=y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
     float(g.x,g.y-g.s*.5-6,'+'+y+' nugs'+(arm?' ARMFUL!':''),arm?RED:GREEN);burst(g.x,g.y-g.s*.2,arm?GOLD:st.bud,arm?40:22,arm?260:180);sfx.harvest();
     if(armN>1)tone(440*Math.pow(1.122,Math.min(12,armN)),.1,'triangle',.09,0,.07);
     if(arm&&!teach('p_arm','An armful! Harvest ripe plots one after another without stopping, and every third one comes up double. So let a few ripen, then sweep them.')&&armN>=6)float(g.x,g.y-g.s*.5-30,armN+' in a row',GOLD);
@@ -1109,7 +1109,7 @@ function visSpot(){
 function visTick(dt){
   if(won(1)||S.ch){
     if(VIS){VIS.life-=dt;if(VIS.life<=0){if(!VIS.paid)toast(VIS.al?'The alien shrugs and beams away.':'The stranger buttons his coat and leaves.');VIS=null}}
-    else if(S.nugs>=5){visT-=dt;if(visT<=0){visT=R(55,90);const al=S.ch?S.won>=3:S.won>=5;VIS={...visSpot(),life:10,max:10,al,mul:al?3:2,sd:R(0,99)};
+    else if(S.nugs>=5*QF()){visT-=dt;if(visT<=0){visT=R(55,90);const al=S.ch?S.won>=3:S.won>=5;VIS={...visSpot(),life:10,max:10,al,mul:al?3:2,sd:R(0,99)};
       if(!teach('visitor',al?'An alien wants your stash. Tap Sell, or the saucer under the TAP arrow, to sell everything at triple price. Ten seconds.':'A stranger in a coat wants your stash. Tap Sell, or him under the TAP arrow, to sell everything at double price. Ten seconds.'))toast(al?'An alien is hovering. Tap Sell now for triple price.':'A stranger is waiting. Tap Sell now for double price.');sfx.knock()}}
   }
   if(won(8)){
@@ -1294,34 +1294,34 @@ function sample(){
   if(S.nugs<=0){toast('No '+UN()+' in your stash to sample. Harvest some first.','w');return}
   if(S.haze>75){toast('You are as high as you can get. Let it wear off a little. The '+UN(1)+' stays in the stash.','h');return}
   if(S.ch===6){ // the eye has a vape on a stool: small, quick, and there is always another one in it
-    vapeT=1.2;S.val-=S.val/S.nugs;S.nugs--;S.haze=Math.min(100,S.haze+13);S.para=Math.max(0,S.para-1);tone(480,.5,'sine',.1,-160);
+    vapeT=1.2;take(QF());S.haze=Math.min(100,S.haze+13);S.para=Math.max(0,S.para-1);tone(480,.5,'sine',.1,-160);
     if(!teach('e_vape','The vape, on the stool by the screens. A small, quick puff: about half a nug, so you can stack several. Good: everything on screen grows up to twice as fast. Bad: the screens swim, the numbers lie, and a hazy watcher stares. Tap the vape itself or Sample.','h'))toast(pick(['One puff. It tastes of blue.','A cloud the shape of a raccoon. It nods.','The screens are a bit closer than they were.','Puff. Sam just waved at the camera. Sam did not wave at the camera.','Mango, allegedly.','The cloud drifts across six screens and all six kids sneeze.']),'h');
     return}
   if(S.ch===5){ // the route does road food: it lands at once, and no two are the same
     const f=pick([{n:'burrito',h:26,p:-4,q:['A gas-station burrito. It has been under that lamp since spring. Whoa.','The burrito is looking back at you. Down it goes.']},{n:'pie',h:20,p:-8,q:['A slice of pie from Lou\'s place. Everything is fine. Everything is pie.','Pie. The road has gone soft at the edges.']},{n:'jerky',h:32,p:2,q:['Jerky of no known animal. The map is breathing.','You chew the jerky. The jerky chews back.']},{n:'slushie',h:24,p:-2,q:['A blue slushie. Your brain freezes, then thaws somewhere else.','The slushie is a colour the map does not have a key for.']}]);
-    eatT=1.4;S.val-=S.val/S.nugs;S.nugs--;S.haze=Math.min(100,S.haze+f.h);S.para=cl(S.para+f.p,0,100);tone(240,1,'sine',.12,360);
+    eatT=1.4;take(QF());S.haze=Math.min(100,S.haze+f.h);S.para=cl(S.para+f.p,0,100);tone(240,1,'sine',.12,360);
     if(!teach('r_eat','Road food, from the EATS stand by the yard. It lands at once, and you never know what you will get: pie settles the nerves, jerky hits harder. Tap the stand itself or Sample.','h'))toast(pick(f.q),'h');
     return}
   if(S.ch===4){ // the tent does mushroom tea: the colours move along, and one thing in the tent lies to you for a while
-    teaT=1.6;S.val-=S.val/S.nugs;S.nugs--;S.haze=Math.min(100,S.haze+22);S.para=Math.max(0,S.para-2);S.pal=((S.pal|0)+1)%6;tone(330,1.4,'sine',.12,220);
+    teaT=1.6;take(QF());S.haze=Math.min(100,S.haze+22);S.para=Math.max(0,S.para-2);S.pal=((S.pal|0)+1)%6;tone(330,1.4,'sine',.12,220);
     {const grow=[];for(let i=0;i<NP();i++)if(S.plots[i].s===1&&!S.plots[i].nd&&S.plots[i].g<.8)grow.push(i);const b=darkBox();
       LIE=grow.length&&Math.random()<.55?{k:'ripe',i:pick(grow),t:22}:{k:'eyes',x:R(b.x+30,b.x+b.w-30),y:R(b.y+50,b.y+b.h-20),t:22}}
     if(!teach('t_tea','Mushroom tea, from the pot on the crate. Every colour in the tent moves along by one, and for about twenty seconds one thing in here is lying to you: a bed that looks ready, or a pair of eyes that is not there. Tap the pot itself or Sample.','h'))toast(pick(['One cup. The colours have all swapped seats.','The tea is purple. It was not purple in the pot.','You can hear the tubes. They are in B flat.','Wick says the tea is looking at you. Wick is correct.','One cup. Your hands are glowing a colour you cannot name.','The tent just breathed in.']),'h');
     return}
   if(S.ch===3){ // the works has a Volcano, a vaporizer, on the break-room table: a slow bag of vapour, gentle and steady
-    volT=1.6;S.val-=S.val/S.nugs;S.nugs--;S.haze=Math.min(100,S.haze+20);S.para=Math.max(0,S.para-3);tone(140,1.6,'sine',.12,90);
+    volT=1.6;take(QF());S.haze=Math.min(100,S.haze+20);S.para=Math.max(0,S.para-3);tone(140,1.6,'sine',.12,90);
     if(!teach('w_volc','That is the Volcano: the vaporizer on the break-room table. It fills a balloon bag with vapour, gentler than a nug and smoother on the nerves, so you can take more of them. Tap the Volcano itself or Sample.','h'))toast(pick(['The bag fills. The bag empties. You are the bag.','Mama holds the bag. Nobody else is allowed.','Vapour. The conveyor is going very slowly now. It is switched off.','One bag. The jars are humming a tune.','The Volcano hums and the bag stands up by itself.','The vaporizer clicks. The bag is bigger than Bandit now.']),'h');
     return}
   if(S.ch===2){ // the midway does deep-fried brownies: at once, and the grease settles you a little
-    S.val-=S.val/S.nugs;S.nugs--;S.haze=Math.min(100,S.haze+30);S.para=Math.max(0,S.para-6);tone(260,1,'sine',.12,380);
+    take(QF());S.haze=Math.min(100,S.haze+30);S.para=Math.max(0,S.para-6);tone(260,1,'sine',.12,380);
     if(!teach('m_brownie','A deep-fried brownie. It lands at once, a bit harder than a nug, and the grease takes the edge off your nerves.','h'))toast(pick(['Deep-fried. Powdered sugar everywhere. Whoa.','The brownie was still hot. So is the midway now.','Fried, sugared and on a stick. The lights are louder.','You can hear the Ferris wheel thinking.']),'h');
     return}
   if(S.ch){ // the county does gummies: nothing for ten seconds, then more than you asked for
     if(S.gum.length>=3){toast('Three gummies are already on their way. Give them a minute.','h');return}
-    S.val-=S.val/S.nugs;S.nugs--;S.gum.push(10);S.para=Math.min(100,S.para+3);tone(660,.1,'sine',.1,200);
+    take(QF());S.gum.push(10);S.para=Math.min(100,S.para+3);tone(660,.1,'sine',.1,200);
     if(!teach('c_gum','A gummy from the crate. Nothing happens for ten seconds, then it lands harder than a nug and lasts longer. Do not take another just because it is slow.','h'))toast(pick(['One gummy. Nothing yet.','Chewy. Is it working? It is not working.','Tastes like a fruit that does not exist.',S.gum.length>1?'Another one, because the first did nothing. Classic.':'Down it goes. Any minute now.']),'h');
     return}
-  S.val-=S.val/S.nugs;S.nugs--;S.haze=Math.min(100,S.haze+25);S.para=Math.min(100,S.para+6);
+  take(QF());S.haze=Math.min(100,S.haze+25);S.para=Math.min(100,S.para+6);
   toast(pick(['Whoa.','The dirt is breathing.','You can hear colors now.','Plants grow faster when you are like this. Probably.','Your hands look so weird.','Time is a flat circle. A soil circle.','The bugs are bigger now. Or are you smaller?','The ink is sliding off the page.']),'h');
   tone(220,1.2,'sine',.12,440);
 }
@@ -1330,13 +1330,17 @@ function shake(){document.body.classList.remove('shake');void document.body.offs
 /* ---------- shop ---------- */
 // snacks and the scarecrow know when you have moved up in the world
 const nice=v=>{if(v<1e4)return Math.round(v/5)*5;const m=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/m)*m};
+// bags per load grow by level (silly numbers later on); each one is worth less, so cash stays the same (v6.6)
+const QF=()=>[1,1,1e3,1e4,1e5,1e6,1e7][S.ch|0]||1;
+const cnt=n=>{n=Math.round(n);if(n<1e6)return n.toLocaleString('en-US');for(const [u,w] of [[1e15,'quadrillion'],[1e12,'trillion'],[1e9,'billion'],[1e6,'million']])if(n>=u){const v=n/u;return(+v.toFixed(v>=100?0:v>=10?1:2))+' '+w}};
+function take(n){n=Math.min(S.nugs,n);if(n<=0)return 0;S.val-=S.val/S.nugs*n;S.nugs-=n;if(S.nugs<=0){S.nugs=0;S.val=0}return n}
 // what the stash would sell for right now; payouts and penalties grow with it (v6.5)
 const held=()=>S.nugs>0?S.val*S.mk*saleMul():0,lift=(b,f)=>Math.max(b,nice(held()*f));
 const coon=()=>S.ch&&S.keep==='coon'?.5:1;
 const snackCost=()=>S.ch?nice([2e4,8e4,3e5,12e5,5e6,2e7][Math.min(5,S.won)]*Math.pow(1.6,Math.max(0,S.won-5))*coon()*[1,1,200,4,20,40,40][S.ch]):nice([15,40,90,180,350,600][Math.min(5,S.won)]*Math.pow(1.6,Math.max(0,S.won-5))*(1+.25*S.season));
 // the scarecrow takes a tenth of whatever you are holding, never less than his old price
 const bribeCost=()=>Math.max(bribeBase(),Math.ceil(S.nugs*.1*coon()));
-const bribeBase=()=>S.ch?Math.ceil(([3,4,5,6,8,10][Math.min(5,S.won)]+2*Math.max(0,S.won-5))*coon()):[5,8,12,20,30,40][Math.min(5,S.won)]+10*Math.max(0,S.won-5)+5*S.season;
+const bribeBase=()=>S.ch?QF()*Math.ceil(([3,4,5,6,8,10][Math.min(5,S.won)]+2*Math.max(0,S.won-5))*coon()):[5,8,12,20,30,40][Math.min(5,S.won)]+10*Math.max(0,S.won-5)+5*S.season;
 const pilotCost=()=>lift(nice([4e4,15e4,6e5,25e5,25e5,25e5][Math.min(5,S.won)]*coon()),.1*coon());
 // what the man from the county pays: your cash, plus everything you paid for the place
 const farmVal=()=>{let v=0;for(let i=0;i<S.won;i++)v+=goalAt(i).c;return nice(v)};
@@ -1368,7 +1372,7 @@ function shopItems(){
   for(const key in UP){const u=UP[key],l=S.up[key]||0,cost=u.c[l];
     if(k){out.push({tab:'gear',id:'u:'+key,n:key==='plots'&&cost!==undefined?(S.ch===6?FEEDS[l+1]:S.ch===5?RUNS[l+1]:S.ch===4?BEDS[l+1]:S.ch===3?ROOMS[l+1]:S.ch===2?STANDS[l+1]:hnd(l+1).n+"'s farm"):u.n,d:u.d+(l&&key!=='plots'?` (level ${l})`:''),cost,max:cost===undefined,lab:key==='plots'?'All yours':''});continue}
     const mb=key==='plots'&&l===4,lock=key==='plots'&&(l===3&&S.won<1||mb&&S.won<5);out.push({tab:'gear',id:'u:'+key,n:key==='plots'&&l===3?'The back forty':mb?'Moon beds':u.n,d:mb?(lock?'Two glowing plots. Buy the moon first':'Two glowing plots: grow twice as fast, bugs stay off'):lock?'Buy the land first':u.d+(l?` (level ${l})`:''),cost,max:cost===undefined||lock,lock})}
-  STR.forEach((s,i)=>{if(i&&S.won>=(s.req||0))out.push({tab:'seeds',id:'s:'+i,n:s.n,d:S.ch===6?`${s.y} cuts a crop. ${tiny(s.cost)} a planting`:S.ch===5?`${s.y} drops a run. ${tiny(s.cost)} a load`:S.ch===4?`${s.y} caps, picked three times. ${tiny(s.cost)} a planting`:S.ch===3?`${s.y} jars a batch, double if jarred fast. ${tiny(s.cost)} a bale`:S.ch===2?`${s.y} bags and ${tiny(s.tk)} in tickets a load, ${tiny(s.cost)} a load`:k?`${s.y} crates a harvest, worth ${Math.round(s.m/STR[0].m)}x, ${tiny(s.cost)} a planting`:`${s.y} nugs a plant, worth ${s.m}x, $${s.cost} a seed`,cost:S.unl.includes(i)?undefined:s.un,max:S.unl.includes(i),own:1})});
+  STR.forEach((s,i)=>{if(i&&S.won>=(s.req||0))out.push({tab:'seeds',id:'s:'+i,n:s.n,d:S.ch===6?`${cnt(s.y*QF())} cuts a crop. ${tiny(s.cost)} a planting`:S.ch===5?`${cnt(s.y*QF())} drops a run. ${tiny(s.cost)} a load`:S.ch===4?`${cnt(s.y*QF())} caps, picked three times. ${tiny(s.cost)} a planting`:S.ch===3?`${cnt(s.y*QF())} jars a batch, double if jarred fast. ${tiny(s.cost)} a bale`:S.ch===2?`${cnt(s.y*QF())} bags and ${tiny(s.tk)} in tickets a load, ${tiny(s.cost)} a load`:k?`${s.y} crates a harvest, worth ${Math.round(s.m/STR[0].m)}x, ${tiny(s.cost)} a planting`:`${s.y} nugs a plant, worth ${s.m}x, $${s.cost} a seed`,cost:S.unl.includes(i)?undefined:s.un,max:S.unl.includes(i),own:1})});
   out.push({tab:'deals',id:'snack',n:'Snacks',d:'Paranoia gone, haze cut way down. A bit pricier as you move up',cost:snackCost()});
   out.push({tab:'deals',id:'scare',n:'Bribe the scarecrow',d:S.scare>0?'He is on duty. Bugs are keeping away':'Pay him in '+UN()+'. Bugs keep away for a while. He takes a tenth of your stash',cost:bribeCost(),nug:1,max:S.scare>0,busy:1});
   if(S.ch===1&&!cwon(4))out.push({tab:'deals',id:'pilot',n:'Tip the pilot',d:S.sky>0?'Paid. The sky is empty for now':'An envelope of cash. The crop duster stays away for a year',cost:pilotCost(),max:S.sky>0,lab:'Paid'});
@@ -1390,11 +1394,11 @@ let shopTab='deals';
 const TABTIP={deals:'Your next big goal, and quick fixes for nerves and bugs.',gear:'Buy once and it works by itself. Each level costs more.',seeds:'Unlock a strain once, then pick it with the Seeds button.'};
 function renderShop(){
   const all=shopItems();
-  $('shopCash').textContent=money(S.cash);$('shopNugs').textContent=S.nugs+' '+UN(S.nugs);
+  $('shopCash').textContent=money(S.cash);$('shopNugs').textContent=cnt(S.nugs)+' '+UN(S.nugs);
   for(const b of $('tabs').children){const t=b.dataset.t,can=all.some(it=>it.tab===t&&!it.max&&afford(it)&&it.id!=='snack');b.setAttribute('aria-pressed',String(t===shopTab));b.innerHTML=t[0].toUpperCase()+t.slice(1)+(can?' <i>•</i>':'')}
   $('tabTip').textContent=TABTIP[shopTab];
   const list=all.filter(it=>it.tab===shopTab);$('items').classList.toggle('many',list.length>5);
-  $('items').innerHTML=list.map(it=>`<div class="item"><div><b>${it.n}</b><span>${it.d}</span></div><button data-id="${it.id}" ${it.max||!afford(it)?'disabled':''}>${it.lock?'Locked':it.max?(it.lab||(it.busy?'On duty':it.own?'Owned':'Maxed')):it.lab&&!it.cost?it.lab:it.nug?it.cost+' '+UN(it.cost):it.cost>=1e5?tiny(it.cost):money(it.cost)}</button></div>`).join('');
+  $('items').innerHTML=list.map(it=>`<div class="item"><div><b>${it.n}</b><span>${it.d}</span></div><button data-id="${it.id}" ${it.max||!afford(it)?'disabled':''}>${it.lock?'Locked':it.max?(it.lab||(it.busy?'On duty':it.own?'Owned':'Maxed')):it.lab&&!it.cost?it.lab:it.nug?cnt(it.cost)+' '+UN(it.cost):it.cost>=1e5?tiny(it.cost):money(it.cost)}</button></div>`).join('');
 }
 let seasonArm=0;
 function buy(id){
@@ -1509,8 +1513,8 @@ function harvestFarm(i,auto){
   if(S.ch===6)return payCut(i,auto);
   if(S.ch===2)return payStand(i,auto);
   const p=S.plots[i],g=G[i],st=STR[p.k]||STR[0],y=st.y*(cwon(3)?2:1);
-  S.nugs+=y;S.val+=y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
-  if(g){float(g.x,g.y-g.s*.5-6,'+'+y+' crates');burst(g.x,g.y,st.bud,auto?10:22,180)}
+  S.nugs+=y*QF();S.val+=y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
+  if(g){float(g.x,g.y-g.s*.5-6,'+'+cnt(y*QF())+' crates');burst(g.x,g.y,st.bud,auto?10:22,180)}
   if(auto)tone(520,.07,'triangle',.08);else sfx.harvest();
   Object.assign(p,{s:0,g:0,w:0,hp:1,nd:0,rt:0});
   if(!S.tip){S.tip=1;toast('Crates are what you sell. Hold out for 10, 20 or 40 for a bonus, if your nerves can take it.')}
@@ -1922,12 +1926,12 @@ function townTick(dt){
     if(!teach('c_loc','Locusts. The cloud hops from farm to farm and chews each crop. Tap it five times to scatter it, and the county pays a bounty.','w'))toast('Locusts are coming in over the road.','w')}}
 }
 // the elevator: crates sent up are hidden (no Paranoia) and gain value, up to double after a year (90 s)
-function siloUp(){const si=S.silo,n=S.nugs;if(!n)return;si.t=si.t*si.n/(si.n+n);si.n+=n;si.val+=S.val;S.nugs=0;S.val=0;S.para=Math.max(0,S.para-12);sfx.buy();toast(n+' '+UN(n)+' ride up the elevator. Hidden, and getting pricier.')}
-function siloDown(){const si=S.silo;if(!si.n)return;const pc=siloPct(),n=si.n;S.nugs+=n;S.val+=si.val*(1+pc/100);S.silo={n:0,val:0,t:0};sfx.harvest();toast(n+' '+UN(n)+' come down worth '+pc+'% more. They are in your stash: sell them before your nerves go.')}
+function siloUp(){const si=S.silo,n=S.nugs;if(!n)return;si.t=si.t*si.n/(si.n+n);si.n+=n;si.val+=S.val;S.nugs=0;S.val=0;S.para=Math.max(0,S.para-12);sfx.buy();toast(cnt(n)+' '+UN(n)+' ride up the elevator. Hidden, and getting pricier.')}
+function siloDown(){const si=S.silo;if(!si.n)return;const pc=siloPct(),n=si.n;S.nugs+=n;S.val+=si.val*(1+pc/100);S.silo={n:0,val:0,t:0};sfx.harvest();toast(cnt(n)+' '+UN(n)+' come down worth '+pc+'% more. They are in your stash: sell them before your nerves go.')}
 function openSilo(){openOv('silo');renderSilo()}
 function renderSilo(){const si=S.silo,pc=siloPct();
-  $('siloP').innerHTML=(si.n?'Up the elevator: <b>'+si.n+' '+UN(si.n)+'</b>, now worth <b>+'+pc+'%</b>'+(pc<100?' (doubles after a year).':' (fully cured, worth double).'):'The elevator is empty.')+' Crates up there are hidden: no Paranoia, no inspector. Your stash: <b>'+S.nugs+' '+UN(S.nugs)+'</b>.';
-  $('siloUp').textContent=S.nugs?'Send up '+S.nugs+' '+UN(S.nugs):'Stash is empty';$('siloUp').disabled=!S.nugs;
+  $('siloP').innerHTML=(si.n?'Up the elevator: <b>'+si.n+' '+UN(si.n)+'</b>, now worth <b>+'+pc+'%</b>'+(pc<100?' (doubles after a year).':' (fully cured, worth double).'):'The elevator is empty.')+' Crates up there are hidden: no Paranoia, no inspector. Your stash: <b>'+cnt(S.nugs)+' '+UN(S.nugs)+'</b>.';
+  $('siloUp').textContent=S.nugs?'Send up '+cnt(S.nugs)+' '+UN(S.nugs):'Stash is empty';$('siloUp').disabled=!S.nugs;
   $('siloDown').textContent=si.n?'Bring down '+si.n+' (+'+pc+'%)':'Nothing up there';$('siloDown').disabled=!si.n}
 const TACT=[
   q=>{openSilo()}, // the elevator: a menu with two big buttons, send up and bring down
@@ -1939,7 +1943,7 @@ const TACT=[
   q=>{ // the fair
     if(FAIR.open<=0){toast('The fair opens again in about '+Math.max(1,Math.ceil(FAIR.t))+' seconds. The goat is practising its frown.');return}
     if(S.nugs>=10){sellMul=3;sellTo='fair judge';sell();sellMul=1;sellTo='';FAIR.open=.01;burst(q.x,q.y-34*q.k,BLUE,30,240);float(q.x,q.y-74*q.k,'BLUE RIBBON',BLUE)}
-    else if(S.nugs>0){S.val-=S.val/S.nugs;S.nugs--;sfx.bad();toast('The judge wants 10 crates or more. The goat ate one of yours while you counted.','w')}
+    else if(S.nugs>0){take(QF());sfx.bad();toast('The judge wants 10 crates or more. The goat ate one of yours while you counted.','w')}
     else toast('The judge wants 10 crates or more. You have none.','w');
   },
   q=>sprayRun(),
@@ -1979,7 +1983,7 @@ function townTap(px,py){
     if(DEN.used===DEN.lap){toast('Dennis has said all he is going to say this trip.');return true}
     DEN.used=DEN.lap;const r=Math.random();tone(392,.12,'triangle',.12);
     if(r<.4){S.mk=Math.min(9,S.mk+2.5);toast('Dennis taps his nose: "Price is going up." And it does.')}
-    else if(r<.7){const st=STR[S.sel],gn=Math.max(3,Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn*st.m;float(DEN.x,DEN.y-50*DEN.k,'+'+gn+' crates',GREEN);toast('Dennis found '+gn+' crates on the road. He says they are yours. They are now.')}
+    else if(r<.7){const st=STR[S.sel],gn=Math.max(3*QF(),Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn/QF()*st.m;float(DEN.x,DEN.y-50*DEN.k,'+'+cnt(gn)+' crates',GREEN);toast('Dennis found '+cnt(gn)+' crates on the road. He says they are yours. They are now.')}
     else{S.para=Math.max(0,S.para-25);toast('Dennis says the inspector went the other way. Your shoulders drop.')}
     teach('c_den','That was Dennis. Tap him each time he drives through: a price tip, a few crates or calmer nerves.');
     return true}
@@ -2000,7 +2004,7 @@ function townTap(px,py){
 // what each building is ready to do, in a word, with a ring when it is worth a tap
 function townLabel(i){
   const cd=cds();
-  if(i===0)return S.silo.n?[S.silo.n+' up +'+siloPct()+'%',siloPct()>=100||S.nugs>0,GREEN]:['tap: hide crates',S.nugs>0,INK];
+  if(i===0)return S.silo.n?[cnt(S.silo.n)+' up +'+siloPct()+'%',siloPct()>=100||S.nugs>0,GREEN]:['tap: hide crates',S.nugs>0,INK];
   if(i===1)return cd.rainFx>0?['raining',0,BLUE]:cd.rain>0?[Math.ceil(cd.rain)+'s',0,INK]:['rain',1,BLUE];
   if(i===2)return FAIR.open>0?['FAIR '+Math.ceil(FAIR.open)+'s',1,RED]:['fair in '+Math.max(1,Math.ceil(FAIR.t))+'s',0,INK];
   if(i===3)return cd.spray>0?[Math.ceil(cd.spray)+'s',0,INK]:['spray',1,GREEN];
@@ -2073,7 +2077,7 @@ const TOWNS=[
 const town=()=>TOWNS[(S.town|0)%TOWNS.length];
 const tkMul=()=>{const cd=cds();return town().crowd*(cd.ferFx>0?2:1)*(cd.showFx>0?3:1)};
 // a sheriff's price grows with what you hold: a tenth of the stash, more for the greedy ones
-const shfCost=()=>town().bags?Math.max(2,Math.ceil(bribeCost()*town().cost)):lift(nice(snackCost()*1.5*town().cost),.1*coon()*town().cost);
+const shfCost=()=>town().bags?Math.max(2*QF(),Math.ceil(bribeCost()*town().cost)):lift(nice(snackCost()*1.5*town().cost),.1*coon()*town().cost);
 let SHF=null,shfT=40,RIV=null,rivT=70,goatT=6,RBY=0;
 function moveTown(){
   S.town=((S.town|0)+1)%TOWNS.length;const tw=town();if(SHF)SHF.st=2;
@@ -2087,12 +2091,12 @@ function payStand(i,auto){
   if(!auto){S.stk=cd.hy>0?Math.min(5,(S.stk||0)+1):0;cd.hy=9;if(S.stk)tone(392*Math.pow(1.122,S.stk*2),.14,'square',.07,60,.06);
     if(S.stk===1)teach('m_hype','ROLL UP! Collect from another stand within nine seconds and the crowd gets louder. Each stand in a row pulls 15% more tickets, up to 75%. Go quiet and they drift off.')}
   const hb=auto?1:1+.15*(S.stk||0),tk=Math.round(st.tk*tkMul()*hb);
-  S.nugs+=y;S.val+=y*st.m;S.cash+=tk;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
+  S.nugs+=y*QF();S.val+=y*st.m;S.cash+=tk;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
   if(mwon(4))S.f2=(S.f2||0)+Math.round((tk+y*st.m*S.mk)*.8);
-  if(g){float(g.x,g.y-g.s*.5-6,'+'+y+' bags');float(g.x,g.y-g.s*.5+18,'+'+tiny(tk)+' tickets'+(hb>1?' x'+hb.toFixed(2).replace(/0$/,''):''),hb>1?RED:GOLD);burst(g.x,g.y,st.bud,auto?10:22,180)}
+  if(g){float(g.x,g.y-g.s*.5-6,'+'+cnt(y*QF())+' bags');float(g.x,g.y-g.s*.5+18,'+'+tiny(tk)+' tickets'+(hb>1?' x'+hb.toFixed(2).replace(/0$/,''):''),hb>1?RED:GOLD);burst(g.x,g.y,st.bud,auto?10:22,180)}
   if(auto)tone(520,.07,'triangle',.08);else sfx.harvest();
   Object.assign(p,{s:0,g:0,w:0,hp:1,nd:0,rt:0});
-  if(!S.tip){S.tip=1;toast('Tickets are cash in your pocket right away. Bags go in the stash: sell 10, 20 or 40 at once for a bonus.')}
+  if(!S.tip){S.tip=1;toast('Tickets are cash in your pocket right away. Bags go in the stash: sell 10, 20 or 40 thousand at once for a bonus.')}
 }
 function midTick(dt){
   const cd=cds();for(const k of ['fer','ferFx','spin','vel','velFx','show','showFx'])if(cd[k]>0)cd[k]=Math.max(0,cd[k]-dt);if(cd.sb>S.nugs)cd.sb=S.nugs;
@@ -2130,13 +2134,13 @@ const MACT=[
   q=>{const cd=cds();if(cd.fer>0){toast('The wheel is loading. '+Math.ceil(cd.fer)+' seconds.');return}
     cd.fer=60;cd.ferFx=20;if(SHF)SHF.st=2;sfx.sell();burst(q.x,q.y-40*q.k,GOLD,24,200);
     if(!teach('m_fer','From the top of the wheel you can see the whole town. For 20 seconds every stand pulls double tickets, and the sheriff cannot sneak up on you.'))toast('Top of the wheel. Double tickets for 20 seconds.')},
-  q=>{const cd=cds();if(cd.spin>0){toast('The Tilt-a-Whirl is cooling down. '+Math.ceil(cd.spin)+' seconds.');return}
-    // each bag spins once; the more fresh bags go round together, the bigger the bonus: +50% at 5, +10% a bag more, up to +300% at 30
-    const sb=Math.min(cd.sb|0,S.nugs),fr=S.nugs-sb;
-    if(fr<5){toast(sb?'Every bag spins once. You need 5 new bags. You have '+fr+'.':'The Tilt-a-Whirl needs 5 bags or more to spin. You have '+S.nugs+'.','w');return}
-    const pc=Math.min(3,.5+.1*(fr-5)),add=S.val*fr/S.nugs*pc,gain=add*S.mk*saleMul();
-    cd.spin=50;S.val+=add;cd.sb=S.nugs;float(q.x,q.y-60*q.k,'+'+Math.round(pc*100)+'% +'+tiny(gain),PINK);burst(q.x,q.y-20*q.k,PINK,24+fr,200);tone(330,.5,'sawtooth',.06,300);
-    if(!teach('m_spin','The Tilt-a-Whirl spun '+fr+' bags: +'+Math.round(pc*100)+'%. The more bags, the bigger the bonus: up to +300% at 30. Every bag spins once.'))toast(fr+' bags went round. +'+Math.round(pc*100)+'%, worth '+short(gain)+' more.')},
+  q0=>{const cd=cds();if(cd.spin>0){toast('The Tilt-a-Whirl is cooling down. '+Math.ceil(cd.spin)+' seconds.');return}
+    // each bag rides once; the more bags go on, the more come off: 1 new for 2 at the minimum, up to 3 new for every 1
+    const sb=Math.min(cd.sb|0,S.nugs),fr=S.nugs-sb,q=QF();
+    if(fr<5*q){toast(sb?'Every bag rides once. You need '+cnt(5*q)+' new bags. You have '+cnt(fr)+'.':'The Tilt-a-Whirl needs '+cnt(5*q)+' bags or more. You have '+cnt(S.nugs)+'.','w');return}
+    const ex=Math.round(fr*Math.min(3,.5+.1*(fr/q-5))),add=S.val/S.nugs*ex,gain=add*S.mk*saleMul();
+    cd.spin=50;S.val+=add;S.nugs+=ex;cd.sb=S.nugs;float(q0.x,q0.y-60*q0.k,'+'+cnt(ex)+' bags',PINK);burst(q0.x,q0.y-20*q0.k,PINK,40,220);tone(330,.5,'sawtooth',.06,300);
+    if(!teach('m_spin','The Tilt-a-Whirl spun '+cnt(fr)+' bags and '+cnt(ex)+' more came off. The more you put on, the more come off: up to 3 new bags for every 1. Every bag rides once.'))toast(cnt(fr)+' bags went round. '+cnt(ex)+' more came off, dizzy. Worth '+short(gain)+'.')},
   q=>{const cd=cds();if(S.exp>0&&!S.seer&&!S.learn.seer){openSeer();return}
     if(cd.vel>0){toast('Velma is resting her eyes. '+Math.ceil(cd.vel)+' seconds.');return}
     cd.vel=80;cd.velFx=40;S.para=Math.max(0,S.para-40);const had=!!SHF;if(SHF)SHF.st=2;tone(880,.6,'sine',.08,-400);burst(q.x,q.y-30*q.k,'#8a5aa8',24,200);
@@ -2151,7 +2155,7 @@ const MACT=[
 function midLabel(i){
   const cd=cds();
   if(i===0)return cd.ferFx>0?['rush '+Math.ceil(cd.ferFx)+'s',0,RED]:cd.fer>0?[Math.ceil(cd.fer)+'s',0,INK]:['ride',1,RED];
-  if(i===1)return cd.spin>0?[Math.ceil(cd.spin)+'s',0,INK]:['spin',S.nugs-Math.min(cd.sb|0,S.nugs)>=5,PINK];
+  if(i===1)return cd.spin>0?[Math.ceil(cd.spin)+'s',0,INK]:['spin',S.nugs-Math.min(cd.sb|0,S.nugs)>=5*QF(),PINK];
   if(i===2)return S.exp>0&&!S.seer&&!S.learn.seer?['psst!',1,RED]:cd.velFx>0?['no sheriff '+Math.ceil(cd.velFx)+'s',0,'#5a3a7a']:cd.vel>0?[Math.ceil(cd.vel)+'s',0,INK]:['fortune',!!SHF,'#5a3a7a'];
   if(i===3)return S.f2>0?[tiny(S.f2)+' banked',1,GREEN]:['on the road',0,INK];
   return cd.showFx>0?['showtime '+Math.ceil(cd.showFx)+'s',0,RED]:cd.show>0?[Math.ceil(cd.show)+'s',0,INK]:['show',1,RED];
@@ -2162,7 +2166,7 @@ function midTap(px,py){
     if(DEN.used===DEN.lap){toast('Pete is out of favours this lap. He offers you popcorn instead.');return true}
     DEN.used=DEN.lap;const r=Math.random();tone(392,.12,'triangle',.12);
     if(r<.4){S.mk=Math.min(9,S.mk+2.5);toast('Pete leans in: "Buyers in town tonight." The price goes up.')}
-    else if(r<.7){const st=STR[S.sel],gn=Math.max(3,Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn*st.m;float(DEN.x,DEN.y-50*DEN.k,'+'+gn+' bags',GREEN);toast('Pete hands you a popcorn box. It is '+gn+' bags under the popcorn.')}
+    else if(r<.7){const st=STR[S.sel],gn=Math.max(3*QF(),Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn/QF()*st.m;float(DEN.x,DEN.y-50*DEN.k,'+'+cnt(gn)+' bags',GREEN);toast('Pete hands you a popcorn box. It is '+cnt(gn)+' bags under the popcorn.')}
     else{S.para=Math.max(0,S.para-25);toast('Pete says the sheriff is at the pie contest. Your shoulders drop.')}
     teach('m_pete','That was Popcorn Pete. Tap him each time he wheels by: a price tip, a few bags, or calmer nerves.');
     return true}
@@ -2173,7 +2177,7 @@ function midTap(px,py){
     return true}
   if(SHF&&SHF.st<2){const k=SHF.k||1;if(Math.hypot(px-SHF.x,py-(SHF.y-32*k))<Math.max(40,40*k)){
     const cst=shfCost(),tw=town();
-    if(tw.bags){if(S.nugs<cst){toast(tw.sh+' wants '+cst+' bags. You have '+S.nugs+'.','w');sfx.bad();return true}S.val-=S.val/S.nugs*cst;S.nugs-=cst;if(S.nugs<=0){S.nugs=0;S.val=0}float(SHF.x,SHF.y-75*k,'-'+cst+' bags',RED)}
+    if(tw.bags){if(S.nugs<cst){toast(tw.sh+' wants '+cnt(cst)+' bags. You have '+cnt(S.nugs)+'.','w');sfx.bad();return true}S.val-=S.val/S.nugs*cst;S.nugs-=cst;if(S.nugs<=0){S.nugs=0;S.val=0}float(SHF.x,SHF.y-75*k,'-'+cnt(cst)+' bags',RED)}
     else{if(S.cash<cst){toast(tw.sh+' would look away for '+short(cst)+'. You do not have it.','w');sfx.bad();return true}S.cash-=cst;float(SHF.x,SHF.y-75*k,'-'+tiny(cst),RED)}
     S.para=Math.max(0,S.para-25);SHF.st=2;const p=S.plots[SHF.tgt];if(p&&p.nd){p.nd=0;p.na=0;p.nt=R(35,70)}sfx.buy();
     toast(pick([tw.sh+' pockets it and finds somewhere else to be.',tw.sh+' says he never saw you. He means it.',tw.sh+' tips his hat. The stand starts up again.']));
@@ -2579,12 +2583,12 @@ function payRoom(i,auto){
   if(!auto){if(fm>=1.6){S.stk=Math.min(5,(S.stk||0)+1);if(S.stk>=2)tone(520*Math.pow(1.122,S.stk),.12,'triangle',.1,0,.08);if(S.stk===2)teach('w_stk','A fresh streak. Every batch in a row that you jar by hand while it is still fresh fills 10% more jars, up to 50%. Let one go stale before you jar it and the streak is gone.')}
     else if(fm<1.3){if(S.stk>=2)toast('A stale jar. The fresh streak of '+S.stk+' is gone.','w');S.stk=0}}
   const sb=auto?1:1+.1*(S.stk||0),y=Math.max(1,Math.round(st.y*(wwon(2)?2:1)*fm*sb));
-  S.nugs+=y;S.val+=y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
+  S.nugs+=y*QF();S.val+=y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
   if(wwon(2))S.f2=(S.f2||0)+Math.round(y*st.m*S.mk*.35);
-  if(g){float(g.x,g.y-g.s*.5-6,'+'+y+' jars'+(fm>=1.6?' FRESH'+(!auto&&S.stk>1?' x'+S.stk:''):''),fm>=1.6?GOLD:GREEN);burst(g.x,g.y,st.bud,auto?10:22,180)}
+  if(g){float(g.x,g.y-g.s*.5-6,'+'+cnt(y*QF())+' jars'+(fm>=1.6?' FRESH'+(!auto&&S.stk>1?' x'+S.stk:''):''),fm>=1.6?GOLD:GREEN);burst(g.x,g.y,st.bud,auto?10:22,180)}
   if(auto)tone(520,.07,'triangle',.08);else sfx.harvest();
   Object.assign(p,{s:0,g:0,w:0,hp:1,nd:0,rt:0,q:null});
-  if(!S.tip){S.tip=1;toast('Jars are what you sell. Jar a batch the moment it is done for double. Hold out for 10, 20 or 40 jars for a bonus.')}
+  if(!S.tip){S.tip=1;toast('Jars are what you sell. Jar a batch the moment it is done for double. Hold out for 100, 200 or 400 thousand jars for a bonus.')}
 }
 function goatTick(dt){if(S.keep!=='goat')return;goatT-=dt;if(goatT<=0){goatT=6;const real=bugs.filter(b=>!b.dead&&b.type!=='g'&&b.x>0&&b.x<W&&b.y>0&&b.y<H);if(real.length){const b=pick(real);b.hp=1;float(b.x,b.y-14,'goat!',BLUE);squish(b);lastSq=0}}}
 function worksTick(dt){
@@ -2635,9 +2639,9 @@ const WACT=[
     cd.armed=1;cd.lab=70;const b=pick(BRANDS);tone(180,.2,'square',.1,-60);burst(q.x,q.y-30*q.k,GOLD,22,200);
     if(!teach('w_lab','The press printed a stack of labels: "'+b+'". Your next sale pays double, however many jars it is. So fill the stash first, then sell.'))toast('New labels: "'+b+'". Your next sale pays double.')},
   q=>{const cd=cds();if(cd.box>0){toast('The next boxcar is on its way. '+Math.ceil(cd.box)+' seconds.');return}
-    if(S.nugs<20){toast('The boxcar wants 20 jars or more. You have '+S.nugs+'.','w');return}
+    if(S.nugs<20*QF()){toast('The boxcar wants 200,000 jars or more. You have '+cnt(S.nugs)+'.','w');return}
     cd.box=90;sellMul=3;sellTo='railway';sell();sellMul=1;sellTo='';burst(q.x,q.y-30*q.k,RED,30,240);float(q.x,q.y-66*q.k,'SHIPPED',RED);
-    teach('w_box','The boxcar took the lot at triple price. It needs 20 jars or more, and the next one takes a minute and a half to roll in.')}
+    teach('w_box','The boxcar took the lot at triple price. It needs 200,000 jars or more, and the next one takes a minute and a half to roll in.')}
 ];
 function worksLabel(i){
   const cd=cds();
@@ -2645,7 +2649,7 @@ function worksLabel(i){
   if(i===1)return S.f2>0?[tiny(S.f2)+' of trim',1,GREEN]:['trim bin',0,INK];
   if(i===2)return cd.pickFx>0?['pickle day '+Math.ceil(cd.pickFx)+'s',0,GREEN]:cd.pick>0?[Math.ceil(cd.pick)+'s',0,INK]:['pickle day',1,GREEN];
   if(i===3)return cd.armed?['next sale 2x',0,RED]:cd.lab>0?[Math.ceil(cd.lab)+'s',0,INK]:['print labels',S.nugs>0,BLUE];
-  return cd.box>0?[Math.ceil(cd.box)+'s',0,INK]:['ship 20+ jars',S.nugs>=20,RED];
+  return cd.box>0?[Math.ceil(cd.box)+'s',0,INK]:['ship 200k+ jars',S.nugs>=20*QF(),RED];
 }
 function worksTap(px,py){
   // Dennis and his bale run: one favour each time he crosses
@@ -2653,7 +2657,7 @@ function worksTap(px,py){
     if(DEN.used===DEN.lap){toast('Dennis has said all he is going to say this trip.');return true}
     DEN.used=DEN.lap;const r=Math.random();tone(392,.12,'triangle',.12);
     if(r<.4){S.mk=Math.min(9,S.mk+2.5);toast('Dennis taps his nose: "Town is dry." The price goes up.')}
-    else if(r<.7){const st=STR[S.sel],gn=Math.max(3,Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn*st.m;float(DEN.x,DEN.y-50*DEN.k,'+'+gn+' jars',GREEN);toast('Dennis found '+gn+' jars on his trailer. He says they are yours. They are now.')}
+    else if(r<.7){const st=STR[S.sel],gn=Math.max(3*QF(),Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn/QF()*st.m;float(DEN.x,DEN.y-50*DEN.k,'+'+cnt(gn)+' jars',GREEN);toast('Dennis found '+cnt(gn)+' jars on his trailer. He says they are yours. They are now.')}
     else{S.para=Math.max(0,S.para-25);toast('Dennis says the auditor is stuck behind his tractor. Your shoulders drop.')}
     teach('w_den','That was Dennis. '+(viaFair()?'He followed you from the county':'His tractor outlived the twister')+' and he hauls your bales now. Tap him each time he drives through.');
     return true}
@@ -2984,11 +2988,11 @@ function lampTo(px,py){const b=darkBox();if(px<b.x-20||px>b.x+b.w+20||py<b.y-20|
 function payBed(i,auto){
   const p=S.plots[i],g=G[i],st=STR[p.k]||STR[0],fl=(p.fl||0)+1;
   const y=Math.max(1,Math.round(st.y*(twon(2)?2:1)*[1,.7,.5][fl-1]));
-  S.nugs+=y;S.val+=y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
-  if(g){float(g.x,g.y-g.s*.5-6,'+'+y+' caps · '+(fl<3?'crop '+fl+' of 3':'last crop'),'#b6ff3c');burst(g.x,g.y,st.bud,auto?10:22,180)}
+  S.nugs+=y*QF();S.val+=y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
+  if(g){float(g.x,g.y-g.s*.5-6,'+'+cnt(y*QF())+' caps · '+(fl<3?'crop '+fl+' of 3':'last crop'),'#b6ff3c');burst(g.x,g.y,st.bud,auto?10:22,180)}
   if(auto)tone(520,.07,'triangle',.08);else sfx.harvest();
   if(fl<3)Object.assign(p,{s:1,g:0,hp:1,nd:0,fl});else Object.assign(p,{s:0,g:0,w:0,hp:1,nd:0,rt:0,fl:0});
-  if(!S.tip){S.tip=1;toast('Caps are what you sell. Hold out for 10, 20 or 40 for a bonus, if your nerves can take it.')}
+  if(!S.tip){S.tip=1;toast('Caps are what you sell. Hold out for 1, 2 or 4 million for a bonus, if your nerves can take it.')}
   else if(!auto)teach('t_flush','One planting is picked three times. Each crop is smaller but grows back faster, and only the first costs money.');
 }
 const marCost=()=>nice(snackCost()*1.5);
@@ -3047,9 +3051,9 @@ const TENTACT=[
     cd.armed=1;cd.paint=70;tone(180,.2,'square',.1,-60);burst(q.x,q.y-30*q.k,nc(1),22,200);
     if(!teach('t_paint','The crew painted every cap in the stash. Your next sale pays double, however many caps it is. So fill the stash first, then sell.'))toast('Fresh paint, in '+pick(['a colour with no name','ultra-pink','the green you see when you shut your eyes','whatever Luma was licking'])+'. Your next sale pays double.')},
   q=>{const cd=cds();if(cd.par>0){toast('The parade is still going round. '+Math.ceil(cd.par)+' seconds.');return}
-    if(S.nugs<20){toast('The parade wants 20 caps or more. You have '+S.nugs+'.','w');return}
+    if(S.nugs<20*QF()){toast('The parade wants 2 million caps or more. You have '+cnt(S.nugs)+'.','w');return}
     cd.par=90;sellMul=3;sellTo='parade';sell();sellMul=1;sellTo='';burst(q.x,q.y-30*q.k,nc(3),30,240);float(q.x,q.y-66*q.k,'PARADE',nc(3));
-    teach('t_par','The parade carried the lot out at triple price. It needs 20 caps or more, and it takes a minute and a half to come round again.')}
+    teach('t_par','The parade carried the lot out at triple price. It needs 2 million caps or more, and it takes a minute and a half to come round again.')}
 ];
 function tentLabel(i){
   const cd=cds();
@@ -3057,7 +3061,7 @@ function tentLabel(i){
   if(i===1)return cd.ball>0?[Math.ceil(cd.ball)+'s',0,INK]:['pick all',S.plots.slice(0,NP()).some(p=>p.s===2),GOLD];
   if(i===2)return cd.fogFx>0?['fog '+Math.ceil(cd.fogFx)+'s',0,BLUE]:cd.fog>0?[Math.ceil(cd.fog)+'s',0,INK]:['fog',1,BLUE];
   if(i===3)return cd.armed?['next sale 2x',0,PINK]:cd.paint>0?[Math.ceil(cd.paint)+'s',0,INK]:['paint caps',S.nugs>0,PINK];
-  return cd.par>0?[Math.ceil(cd.par)+'s',0,INK]:['parade 20+ caps',S.nugs>=20,GOLD];
+  return cd.par>0?[Math.ceil(cd.par)+'s',0,INK]:['parade 2M+ caps',S.nugs>=20*QF(),GOLD];
 }
 function tentTap(px,py){
   // Doctor Glow and his cart: one favour each time he comes down the aisle
@@ -3065,7 +3069,7 @@ function tentTap(px,py){
     if(DEN.used===DEN.lap){toast('Doctor Glow has nothing more for you this lap.');return true}
     DEN.used=DEN.lap;const r=Math.random();tone(392,.12,'triangle',.12);
     if(r<.4){S.mk=Math.min(9,S.mk+2.5);toast('Doctor Glow leans in: "Town is hungry tonight." The price goes up.')}
-    else if(r<.7){const st=STR[S.sel],gn=Math.max(3,Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn*st.m;float(DEN.x,DEN.y-50*DEN.k,'+'+gn+' caps','#b6ff3c');toast('Doctor Glow finds '+gn+' caps in his hat. He says they are yours. They are now.')}
+    else if(r<.7){const st=STR[S.sel],gn=Math.max(3*QF(),Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn/QF()*st.m;float(DEN.x,DEN.y-50*DEN.k,'+'+cnt(gn)+' caps','#b6ff3c');toast('Doctor Glow finds '+cnt(gn)+' caps in his hat. He says they are yours. They are now.')}
     else{S.para=Math.max(0,S.para-25);toast('Doctor Glow snaps a glow stick and hands it over. Your shoulders drop.')}
     teach('t_doc','That was Doctor Glow. He sells glow sticks to people who are already glowing. Tap him each time he comes down the aisle.');
     return true}
@@ -3400,11 +3404,11 @@ let stopI=-1;
 const tollCost=k=>lift(nice(snackCost()*[0,.9,.6,.4][k]),.1*[0,.9,.6,.4][k]);
 function payRun(i,auto){
   const p=S.plots[i],g=G[i],st=STR[p.k]||STR[0],hot=p.hot?1.5:1,y=Math.max(1,Math.round(st.y*(rwon(2)?2:1)*hot));
-  S.nugs+=y;S.val+=y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
-  if(g){float(g.x,g.y-g.s*.5-6,'+'+y+' drops'+(p.hot?' HOT RUN':''),p.hot?RED:GREEN);burst(g.x,g.y,st.bud,auto?10:22,180)}
+  S.nugs+=y*QF();S.val+=y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
+  if(g){float(g.x,g.y-g.s*.5-6,'+'+cnt(y*QF())+' drops'+(p.hot?' HOT RUN':''),p.hot?RED:GREEN);burst(g.x,g.y,st.bud,auto?10:22,180)}
   if(auto)tone(520,.07,'triangle',.08);else sfx.harvest();
   Object.assign(p,{s:0,g:0,w:0,hp:1,nd:0,rt:0,rb:0,hot:0});
-  if(!S.tip){S.tip=1;toast('Drops are what you sell. Hold out for 10, 20 or 40 for a bonus, if your nerves can take it.')}
+  if(!S.tip){S.tip=1;toast('Drops are what you sell. Hold out for 10, 20 or 40 million for a bonus, if your nerves can take it.')}
 }
 // a roadblock: tap the run and choose. With the right disguise in the yard there is nothing to choose
 function stopTap(i){
@@ -3492,9 +3496,9 @@ const ROUTEACT=[
     cd.armed=1;cd.law=70;tone(180,.2,'square',.1,-60);burst(q.x,q.y-34*q.k,GOLD,22,200);
     if(!teach('r_law','The senator passed a law: "'+pick(LAWS)+'". Your next sale pays double, however many drops it is. So fill the stash first, then sell.'))toast('New law: "'+pick(LAWS)+'". Your next sale pays double.')},
   q=>{const cd=cds();if(cd.conv>0){toast('The next convoy is forming up. '+Math.ceil(cd.conv)+' seconds.');return}
-    if(S.nugs<20){toast('A convoy wants 20 drops or more. You have '+S.nugs+'.','w');return}
+    if(S.nugs<20*QF()){toast('A convoy wants 20 million drops or more. You have '+cnt(S.nugs)+'.','w');return}
     cd.conv=90;sellMul=3;sellTo='convoy';sell();sellMul=1;sellTo='';burst(q.x,q.y-30*q.k,GREEN,30,240);float(q.x,q.y-66*q.k,'CONVOY',GREEN);
-    teach('r_conv','The convoy took the lot at triple price. It needs 20 drops or more, and the next one takes a minute and a half to form up.')}
+    teach('r_conv','The convoy took the lot at triple price. It needs 20 million drops or more, and the next one takes a minute and a half to form up.')}
 ];
 const LAWS=['The Agricultural Deliveries (No Questions) Act','An Act to Make Tuesdays Tax-Free','The Unmarked Truck Protection Bill','A Bill Concerning Nothing In Particular','The Friends of the Senator Relief Act','The Definition of Tomatoes (Amendment) Act'];
 function routeLabel(i){
@@ -3503,7 +3507,7 @@ function routeLabel(i){
   if(i===1)return cd.proc>0?[Math.ceil(cd.proc)+'s',0,INK]:['procession',S.plots.slice(0,NP()).some(p=>p.s===1&&!p.rb),INK];
   if(i===2)return cd.sunFx>0?['service '+Math.ceil(cd.sunFx)+'s',0,BLUE]:cd.sun>0?[Math.ceil(cd.sun)+'s',0,INK]:['sunday service',1,BLUE];
   if(i===3)return cd.armed?['next sale 2x',0,RED]:cd.law>0?[Math.ceil(cd.law)+'s',0,INK]:['pass a law',S.nugs>0,RED];
-  return cd.conv>0?[Math.ceil(cd.conv)+'s',0,INK]:['convoy 20+ drops',S.nugs>=20,GREEN];
+  return cd.conv>0?[Math.ceil(cd.conv)+'s',0,INK]:['convoy 20M+ drops',S.nugs>=20*QF(),GREEN];
 }
 function routeTap(px,py){
   // the hitchhiker: one favour each time he walks the yard
@@ -3511,7 +3515,7 @@ function routeTap(px,py){
     if(DEN.used===DEN.lap){toast('The hitchhiker has said all he is going to say this trip.');return true}
     DEN.used=DEN.lap;const r=Math.random();tone(392,.12,'triangle',.12);
     if(r<.4){S.mk=Math.min(9,S.mk+2.5);toast('The hitchhiker says three towns back they are paying anything. The price goes up.')}
-    else if(r<.7){const st=STR[S.sel],gn=Math.max(3,Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn*st.m;float(DEN.x,DEN.y-50*DEN.k,'+'+gn+' drops',GREEN);toast('The hitchhiker hands you '+gn+' drops that "fell off a truck". It was your truck.')}
+    else if(r<.7){const st=STR[S.sel],gn=Math.max(3*QF(),Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn/QF()*st.m;float(DEN.x,DEN.y-50*DEN.k,'+'+cnt(gn)+' drops',GREEN);toast('The hitchhiker hands you '+cnt(gn)+' drops that "fell off a truck". It was your truck.')}
     else{S.para=Math.max(0,S.para-25);toast('The hitchhiker says the grey sedan has a flat, two counties over. Your shoulders drop.')}
     teach('r_hitch','That was the hitchhiker. His sign says ANYWHERE and he has been everywhere. Tap him each time he walks through.');
     return true}
@@ -3846,11 +3850,11 @@ const KEEPS7={
 };
 function payCut(i,auto){
   const p=S.plots[i],g=G[i],st=STR[p.k]||STR[0],y=Math.max(1,Math.round(st.y*(ewon(2)?2:1)));
-  S.nugs+=y;S.val+=y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
-  if(g){float(g.x,g.y-g.s*.5-6,'+'+y+(y===1?' cut':' cuts'),GREEN);burst(g.x,g.y,st.bud,auto?10:22,180)}
+  S.nugs+=y*QF();S.val+=y*st.m;S.para=Math.min(100,S.para+3*(1-.3*S.up.curtains));
+  if(g){float(g.x,g.y-g.s*.5-6,'+'+cnt(y*QF())+' cuts',GREEN);burst(g.x,g.y,st.bud,auto?10:22,180)}
   if(auto)tone(520,.07,'triangle',.08);else sfx.harvest();
   Object.assign(p,{s:0,g:0,w:0,hp:1,nd:0,rt:0,nv:0});
-  if(!S.tip){S.tip=1;toast('Cuts are what you sell: your share of what the kids grow. Hold out for 10, 20 or 40 for a bonus, if your nerves can take it.')}
+  if(!S.tip){S.tip=1;toast('Cuts are what you sell: your share of what the kids grow. Hold out for 100, 200 or 400 million for a bonus, if your nerves can take it.')}
 }
 const droneCost=()=>nice(snackCost()*1.5);
 function eyeTick(dt){
@@ -3914,9 +3918,9 @@ const EYEACT=[
     cd.armed=1;cd.air=70;[330,415,494].forEach((f,i)=>tone(f,.4,'sine',.08,0,i*.12));burst(q.x,q.y-40*q.k,GOLD,22,200);
     if(!teach('e_air','ON AIR. The 3 A.M. station tells the whole town that prices are up, and the town believes its radio. Your next sale pays double, however many cuts it is. So fill the stash first, then sell.'))toast('On air: "'+pick(AIRS)+'" Your next sale pays double.')},
   q=>{const cd=cds();if(cd.moon>0){toast('The moon is behind a cloud. '+Math.ceil(cd.moon)+' seconds.');return}
-    if(S.nugs<20){toast('A moonlight pick-up wants 20 cuts or more. You have '+S.nugs+'.','w');return}
+    if(S.nugs<20*QF()){toast('A moonlight pick-up wants 200 million cuts or more. You have '+cnt(S.nugs)+'.','w');return}
     cd.moon=90;sellMul=3;sellTo='moon';sell();sellMul=1;sellTo='';burst(q.x,q.y-34*q.k,'#f4e9c8',30,240);float(q.x,q.y-70*q.k,'MOONLIGHT',BLUE);
-    teach('e_moon','A moonlight pick-up took the lot at triple price. It needs 20 cuts or more, and the moon takes a minute and a half to come round again.')}
+    teach('e_moon','A moonlight pick-up took the lot at triple price. It needs 200 million cuts or more, and the moon takes a minute and a half to come round again.')}
 ];
 const AIRS=['Prices are up. Do not ask who says so.','This is the 3 A.M. station. It is always 3 A.M. somewhere, and it is here.','Buy now. This has been a public service.','And now forty minutes of bass.','If you can hear this, you are the listener.'];
 function eyeLabel(i){
@@ -3925,7 +3929,7 @@ function eyeLabel(i){
   if(i===1)return cd.wave>0?[Math.ceil(cd.wave)+'s',0,INK]:['wave',S.plots.slice(0,NP()).some(p=>p.s===3||p.nv>.05),GREEN];
   if(i===2)return cd.sunFx>0?['fly-over '+Math.ceil(cd.sunFx)+'s',0,BLUE]:cd.fly>0?[Math.ceil(cd.fly)+'s',0,INK]:['fly-over',1,BLUE];
   if(i===3)return cd.armed?['next sale 2x',0,RED]:cd.air>0?[Math.ceil(cd.air)+'s',0,INK]:['go on air',S.nugs>0,RED];
-  return cd.moon>0?[Math.ceil(cd.moon)+'s',0,INK]:['pick-up 20+',S.nugs>=20,BLUE];
+  return cd.moon>0?[Math.ceil(cd.moon)+'s',0,INK]:['pick-up 200M+',S.nugs>=20*QF(),BLUE];
 }
 function eyeTap(px,py){
   // the raccoon: one favour each time it crosses the street
@@ -3933,7 +3937,7 @@ function eyeTap(px,py){
     if(DEN.used===DEN.lap){toast('The raccoon has done its one favour for this trip. It is busy with a bin.');return true}
     DEN.used=DEN.lap;const r=Math.random();tone(392,.12,'triangle',.12);
     if(r<.4){S.mk=Math.min(9,S.mk+2.5);toast('The raccoon has been through the buyer\'s bins. The buyer is desperate. The price goes up.')}
-    else if(r<.7){const st=STR[S.sel],gn=Math.max(3,Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn*st.m;float(DEN.x,DEN.y-44*DEN.k,'+'+gn+' cuts',GREEN);toast('The raccoon hands you '+gn+' cuts it "found". You have stopped asking.')}
+    else if(r<.7){const st=STR[S.sel],gn=Math.max(3*QF(),Math.round(S.nugs*.1));S.nugs+=gn;S.val+=gn/QF()*st.m;float(DEN.x,DEN.y-44*DEN.k,'+'+cnt(gn)+' cuts',GREEN);toast('The raccoon hands you '+cnt(gn)+' cuts it "found". You have stopped asking.')}
     else{S.para=Math.max(0,S.para-25);toast('The raccoon chewed through a cable on the drone\'s street. Your shoulders drop.')}
     teach('e_coon','That was the raccoon. It has been with you since the first knock on the first door. Tap it each time it crosses the street.');
     return true}
@@ -4324,7 +4328,7 @@ function update(dt){
     if(b.tgt<0&&b.dest&&noGo(b.dest.x,b.dest.y)){let e=edgePt(60);for(let k=0;k<6&&Math.hypot(e.x-b.x,e.y-b.y)<W*.3;k++)e=edgePt(60);b.dest=e}
     if(b.x>BL-b.r)b.x=BL-b.r;if(b.y>BT-b.r)b.y=BT-b.r;
     if(b.dead)continue;b.ph+=dt;if(b.hit>0)b.hit-=dt;
-    if(b.type==='n'&&b.x>0&&b.x<W&&b.y>0&&b.y<H){b.steal-=dt;if(b.steal<=0&&S.nugs>0){b.steal=2.5;const bt=Math.min(S.nugs,Math.max(1,Math.round(S.nugs*.02)));S.val-=S.val/S.nugs*bt;S.nugs-=bt;if(S.nugs<=0){S.nugs=0;S.val=0}float(b.x,b.y-b.r-8,'-'+bt+' '+UN(bt),RED)}}
+    if(b.type==='n'&&b.x>0&&b.x<W&&b.y>0&&b.y<H){b.steal-=dt;if(b.steal<=0&&S.nugs>0){b.steal=2.5;const bt=Math.min(S.nugs,Math.max(1,Math.round(S.nugs*.02)));S.val-=S.val/S.nugs*bt;S.nugs-=bt;if(S.nugs<=0){S.nugs=0;S.val=0}float(b.x,b.y-b.r-8,'-'+cnt(bt)+' '+UN(bt),RED)}}
     let tx,ty;
     if(b.tgt>=0){const p=S.plots[b.tgt],g=G[b.tgt];if(!g||(p.s!==1&&p.s!==2)){b.tgt=-1;b.dest={x:R(-50,W+50),y:Math.random()<.5?-60:H+60}}else{tx=g.x+b.ox*g.s;ty=g.y+b.oy*g.s}}
     if(b.tgt<0){tx=b.dest.x;ty=b.dest.y}
@@ -4390,7 +4394,7 @@ function raid(){
   paused=true;S.para=0;duck(.15);const r=$('raid');r.classList.add('on','flash');$('raidT').textContent='KNOCK KNOCK KNOCK';$('raidP').textContent=S.ch===6?'Someone is pounding on the door of the room with the screens. Your cuts are right there.':S.ch===5?'Someone is pounding on the depot door. Your drops are right there.':S.ch===4?'Someone is pounding on the tent pole. Your caps are right there.':S.ch===3?'Someone is pounding on the loading dock. Your jars are right there.':S.ch===2?'Someone is pounding on the trailer door. Your bags are right there.':S.ch?'Someone is pounding on the barn door. Your crates are right there.':'Someone is pounding on the door. Your stash is right there.';$('raidOk').style.display='none';
   sfx.knock();setTimeout(sfx.siren,700);
   setTimeout(()=>{r.classList.remove('flash');const lost=S.nugs;S.nugs=0;S.val=0;S.para=25;duck(1);
-    $('raidT').textContent=S.ch===6?'...it was the drone':S.ch===5?'...it was the feds':S.ch===4?'...it was the fire marshal':S.ch===3?'...it was the audit':S.ch===2?'...it was the sheriff':S.ch?'...it was an inspection':'...it was a raccoon';$('raidP').textContent=pick(S.ch===6?['The drone, in person, with a warrant taped to it. It took every cut and left a receipt that says "birds".','Just Mrs. Pruitt with a petition. But in the panic you fed every cut to the shredder.','Nobody there. The cuts are gone though. All six kids are looking straight into their cameras.']:S.ch===5?['Two men in identical suits. They took every drop as "evidence" and gave you a pen.','Just a truck backfiring. But in the panic the drivers threw every drop off the levee.','Nobody there. The drops are gone though. The grey sedan has a new aerial.']:S.ch===4?['The fire marshal, with the big flashlight. One sweep of white light and every cap in the stash was just a mushroom.','Just the goat. But in the panic the crew ate the evidence. They are very quiet now.','Nobody there. The caps are gone though. Something out in the dark is chewing.']:S.ch===3?['The auditor, with a van. Every jar has been "counted". Counted means gone.','Just the wind. But the night shift panicked and ate the evidence. All of it.','A health inspection. They took the jars as samples. Every jar was a sample.']:S.ch===2?['The sheriff, with a warrant and a corn dog. He took the bags and left the stick.','Just Big Sal, laughing. But in the panic you fed every bag to the Tilt-a-Whirl.','Nobody there. The bags are gone though. Velma will not say what she saw.']:S.ch?['A county inspector. It was three raccoons in a coat. They took the crates and left a pamphlet.','Just the crop duster backfiring. But in the panic you tipped every crate into the ditch.','Nobody there. The crates are gone though. Weird.']:['A raccoon in a tiny hat. It took your stash and left a receipt.','Just the wind. But in the panic you flushed your stash.','Nobody there. Your stash is gone though. Weird.'])+(lost?` (${lost} ${UN(lost)} gone)`:'');
+    $('raidT').textContent=S.ch===6?'...it was the drone':S.ch===5?'...it was the feds':S.ch===4?'...it was the fire marshal':S.ch===3?'...it was the audit':S.ch===2?'...it was the sheriff':S.ch?'...it was an inspection':'...it was a raccoon';$('raidP').textContent=pick(S.ch===6?['The drone, in person, with a warrant taped to it. It took every cut and left a receipt that says "birds".','Just Mrs. Pruitt with a petition. But in the panic you fed every cut to the shredder.','Nobody there. The cuts are gone though. All six kids are looking straight into their cameras.']:S.ch===5?['Two men in identical suits. They took every drop as "evidence" and gave you a pen.','Just a truck backfiring. But in the panic the drivers threw every drop off the levee.','Nobody there. The drops are gone though. The grey sedan has a new aerial.']:S.ch===4?['The fire marshal, with the big flashlight. One sweep of white light and every cap in the stash was just a mushroom.','Just the goat. But in the panic the crew ate the evidence. They are very quiet now.','Nobody there. The caps are gone though. Something out in the dark is chewing.']:S.ch===3?['The auditor, with a van. Every jar has been "counted". Counted means gone.','Just the wind. But the night shift panicked and ate the evidence. All of it.','A health inspection. They took the jars as samples. Every jar was a sample.']:S.ch===2?['The sheriff, with a warrant and a corn dog. He took the bags and left the stick.','Just Big Sal, laughing. But in the panic you fed every bag to the Tilt-a-Whirl.','Nobody there. The bags are gone though. Velma will not say what she saw.']:S.ch?['A county inspector. It was three raccoons in a coat. They took the crates and left a pamphlet.','Just the crop duster backfiring. But in the panic you tipped every crate into the ditch.','Nobody there. The crates are gone though. Weird.']:['A raccoon in a tiny hat. It took your stash and left a receipt.','Just the wind. But in the panic you flushed your stash.','Nobody there. Your stash is gone though. Weird.'])+(lost?` (${cnt(lost)} ${UN(lost)} gone)`:'');
     $('raidOk').style.display='block'},3200);
 }
 
@@ -5193,11 +5197,11 @@ function hud(force){
   hudT-=1;if(!force&&hudT>0)return;hudT=12;
   const fake=S.haze>70&&Math.random()<.15;
   {const cv=fake?S.cash*R(.5,3):S.cash;$('cash').textContent=BETA&&S.inf?'$∞':W<600&&!LS&&short(cv).length>13?tiny(cv):short(cv)}
-  $('nugs').textContent=S.nugs+' '+UN(S.nugs);
+  $('nugs').textContent=cnt(S.nugs)+' '+UN(S.nugs);
   // time-lapse calendar: one lap of the sky is a year, a week flies by every couple of seconds
   $('clock').textContent=S.ch===4?(m=>Math.floor(3+m/60)+':'+String(m%60).padStart(2,'0')+' AM')(Math.min(179,Math.floor(180*dawnNear()))):'Week '+(Math.floor(S.t/24*52)+1);
   $('lDay').textContent=S.ch===4?'Night '+S.day:(nightAmt()>.5?'Winter':S.t<10.5?'Spring':S.t<15.5?'Summer':'Autumn')+(S.day>1?' yr '+S.day:'');
-  const bk=bulk(S.nugs),next=S.nugs<10?10:S.nugs<20?20:S.nugs<40?40:0;
+  const bk=bulk(S.nugs),next=(S.nugs<10*QF()?10:S.nugs<20*QF()?20:S.nugs<40*QF()?40:0)*QF();
   $('lCash').textContent=BETA?'Beta cash':wl('Cash');document.body.classList.toggle('beta',BETA);$('lNugs').textContent=(bk>1?wl('Stash')+' +'+Math.round((bk-1)*100)+'%':S.nugs?(next-S.nugs)+' to bonus':wl('Stash'));
   $('lHaze').textContent=wl('Haze');$('lPara').textContent=wl('Paranoia');
   $('hz').querySelector('i').style.width=S.haze+'%';$('pa').querySelector('i').style.width=S.para+'%';
@@ -5235,7 +5239,8 @@ function load(d){
     // v5.6 cut the midway's stand prices: a save from before gets back what it overpaid for the stands it owns
     if(!src.pr&&S.ch===2){let back=0;for(let i=S.keep==='dennis'?1:0;i<Math.min(5,S.up.plots);i++)back+=[5e7,2e8,8e8,3e9,12e9][i]-UP3.plots.c[i];if(back>0){S.cash+=back;REFUND=back}}// v6.1 repriced the works, the tent, the route and the eye (smaller, believable numbers): a save from before has its money scaled the same way
     if((src.pr|0)<2&&S.ch>=3){const d=[1,1,1,1e3,4e4,4e5,1e9][S.ch];S.cash=Math.round(S.cash/d);S.val=(+S.val||0)/d;S.f2=Math.round((+S.f2||0)/d);if(S.silo)S.silo.val=(+S.silo.val||0)/d}
-    S.pr=2;
+    if((src.pr|0)<3&&S.ch>=2){const q=QF();S.nugs=Math.round((+S.nugs||0)*q);if(S.silo)S.silo.n=Math.round((+S.silo.n||0)*q);if(S.cd)S.cd.sb=(S.cd.sb|0)*q}
+    S.pr=3;
     // places sold before v6.2 kept no record: rebuild the list from the road that leads to this chapter
     S.old=Array.isArray(src.old)?src.old.filter(o=>o&&o.ch>=0&&o.ch<=5&&o.p>0&&o.ch!==S.ch).map(o=>({ch:o.ch|0,p:+o.p,won:o.won|0,keep:typeof o.keep==='string'?o.keep:'',own:o.own?1:0,pot:Math.max(0,+o.pot||0)})):oldPath(S.ch)}
   setCh();
@@ -5425,16 +5430,16 @@ const HOW2=['You sold the farm. Now you are buying a town: Plenty, population 42
   '<li>Farmhands <b>plant and grow</b> by themselves. Each planting is paid from your cash.</li><li><b>Tap a farm</b> to water it, to sort out its farmhand, and to load <b>crates</b> when ripe.</li><li><b>Sell crates</b> for cash. 10, 20 or 40 at once pays extra.</li><li>Tap a <b>FOR SALE</b> sign to buy the next farm. Every farmhand has one flaw.</li><li>The <b>crop duster</b> only watches. Tap it three times, or <b>tip the pilot</b> in the Shed.</li><li><b>Sample</b> is a gummy: slow, then strong. Save <b>$5 million</b> for the grain elevator.</li>',
   'The <b>top bar</b> shows cash, crates, the week, Haze, Paranoia and your goal. Messages get sprayed by the map. Tap one to wipe it off.'];
 const HOW3=['You ran off with the fair. Tickets out the front, bags out the back, and a sheriff in every town. Buy every ride and the whole show is yours.','"the show must go on." &nbsp;Velma',
-  '<li>Carnies <b>stock and run</b> the stands by themselves. Each load is paid from your cash.</li><li><b>Tap a stand</b> to restock it, to sort out its carny, and to <b>collect</b> its cash and bags when they are ready.</li><li><b>Tickets</b> are cash at once. <b>Sell bags</b> for more: 10, 20 or 40 at once pays extra.</li><li>Every year the fair <b>moves to a new town</b>. Tap its <b>sheriff</b> to bribe him.</li><li>Big Sal\'s boys break stands. Tap them to run them off.</li><li><b>Sample</b> is a fried brownie. Save <b>$1 billion</b> for the Ferris wheel.</li>',
+  '<li>Carnies <b>stock and run</b> the stands by themselves. Each load is paid from your cash.</li><li><b>Tap a stand</b> to restock it, to sort out its carny, and to <b>collect</b> its cash and bags when they are ready.</li><li><b>Tickets</b> are cash at once. <b>Sell bags</b> for more: 10, 20 or 40 thousand at once pays extra.</li><li>Every year the fair <b>moves to a new town</b>. Tap its <b>sheriff</b> to bribe him.</li><li>Big Sal\'s boys break stands. Tap them to run them off.</li><li><b>Sample</b> is a fried brownie. Save <b>$1 billion</b> for the Ferris wheel.</li>',
   'The <b>top bar</b> shows cash, bags, the week, Haze, Paranoia and your goal. The banner over the midway shows the town and its sheriff.'];
 const HOW4=['The twister took the fields. What is left is an old cannery, a night shift of raccoons, and a valley of farmers with nowhere else to dry a crop.','"low and slow." &nbsp;Mama',
-  '<li>You <b>buy the crop in</b> now. The night shift dries each bale by itself, paid from your cash.</li><li><b>Tap a room</b> to relight a cold burner, to sort out its raccoon, and to <b>jar</b> the batch when done.</li><li><b>Jar it fast</b>: tap a finished batch at once and it fills <b>double</b>. The gold bar drains.</li><li><b>Sell jars</b> for cash. 10, 20 or 40 at once pays extra.</li><li>The <b>auditor</b> counts and <b>rats</b> chew. Tap him to bribe him, tap them to chase them.</li><li><b>Sample</b> is a bag off the Volcano. Save <b>$20 million</b> for the big drum.</li>',
+  '<li>You <b>buy the crop in</b> now. The night shift dries each bale by itself, paid from your cash.</li><li><b>Tap a room</b> to relight a cold burner, to sort out its raccoon, and to <b>jar</b> the batch when done.</li><li><b>Jar it fast</b>: tap a finished batch at once and it fills <b>double</b>. The gold bar drains.</li><li><b>Sell jars</b> for cash. 100, 200 or 400 thousand at once pays extra.</li><li>The <b>auditor</b> counts and <b>rats</b> chew. Tap him to bribe him, tap them to chase them.</li><li><b>Sample</b> is a bag off the Volcano. Save <b>$20 million</b> for the big drum.</li>',
   'The <b>top bar</b> shows cash, jars, the week, Haze, Paranoia and your goal. Messages get sprayed by the works. Tap one to wipe it off.'];
 const HOW5=['You stepped through the flap into the night show. Six trays, one purple lamp, and it is always 3 A.M. Buy the night a piece at a time.','"keep it in the dark." &nbsp;Velma',
-  '<li><b>Tap anywhere</b> to swing your <b>lamp</b>. Beds in its light grow <b>twice as fast</b>.</li><li>The crew grows by itself. <b>Tap a bed</b> to mist it, to sort out its grower, and to <b>pick</b> when the caps glow.</li><li>One planting is <b>picked three times</b>. Only the first costs money.</li><li><b>Sell caps</b> for cash. 10, 20 or 40 at once pays extra.</li><li><b>Lookers</b> come to dark beds: light them up. Tap the <b>fire marshal</b> to bribe him.</li><li><b>Sample</b> is mushroom tea. Save <b>$100 million</b> for the UV cannon.</li>',
+  '<li><b>Tap anywhere</b> to swing your <b>lamp</b>. Beds in its light grow <b>twice as fast</b>.</li><li>The crew grows by itself. <b>Tap a bed</b> to mist it, to sort out its grower, and to <b>pick</b> when the caps glow.</li><li>One planting is <b>picked three times</b>. Only the first costs money.</li><li><b>Sell caps</b> for cash. 1, 2 or 4 million at once pays extra.</li><li><b>Lookers</b> come to dark beds: light them up. Tap the <b>fire marshal</b> to bribe him.</li><li><b>Sample</b> is mushroom tea. Save <b>$100 million</b> for the UV cannon.</li>',
   'The <b>top bar</b> shows cash, caps, the night, Haze, Paranoia and your goal. Messages get sprayed on the tent wall. Tap one to wipe it off.'];
 const HOW6=['The rails ended at a truck depot. Six roads, and somebody on every one with a hand out. Buy a disguise for each of them, then buy the road.','"keep it under the limit." &nbsp;Lou',
-  '<li>Drivers <b>load and drive</b> by themselves. Each load is paid from your cash.</li><li><b>Tap a run</b> to fill up a truck, to sort out its driver, and to bring in the <b>drops</b> when it reaches town.</li><li>At a <b>roadblock</b> the truck stops. Tap and choose: <b>bribe</b>, <b>detour</b>, or <b>run it</b> for a hot run.</li><li><b>Sell drops</b> for cash. 10, 20 or 40 at once pays extra.</li><li>Tap the <b>grey sedan</b> to bribe it. Tap the <b>Diesel Saints</b> to chase them off.</li><li><b>Sample</b> is road food. Save <b>$200 million</b> for the ice cream truck.</li>',
+  '<li>Drivers <b>load and drive</b> by themselves. Each load is paid from your cash.</li><li><b>Tap a run</b> to fill up a truck, to sort out its driver, and to bring in the <b>drops</b> when it reaches town.</li><li>At a <b>roadblock</b> the truck stops. Tap and choose: <b>bribe</b>, <b>detour</b>, or <b>run it</b> for a hot run.</li><li><b>Sell drops</b> for cash. 10, 20 or 40 million at once pays extra.</li><li>Tap the <b>grey sedan</b> to bribe it. Tap the <b>Diesel Saints</b> to chase them off.</li><li><b>Sample</b> is road food. Save <b>$200 million</b> for the ice cream truck.</li>',
   'The <b>top bar</b> shows cash, drops, the week, Haze, Paranoia and your goal. Messages get sprayed along the horizon. Tap one to wipe it off.'];
 const HOW7=['One chair, six screens, six kids with a first plant each. You do not farm any more. You watch.','"somebody watched me, too." &nbsp;Unc.',
   '<li>Kids <b>plant and grow</b> by themselves. Each planting is paid from your cash.</li><li><b>Tap a screen</b> to watch it: whatever you watch grows <b>twice as fast</b>.</li><li>A watched kid gets <b>nervous</b>. When the red gauge fills, the kid runs off. Tap the screen again to <b>look away</b>.</li><li>Tap a screen to <b>tune out the snow</b>, to sort out its kid, and to bring in your <b>cut</b>.</li><li>A <b>drone</b> blanks a screen: tap it and pay. <b>Mrs. Pruitt</b> spooks the kids: tap her four times.</li><li><b>Sample</b> is a vape: small, quick, and it stacks.</li>',
